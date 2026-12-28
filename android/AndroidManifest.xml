@@ -1,9 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Só estas duas. O Android concede sozinho; nenhuma lê dados pessoais. -->
+    <!-- O Android concede estas sozinho; nenhuma lê dados pessoais. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
+
+    <!-- Lembretes: avisar, tocar na hora certa e marcar de novo quando o celular reinicia. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Só lê, e só quando o Flavio pergunta da agenda. O Android pede a permissão na hora. -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+
+    <!-- Na conversa por voz, com "Ouvindo" à vista, e à espera da palavra, se ele ligar "Chamar por voz". O Android pede a permissão na hora. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <!-- Esperar a palavra com o app fechado, sempre com aviso fixo. O Android concede sozinho, mas exige a de microfone. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+
+    <!-- Só para o QUANTUM atualizar a si mesmo. A primeira ainda depende de o Flavio liberar nas configurações. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+
+    <!-- Autorizar pedidos do PC: digital e um aviso fixo enquanto espera. O Android concede estas três sozinho. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 
     <!-- Para achar os apps instalados pelo nome e o serviço de voz. -->
     <queries>
@@ -13,6 +36,29 @@
         </intent>
         <intent>
             <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <!-- Para achar o App da Universidade instalado pelo Chrome. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:host="flaaugustosilva-cell.github.io" android:scheme="https" />
+        </intent>
+        <!-- Para reconhecer os navegadores e a tela inicial, onde o QUANTUM nunca mexe. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
+        <!-- Para o Chrome abrir a Universidade sem a barra dele. -->
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService" />
         </intent>
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
@@ -57,6 +103,47 @@
             </intent-filter>
         </activity>
 
+        <!-- Pedido do guardião do PC. Só o próprio app abre; tarefa separada, para não mostrar a conversa por trás. -->
+        <activity
+            android:name=".TelaGuardiao"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:taskAffinity="" />
+        <service
+            android:name=".VigiaGuardiao"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Espera pedidos de autorização do computador do próprio dono, que valem por 2 minutos." />
+        </service>
+        <receiver
+            android:name=".VigiaGuardiao$Religa"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Espera a palavra que chama o QUANTUM. Só o próprio app liga. -->
+        <service
+            android:name=".VigiaVoz"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
+        <!-- Chamado com o celular bloqueado: aparece por cima do bloqueio e não mostra nada pessoal. -->
+        <activity
+            android:name=".TelaVoz"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:showWhenLocked="true"
+            android:taskAffinity=""
+            android:turnScreenOn="true" />
+
         <!-- Só o próprio Android pode ligar estes serviços (BIND_VOICE_INTERACTION). -->
         <service
             android:name=".ServicoAssistente"
@@ -81,5 +168,46 @@
                 <action android:name="android.speech.RecognitionService" />
             </intent-filter>
         </service>
+
+        <!-- Só funciona depois que o Flavio libera o acesso nas configurações do Android. -->
+        <service
+            android:name=".Notificacoes"
+            android:exported="true"
+            android:label="QUANTUM"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!-- Tocar e digitar nos apps que o Flavio liberar. Só o Android pode ligar, e só depois de ele permitir nas configurações. -->
+        <service
+            android:name=".Mao"
+            android:exported="true"
+            android:label="QUANTUM"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/mao" />
+        </service>
+
+        <receiver
+            android:name=".Atualizador$Resultado"
+            android:exported="false" />
+        <receiver
+            android:name=".Lembretes$Toca"
+            android:exported="false" />
+        <receiver
+            android:name=".Lembretes$Religa"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

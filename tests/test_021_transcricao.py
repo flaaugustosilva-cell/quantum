@@ -28,7 +28,8 @@ REVISADA_V2 = transcricao.PASTA_FIXTURES / "transcricao_v2.0.0.txt"
 REVISADA_V1_3 = transcricao.PASTA_FIXTURES / "transcricao_v1.3.txt"
 REVISADA_V1_4 = transcricao.PASTA_FIXTURES / "transcricao_v1.4.txt"
 REVISADA_V1_5 = transcricao.PASTA_FIXTURES / "transcricao_v1.5.txt"
-REVISADA = transcricao.PASTA_FIXTURES / "transcricao_v1.6.txt"
+REVISADA_V1_6 = transcricao.PASTA_FIXTURES / "transcricao_v1.6.txt"
+REVISADA = transcricao.PASTA_FIXTURES / "transcricao_v1.7.txt"
 
 # cenário -> por que o comportamento mudou de propósito (preenchido só no 02.1, com a
 # classificação do relatório; nada entra aqui para "fazer passar").
@@ -106,9 +107,12 @@ class TestTranscricaoDeReferencia(unittest.TestCase):
         esperado = anterior.replace("QUANTUM v1.4", "QUANTUM v1.5", 1)
         self.assertEqual(_ler(REVISADA_V1_5), esperado.replace(local + " | com Authorization", local))
 
+    def test_v1_7_so_muda_versao(self):
+        self.assertEqual(_ler(REVISADA), _ler(REVISADA_V1_6).replace("QUANTUM v1.6", "QUANTUM v1.7", 1))
+
     def test_v1_6_so_muda_a_versao_e_acrescenta_um_comando(self):
         esperado = _ler(REVISADA_V1_5).replace("QUANTUM v1.5", "QUANTUM v1.6", 1)
-        self.assertEqual(_ler(REVISADA), esperado.replace(
+        self.assertEqual(_ler(REVISADA_V1_6), esperado.replace(
             "conferir auditoria, criar nota <nome>", "conferir auditoria, ensaio fontes, criar nota <nome>"))
 
     def test_referencia_da_v1_51_2_esta_congelada(self):

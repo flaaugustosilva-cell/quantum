@@ -120,12 +120,14 @@ class Terminal:
         self.escrever("Autorizado pelo celular, com a digital." if valor else "Recusado pelo celular.")
         return True
 
-    def _fechar_pergunta(self, pergunta, valor):
+    def _fechar_pergunta(self, pergunta, valor, *, prazo=None, original=None):
         """A primeira resposta dada no prazo vale; as outras não mudam nada. Devolve se valeu."""
         with self._trava:
             if pergunta is None or self._pergunta is not pergunta or pergunta.pronta.is_set():
                 return False
             if valor and pergunta.limite is not None and self._relogio() >= pergunta.limite:
+                return False
+            if prazo is not None and (self._relogio() >= prazo or pergunta.texto != original):
                 return False
             pergunta.resposta = valor
             pergunta.pronta.set()

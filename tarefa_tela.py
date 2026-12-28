@@ -303,7 +303,7 @@ def validar_lote(passos, programa, maximo):
     if not _cabe(lista, maximo, programa):
         raise ListaInvalida(f"Lista com mais de {maximo} passos.")
     _conferir_texto_junto(lista)
-    if len(separar(lista, programa)) != 1:
+    if len(separar(lista, programa)) != 1 or (PLANO_UNICO and len(plano_revisado(lista, programa)) != 1):
         raise ListaInvalida("Há um passo que precisa de uma aprovação só dele.")
     return lista
 
@@ -326,6 +326,32 @@ def aviso_do_lote(lotes, numero, programa):
     if _troca_tudo(antes[:-1], antes[-1]):
         return "aprovação separada: troca tudo o que está escrito"
     return "aprovação separada" if delicado(antes[-1], programa) else ""
+
+
+# Rodada 009. Nenhuma preferência persistida. Reaproveita o portão por lote.
+PLANO_UNICO = False
+_REVERSIVEL = re.compile(r"(?:[0-9]|mais|menos|vezes|dividir por|igual a|zoom|ampliar|reduzir)")
+
+
+def plano_revisado(passos, programa):
+    """Congela só grupos de cliques conhecidos. O restante ganha aprovação própria."""
+    lotes, grupo = [], []
+    for passo in passos:
+        seguro = (passo["acao"] == "clicar" and passo["tipo"] == "botão"
+                  and _REVERSIVEL.fullmatch(at.normalizar(passo["nome"])) and not delicado(passo, programa))
+        if not seguro:
+            if grupo:
+                lotes.append(grupo)
+                grupo = []
+            lotes.append([dict(passo)])
+        else:
+            grupo.append(dict(passo))
+    if grupo:
+        lotes.append(grupo)
+    for lote in lotes:
+        if len(descrever_lista(lote)) > MAX_SIMULACAO:
+            raise ListaInvalida("O plano não cabe inteiro no pedido.")
+    return lotes
 
 
 def separar(passos, programa):
@@ -797,6 +823,8 @@ class AgenteTarefa:
                 return f"Parei depois da parte {numero}. {resultado['aviso']}"
             if resultado["feitos"] != len(lote):
                 return f"Parei no passo {resultado['feitos'] + 1} de {len(lote)} da parte {numero}. {resultado['aviso']}"
+            if PLANO_UNICO and resultado["pagina"] != pagina and numero < len(lotes):
+                return "A página mudou. Confira a tela e peça um novo plano."
             pagina = resultado["pagina"]
         return ""
 
@@ -823,7 +851,11 @@ class AgenteTarefa:
                         return self._resumo(feitos, "", True)
                     aviso = f"A IA não propôs passos. {motivo}".strip()
                     break
-                lotes = separar(passos, self._agente.janela["programa"])
+                lotes = (plano_revisado if PLANO_UNICO else separar)(passos, self._agente.janela["programa"])
+                if PLANO_UNICO:
+                    escrever("Plano completo. Cada parte exige aprovação própria.")
+                    for i, parte in enumerate(lotes, 1):
+                        escrever(f"Parte {i}: {descrever_lista(parte)}")
                 if ensaio:
                     avisos = [aviso_do_lote(lotes, n, self._agente.janela["programa"]) for n in range(len(lotes))]
                     partes = [f"  Parte {n + 1}: {descrever_lista(lote)}" + (f"  ← {avisos[n]}" if avisos[n] else "") for n, lote in enumerate(lotes)]
@@ -831,6 +863,9 @@ class AgenteTarefa:
                         "" if concluido else "\n  Depois disso, eu leria a janela de novo e proporia o resto.")
                 aviso = self._executar_lotes(portao, lotes, objetivo, feitos, escrever, pagina)
                 self._menu = []
+                if PLANO_UNICO and (aviso is None or (not aviso and not concluido)):
+                    aviso = "O plano terminou ou a página mudou. Confira a tela e peça um novo plano."
+                    break
                 if aviso == "":
                     self._lembrar_menu(passos)
                 if aviso or (concluido and aviso is not None):

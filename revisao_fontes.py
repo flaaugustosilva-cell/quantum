@@ -3,13 +3,14 @@
 Cada resposta lembra de qual fonte e versão saiu. A cada fonte nova ou corrigida todas as conclusões são refeitas, e só
 as que mudaram são marcadas como superadas; o histórico fica. Tudo em memória: não grava em disco, não usa rede nem modelo.
 
-Limite declarado: só entende velocidade média de frases no formato "O <objeto> percorreu <número> <unidade> em
+Limite declarado: entende duração e velocidade média de frases no formato "O <objeto> percorreu <número> <unidade> em
 <número> <unidade>." Os números saem sempre do texto da fonte. Um localizador (por exemplo, a TEIA num ensaio) pode
 apenas sugerir qual fonte ler primeiro ou qual trecho conferir quando as regras não acham nada.
 Na dúvida não conclui: pergunta com palavra ou número que não reconhece, ou fonte com ressalva ("suponha", "falso",
 "errata"), ficam sem resposta. Não entende o contexto em volta além disso.
 """
 import re
+from itertools import islice
 import unicodedata
 from dataclasses import dataclass
 from fractions import Fraction
@@ -29,7 +30,7 @@ _NUMERO = r"(\d{1,9}(?:,\d{1,6})?)"
 # Palavras que tiram o "percorreu" do campo do afirmado, dentro do nome do objeto ou em qualquer ponto da fonte.
 _NEGACOES = frozenset("nao nunca jamais nem quase talvez que disse teria deveria pode poderia apenas".split())
 _RESSALVAS = frozenset(("se caso talvez falso falsa errata errado errada incorreto incorreta retificacao verdade mentira "
-                        "suponha supondo imagine hipotese").split())
+                        "suponha supondo imagine hipotese desmentido desmentida invalida invalidada descartada boato negado mentira").split())
 # A frase começa no início, depois de pontuação ou de linha em branco, e termina em ponto (nunca em "?").
 _MEDIDA = re.compile(
     r"(?:^|(?<=[.!;])|(?<=\n\n))[ \t]*(?:\r?\n[ \t]*)?(?:o|a|um|uma)\s+([a-z][a-z -]{0,40}?)\s+percorreu\s+" + _NUMERO
@@ -84,6 +85,7 @@ class Resposta:
     fontes: tuple = ()                 # ((id, versão), ...) que sustentam a conclusão
     limitacoes: tuple = ()
     motivo_da_mudanca: str = ""
+    unidade: str = "m/s"
 
 
 def tem_ressalva(fonte):
@@ -97,7 +99,7 @@ def extrair(fonte):
         return saida
     for m in _MEDIDA.finditer(_liso(fonte.texto)):
         objeto, d, ud, t, ut = m.groups()
-        if ud in _METROS and ut in _SEGUNDOS and not _NEGACOES & set(objeto.split()):
+        if "avo" not in objeto.split() and ud in _METROS and ut in _SEGUNDOS and not _NEGACOES & set(objeto.split()):
             saida.append(Medida(fonte.id, fonte.versao, objeto.strip(), _numero(d) * _METROS[ud],
                                 _numero(t) * _SEGUNDOS[ut], m.group().strip()))
     return saida
@@ -145,9 +147,9 @@ class Memoria:
                 continue
             motivo = (f"A fonte {fonte.id} passou para a versão {fonte.versao}." if anteriores
                       else f"Chegou uma fonte nova, {fonte.id} versão {fonte.versao}.")
-            nova = Resposta(nova.estado, nova.texto, nova.objeto, nova.valor, nova.fontes, nova.limitacoes, motivo)
+            nova = Resposta(nova.estado, nova.texto, nova.objeto, nova.valor, nova.fontes, nova.limitacoes, motivo, nova.unidade)
             historia[-1] = Resposta(SUPERADA, antiga.texto, antiga.objeto, antiga.valor, antiga.fontes,
-                                    antiga.limitacoes, antiga.motivo_da_mudanca)
+                                    antiga.limitacoes, antiga.motivo_da_mudanca, antiga.unidade)
             historia.append(nova)
             mudaram.append((self._perguntas[chave], antiga, nova))
         return mudaram
@@ -163,11 +165,11 @@ class Memoria:
 
     def _ordem(self, pergunta, avisos):
         atuais = [versoes[-1] for versoes in self._fontes.values()]
-        if self._localizador is None or not atuais:
+        if self._localizador is None or not atuais or len(atuais) > self.orcamento:
             return atuais, []
         try:
             sugeridas = self._localizador(pergunta, tuple(f.texto for f in atuais))
-            ordem = list(dict.fromkeys(i for i in sugeridas or () if type(i) is int and 0 <= i < len(atuais)))
+            ordem = list(dict.fromkeys(i for i in islice(sugeridas or (), len(atuais)) if type(i) is int and 0 <= i < len(atuais)))
         except Exception:  # o localizador é opcional: defeito nele nunca muda a conta
             avisos.append("O localizador falhou; usei a ordem das regras.")
             return atuais, []
@@ -176,8 +178,17 @@ class Memoria:
 
     def _concluir(self, pergunta):
         lisa = _liso(pergunta)
-        if "velocidade" not in lisa:
-            return Resposta(DESCONHECIDA, "Este ensaio só responde sobre velocidade média.")
+        if re.search(r"\bavo\b", lisa):
+            return Resposta(DESCONHECIDA, "Avô e avó podem se confundir. Use outro identificador.")
+        duracao = re.fullmatch(r"\s*(?:qual (?:foi )?a )?duracao(?: (?:do|da) [a-z ]+)?[?.!]?\s*", lisa) is not None
+        if not duracao and not re.search(r"\bvelocidade\b", lisa):
+            return Resposta(DESCONHECIDA, "Este ensaio só responde sobre velocidade média e duração.")
+        if duracao and re.search(r"\b(?:media|velocidade|duracao .*duracao)\b", lisa):
+            return Resposta(DESCONHECIDA, "Pergunte uma grandeza por vez.")
+        if duracao:
+            lisa = lisa.replace("duracao", "velocidade", 1)
+        if re.search(r"[^a-z0-9 .,?!\s]", lisa) or lisa.count("velocidade") != 1:
+            return Resposta(DESCONHECIDA, "Não reconheci parte da pergunta.")
         avisos = []
         ordem, sugeridas = self._ordem(pergunta, avisos)
         lidas = ordem[:self.orcamento]
@@ -221,11 +232,20 @@ class Memoria:
             return Resposta(DESCONHECIDA, "O limite de consulta acabou antes de eu poder conferir todas as fontes.",
                             objeto=objeto, limitacoes=tuple(avisos))
         do_objeto = [m for m in medidas if m.objeto == objeto]
+        do_objeto.sort(key=lambda m: (m.fonte, m.versao))
         fontes = tuple(sorted({(m.fonte, m.versao) for m in do_objeto}))
         nulas = [f"{m.fonte} v{m.versao}" for m in do_objeto if m.segundos == 0]
-        if nulas:
+        if nulas and not duracao:
             return Resposta(DESCONHECIDA, f"O tempo informado em {', '.join(nulas)} é zero: a velocidade média não está definida.",
                             objeto, None, fontes, tuple(avisos))
+        if duracao:
+            tempos = {m.segundos for m in do_objeto}
+            if len(tempos) != 1:
+                return Resposta(CONTESTADA, "As durações divergem.", objeto, None, fontes, tuple(avisos), unidade="s")
+            tempo = do_objeto[0].segundos
+            citadas = ", ".join(f"{i} v{v}" for i, v in fontes)
+            return Resposta(INFERIDA, f"Duração = {mostrar_numero(tempo)} s. Fonte: {citadas}.",
+                            objeto, tempo, fontes, tuple(avisos), unidade="s")
         valores = sorted({m.metros / m.segundos for m in do_objeto})
         if len(valores) > 1:
             partes = "; ".join(f"{m.fonte} v{m.versao}: {mostrar_numero(m.metros / m.segundos)} m/s" for m in do_objeto)
@@ -266,6 +286,11 @@ def conferir_palpite(resposta, palpite):
     """Compara o número do estudante com a conclusão. Nunca altera fonte nem conclusão."""
     if resposta.valor is None:
         return "Ainda não há um valor para comparar."
+    if resposta.unidade == "s":
+        segundos = re.fullmatch(r"\s*(\d{1,13}(?:,\d{1,6})?)\s*s?\s*", palpite)
+        if segundos and _numero(segundos[1]) == resposta.valor:
+            return "Confere com a duração da fonte."
+        return "Confira o tempo em segundos. Um minuto tem 60 segundos."
     lido = re.fullmatch(r"\s*(\d{1,9}(?:,\d{1,6}|\.\d{1,2})?)\s*(?:m\s*/\s*s)?\s*", palpite)
     if not lido:
         return "Escreva só o número, em m/s, como 6 ou 5,5."
@@ -299,5 +324,7 @@ def demonstracao():
         "O que não dependia de F1 continua igual:",
         f"{outra.texto}",
         "",
+        "Qual a duração do ciclista?",
+        memoria.responder("Qual a duração do ciclista?").texto,
         "Limites: " + " ".join(depois.limitacoes),
     ))

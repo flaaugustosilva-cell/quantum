@@ -205,6 +205,7 @@ from caminho_modelo import (
 )
 from observar_tela import ObservadorTela
 from agir_tela import AgenteTela
+from programas_tela import AbridorProgramas
 from tarefa_tela import AgenteTarefa
 from percepcao import REGISTRO_PERCEPCAO, NOME_FERRAMENTA
 from percepcao_audio import (
@@ -1583,7 +1584,8 @@ class Nucleo:
             observador_tela = ObservadorTela()
             # P12: UMA ação por vez na janela escolhida; cada ação passa pela porta e pelo guardião.
             agente_tela = AgenteTela(observador_tela)
-            agente_tarefa = AgenteTarefa(agente_tela)
+            abridor_programas = AbridorProgramas(agente_tela)
+            agente_tarefa = AgenteTarefa(agente_tela, abridor=abridor_programas)
             # 02.2f: a cognição só fala com o portão pela porta de ação, que é a do guardião (D8).
             portao = _montar_porta(
                 riscos_esperados=RISCOS_POR_ACAO,
@@ -1640,6 +1642,8 @@ class Nucleo:
                     agente_tela.registro(),
                     # Etapas 2 a 4 da tela: `agir tarefa` (nomes à IA com s/n; a lista inteira com a frase, uma vez).
                     agente_tarefa.registro(),
+                    # Etapa 5: `agir programas` (leitura) e `agir programa` (irreversível: frase a cada abertura).
+                    abridor_programas.registro(),
                 ),
                 ler_terminal=ler_confirmacao_portao,
                 arquivo_auditoria=arquivo_auditoria,
@@ -1671,6 +1675,7 @@ class Nucleo:
             self.observador_tela = observador_tela
             self.agente_tela = agente_tela
             self.agente_tarefa = agente_tarefa
+            self.abridor_programas = abridor_programas
             # I2: o planejador de pedidos começa DESLIGADO em toda sessão e só
             # o comando `planejar ligado` o liga (nunca é gravado).
             self.planejador_ligado = False
@@ -3872,6 +3877,11 @@ class Nucleo:
             escrever("\n" + self.agente_tela.escolher_janela(portao, escrever) + "\n")
         elif sem_acentos(resto.casefold()).strip(" .!?") in ("botoes", "botao", "ler botoes", "ver botoes", "listar botoes"):
             escrever("\n" + self.agente_tela.botoes(portao) + "\n")  # só lê os nomes; não clica
+        elif sem_acentos(resto.casefold()).strip(" .!?") in ("programas", "listar programas"):
+            escrever("\n" + self.abridor_programas.comando_listar(portao) + "\n")  # só lê a barra de tarefas
+        elif resto.split(" ")[0].casefold() == "programa":
+            self.agente_tarefa.esquecer()
+            escrever("\n" + self.abridor_programas.comando_abrir(portao, resto[len("programa"):]) + "\n")
         elif sem_acentos(resto.casefold()).strip(" .!?") == "liberar":
             escrever("\n" + self.agente_tarefa.liberar() + "\n")
         elif resto.split(" ")[0].casefold() in ("tarefa", "ensaio"):

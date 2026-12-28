@@ -39,7 +39,8 @@ class Entrada(p12.EntradaFalsa):
     def __init__(self):
         super().__init__()
         self.abertas = []       # janelas que a escolhida abriu
-        self.donos = {}         # janela -> dono, quando não é o da escolhida
+        self.barra = 7          # a barra de tarefas (etapa 5)
+        self.donos = {7: {"programa": "explorer.exe", "processo": 1, "classe": et.CLASSE_DA_BARRA}}  # janela -> dono, quando não é o da escolhida
         self.no_ponto = None    # força outra janela no ponto do clique
         self.ao_clicar = lambda: None
         self.ultimo = None
@@ -52,8 +53,18 @@ class Entrada(p12.EntradaFalsa):
         porta_acao.exigir_autorizacao(et.NOME_TAREFA, et.NOME_LER)
         return list(self.abertas)
 
+    def barra_de_tarefas(self):
+        porta_acao.exigir_autorizacao(et.NOME_ABRIR, et.NOME_BARRA)
+        return self.barra
+
+    def janelas_com_titulo(self):
+        porta_acao.exigir_autorizacao(et.NOME_ABRIR)
+        return self.com_titulo
+
+    com_titulo = ()
+
     def janela_no_ponto(self, x, y):
-        porta_acao.exigir_autorizacao(et.NOME_TAREFA)
+        porta_acao.exigir_autorizacao(et.NOME_TAREFA, et.NOME_ABRIR)
         return self.no_ponto or self.janela[0]
 
     def escrever_letra(self, letra):
@@ -72,6 +83,12 @@ class Leitor(LeitorFalso):
         porta_acao.exigir_autorizacao(tt.NOME_LER, tt.NOME_TAREFA)
         self.lidos.append(janela)
         return self.elementos[janela] if isinstance(self.elementos, dict) else self.elementos
+
+    barra = ()  # os botões da barra de tarefas (etapa 5)
+
+    def ler_barra(self, janela):
+        porta_acao.exigir_autorizacao(et.NOME_ABRIR, et.NOME_BARRA)
+        return self.barra() if callable(self.barra) else list(self.barra)
 
     foco = "do clique"  # ou um elemento, ou None
 
@@ -120,7 +137,7 @@ class BaseTarefa(p12.Base):
             return self.da_ia.pop(0)
         self.tarefa = tt.AgenteTarefa(self.agente, enviar=enviar, dormir=self.relogio.dormir, relogio=self.relogio)
         registro = self.agente.registro
-        self.agente.registro = lambda: {**registro(), **self.tarefa.registro()}
+        self.agente.registro = lambda: {**registro(), **self.tarefa.registro(), **self.tarefa._abridor.registro()}
         self.p = self.porta()
         self.agente.registro = registro
         self.escolher(self.p)
@@ -806,7 +823,7 @@ class TestRevisaoDoGpt(BaseTarefa):
     def test_16_o_pedido_cabe_no_portao_no_pior_caso(self):
         mensagens = tt.montar_mensagens("o" * 300, "t" * 120, ['["botão", "x"]'] * 120, ["f" * 900], 15)
         self.tarefa._pendente = ("c" * 64, mensagens)
-        self.assertLess(len(self.tarefa._simular_envio("c" * 64, "o" * 300, "t" * 120, "120", "15")), 2000)
+        self.assertLess(len(self.tarefa._simular_envio("c" * 64, "o" * 300, "t" * 120, "120", "15", "10")), 2000)
 
     def test_16_as_frases_fixas_do_pedido_cabem_com_a_maior_lista(self):
         passos = tt.argumentos_dos_passos([clicar("Selecionar tudo"), digitar("oi")])

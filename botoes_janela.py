@@ -312,9 +312,26 @@ FICHAS = (
         ),
     ),
     Ficha(
+        'agir programas',
+        'Lista os programas da sua barra de tarefas que o QUANTUM pode abrir ou trazer para a frente; só lê, não abre nada.',
+        acoes=(('ler_barra_tela', 'leitura'),),
+        secao='Mexer na tela', posicao=7, itens=(
+            Item('Ver os programas que posso abrir', 'agir programas'),
+        ),
+    ),
+    Ficha(
+        'agir programa <nome>',
+        'Abre um programa fixado na barra de tarefas, ou traz para a frente um já aberto, e escolhe a janela dele; cada abertura pede a sua aprovação no guardião; Esc cancela.',
+        compartilhadas=('ler_barra_tela',),
+        acoes=(('abrir_programa_tela', 'irreversivel_ou_rede'),),
+        secao='Mexer na tela', posicao=8, itens=(
+            Item('Abrir um programa…', 'agir programa', 'Qual programa da sua barra de tarefas?', 'Abrir'),
+        ),
+    ),
+    Ficha(
         'agir tarefa <objetivo>',
-        'Faz uma tarefa inteira na janela escolhida: envia os nomes dos botões à IA (s/n), mostra a lista de passos e executa só o que você aprovar; apagar, enviar, salvar e parecidos pedem aprovação separada; Esc para.',
-        compartilhadas=('ler_botoes_tela',),
+        'Faz uma tarefa inteira na janela escolhida, ou nos programas da barra de tarefas que você citar no pedido: envia os nomes dos botões à IA (s/n), mostra a lista de passos e executa só o que você aprovar; apagar, enviar, salvar e parecidos pedem aprovação separada; Esc para.',
+        compartilhadas=('ler_botoes_tela', 'ler_barra_tela', 'abrir_programa_tela'),
         acoes=(('enviar_nomes_tela', 'leitura_externa'), ('tarefa_tela', 'irreversivel_ou_rede')),
         secao='Mexer na tela', posicao=2, itens=(
             Item('2. Pedir uma tarefa…', 'agir tarefa', 'O que devo fazer na janela escolhida?', 'Pedir'),

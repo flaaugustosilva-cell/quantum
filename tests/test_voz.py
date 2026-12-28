@@ -9,6 +9,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import botoes_janela
 import chamada_voz
@@ -378,6 +379,8 @@ class NucleoFalado:
         self.canal.escrever(f"QUANTUM: Resposta de {texto}")
         if texto == "fonte":
             self.recebidos.append(("resposta", self.canal.perguntar("Pergunta sobre a fonte (até 300 caracteres): ")))
+        elif texto == "eficacia":
+            self.canal.perguntar("Eficácia (resolveu/parcial/nao_resolveu/nao_verificado): ")
         elif texto == "perguntar":
             try:
                 self.recebidos.append(("resposta", self.canal.perguntar("Continuar? Digite sim: ")))
@@ -424,7 +427,7 @@ class OuvinteFalso:
 
 @unittest.skipUnless(tela_disponivel(), "sem tela ou sem Tk utilizável")
 class TestBotaoFalar(unittest.TestCase):
-    def rodar(self, roteiro, modo="local", na_janela=True, fala_na_hora=True):
+    def rodar(self, roteiro, modo="local", na_janela=True, fala_na_hora=True, travada=lambda: False):
         """`roteiro(w, falar)` é um gerador: cada `yield condição` espera a condição valer."""
         FalanteFalso.ditos, FalanteFalso.na_hora, FalanteFalso.ultimo = [], fala_na_hora, None
         NucleoFalado.modo, NucleoFalado.recebidos, OuvinteFalso.ultimo = modo, [], None
@@ -454,7 +457,7 @@ class TestBotaoFalar(unittest.TestCase):
             seguir()
 
         janela.abrir_janela(controlador, atraso_ms=10, ao_iniciar=ao_iniciar, atraso_armar_ms=200,
-                            criar_ouvinte=OuvinteFalso, criar_falante=FalanteFalso)
+                            criar_ouvinte=OuvinteFalso, criar_falante=FalanteFalso, travada=travada)
         if falha:
             raise falha[0]
 
@@ -559,6 +562,76 @@ class TestBotaoFalar(unittest.TestCase):
             o.disse("sim")
             for _ in range(10):
                 yield lambda: True
+            self.assertIsNotNone(self.controlador.pergunta_pendente)
+        self.rodar(roteiro)
+
+    def test_com_a_tela_travada_nao_ouve_nem_fala(self):
+        travado = [False]
+
+        def roteiro(w):
+            w.falar.invoke()
+            o = OuvinteFalso.ultimo
+            yield lambda: o.pode
+            o.disse("Sistema.")
+            yield lambda: len(FalanteFalso.ditos) == 1 and o.pode
+            travado[0] = True
+            o.disse("Leia a resposta.")
+            yield lambda: o.pode is False
+            for _ in range(10):
+                yield lambda: True
+            self.assertEqual(len(FalanteFalso.ditos), 1)
+            travado[0] = False
+            yield lambda: o.pode
+        self.rodar(roteiro, travada=lambda: travado[0])
+
+    def test_trava_durante_o_trabalho_deixa_a_resposta_so_na_tela(self):
+        travado = [False]
+
+        def roteiro(w):
+            w.falar.invoke()
+            o = OuvinteFalso.ultimo
+            yield lambda: o.pode
+            o.disse("Sistema.")
+            travado[0] = True
+            yield lambda: "Resposta de" in w.tela.get("1.0", "end") and not self.controlador.ocupado
+            for _ in range(10):
+                yield lambda: True
+            self.assertEqual(FalanteFalso.ditos, [])
+        # a frase precisa entrar antes da trava: a primeira conferência depois dela ainda responde "destravada"
+        vistas = [0]
+
+        def travada():
+            if travado[0]:
+                vistas[0] += 1
+            return vistas[0] > 1
+        self.rodar(roteiro, travada=travada)
+
+    def test_som_travado_devolve_o_microfone(self):
+        def roteiro(w):
+            w.falar.invoke()
+            o = OuvinteFalso.ultimo
+            yield lambda: o.pode
+            o.disse("Sistema.")
+            yield lambda: "não respondeu" in w.tela.get("1.0", "end") and o.pode
+            self.assertFalse(w.estado["fala_ligada"])
+        with mock.patch.multiple(janela, FALA_BASE_MS=100, FALA_POR_LETRA_MS=0):
+            self.rodar(roteiro, fala_na_hora=False)
+
+    def test_parar_de_ouvir_e_repeticao_durante_uma_pergunta(self):
+        def roteiro(w):
+            w.falar.invoke()
+            o = OuvinteFalso.ultimo
+            yield lambda: o.pode
+            o.disse("eficacia")
+            yield lambda: self.controlador.pergunta_pendente is not None and o.pode and len(FalanteFalso.ditos) == 1
+            o.disse("o jogo começou")
+            yield lambda: len(FalanteFalso.ditos) == 2 and o.pode
+            o.disse("e o jogo acabou")
+            for _ in range(20):
+                yield lambda: True
+            self.assertEqual(len(FalanteFalso.ditos), 2)
+            o.disse("Pare de ouvir.")
+            yield lambda: not o.ligado
             self.assertIsNotNone(self.controlador.pergunta_pendente)
         self.rodar(roteiro)
 

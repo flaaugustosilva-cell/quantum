@@ -24,6 +24,7 @@ import time
 
 import agir_tela as at
 import pedido_unico as pu
+import porta_acao
 import programas_tela as pt
 from autorizacao import RISCO_IRREVERSIVEL, RISCO_LEITURA_EXTERNA, Ferramenta
 from botoes_tela import MAX_ELEMENTOS, MAX_LETRAS, NAVEGADORES, NOME_LER, TIPOS, ErroLeitura, classificar, em_texto
@@ -83,6 +84,7 @@ _COMUNS = re.compile(
     r"|(?:reproduzir|play|pausar|pause|negrito|bold|italico|italic|sublinhado|underline|selecionar tudo|select all|desfazer|undo|refazer|redo))$")
 _DE_MENU = frozenset({"item de menu", "botão com menu"})
 _DE_APERTAR = _DE_MENU | {"botão"}
+_DE_MARCAR = frozenset({"caixa de marcar", "opção", "controle deslizante"})
 _CAMINHO = re.compile(r"(?<![^\W\d_])[A-Za-z]:\\|(?:^|\s)\\\\\w")
 _SELECIONA_TUDO = re.compile(r"^(?:selecionar|selecione|marcar|select|mark) (?:tudo|todos|todas|all)\b")
 _SO_SELECIONA = re.compile(_SELECIONA_TUDO.pattern + r"(?: ctrl [a-z])?$")
@@ -183,6 +185,14 @@ def delicado(passo, programa):
             return True
         return passo["tipo"] in _DE_APERTAR and not _COMUNS.match(nome) and not _SO_SELECIONA.match(nome)
     return passo["acao"] == "tecla" and passo["tecla"] == "enter" and str(programa).casefold() not in EDITORES
+
+
+def _pode_confirmar(passo):
+    """Só para a autorização única, em que o Flavio não vê a lista antes: Enter fora do documento pode apertar o botão de uma caixa
+    (Salvar como), e marcar uma opção de nome desconhecido pode mudar uma configuração."""
+    if passo["acao"] == "tecla":
+        return passo["tecla"] == "enter" and passo["tipo"] != "área de texto"
+    return passo["acao"] == "clicar" and passo["tipo"] in _DE_MARCAR and not _COMUNS.match(at.normalizar(passo["nome"]))
 
 
 def validar_passo(bruto, numero, programa):
@@ -661,7 +671,7 @@ class AgenteTarefa:
 
     def _esperar_volta(self, ident, dono, com_dialogos):
         """Até SEGUNDOS_VOLTAR para a janela escolhida, ou uma que ela abriu, ficar em frente."""
-        if self._primeira:
+        if self._primeira and not self._agente.um_sim_em_curso:
             self._agente._entrada.esc_apertado()  # só no começo da tarefa: descarta um Esc de antes dela
             self._primeira = False
         ate = self._relogio() + SEGUNDOS_VOLTAR
@@ -698,7 +708,7 @@ class AgenteTarefa:
             for numero, passo in enumerate(lista):
                 letras.clear()
                 self._clicou = False
-                self._fazer_passo(passo, conferir, letras, ident, len(lista) == 1, _troca_tudo(lista[:numero], passo))
+                self._fazer_passo(passo, conferir, letras, ident, len(lista) == 1 and not self._agente.um_sim_em_curso, _troca_tudo(lista[:numero], passo))
                 self._andamento += 1
             letras.clear()
             self._clicou = False
@@ -860,7 +870,7 @@ class AgenteTarefa:
     def _sem_volta(argumentos):
         """A lista tem um passo que o sim do pedido inteiro não cobre?"""
         lista = [argumentos[nome] for nome in sorted(argumentos) if nome.startswith("passo_")]
-        return any(delicado(p, argumentos["programa"]) or _troca_tudo(lista[:n], p) for n, p in enumerate(lista))
+        return any(delicado(p, argumentos["programa"]) or _troca_tudo(lista[:n], p) or _pode_confirmar(p) for n, p in enumerate(lista))
 
     @staticmethod
     def _simular_pedido(objetivo, janela, identificador, processo, programa, programas, feitos):
@@ -886,8 +896,14 @@ class AgenteTarefa:
             raise ListaInvalida("A liberação da janela mudou desde o pedido.")
         nomes = [n for n in programas.split("; ") if n]
         porta = pu.PortaDoPedido(pedido["portao"], {NOME_PLANEJAR: self._enviar_nomes, NOME_TAREFA: self._fazer_lista,
-                                                    pt.NOME_ABRIR: self._abridor.executar_abertura}, self._sem_volta, nomes, self._relogio)
-        aviso, completa = self._rodadas(porta, objetivo, [p for p in pedido["programas"] if p["nome"] in nomes], pedido["feitos"], pedido["escrever"])
+                                                    pt.NOME_ABRIR: self._abridor.executar_abertura}, self._sem_volta, nomes, self._relogio, self._agente._conferir_parada)
+        # Um Esc de antes do sim sai aqui, uma vez. Daí em diante, qualquer Esc vale, mesmo dado enquanto a IA responde.
+        porta_acao.executar_no_pedido(NOME_TAREFA, self._agente._entrada.esc_apertado, {})
+        self._agente.um_sim_em_curso = True
+        try:
+            aviso, completa = self._rodadas(porta, objetivo, [p for p in pedido["programas"] if p["nome"] in nomes], pedido["feitos"], pedido["escrever"])
+        finally:
+            self._agente.um_sim_em_curso = False
         pedido["separada"] = porta.separada
         return {"completa": completa, "aviso": aviso}
 
@@ -934,7 +950,9 @@ class AgenteTarefa:
         if not resposta.get("executada") or resultado is None:
             comecou = resposta.get("estado_execucao", "nao_iniciada") != "nao_iniciada"
             return ("Esse passo começou e não terminou: confira a tela." if comecou else "Parei antes do passo sem volta.") + f" ({resposta.get('erro') or 'recusada'})"
-        return "" if resultado["feitos"] == len(lista) else resultado["aviso"] or "A página mudou antes do passo sem volta."
+        if resultado["aviso"]:  # um Esc no fim do passo também para o que viria depois
+            return resultado["aviso"]
+        return "" if resultado["feitos"] == len(lista) else "A página mudou antes do passo sem volta."
 
     def tarefa(self, portao, objetivo, escrever=print, ensaio=False, unica=False):
         """`agir tarefa <objetivo>` (ou `agir ensaio`, que só mostra a lista). `unica`: um sim para o pedido inteiro, menos o que não tem volta."""

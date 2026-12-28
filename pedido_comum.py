@@ -14,9 +14,9 @@ _MESES = ("janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "
 _CORTESIA = re.compile(r"^(?:(?:por favor|quantum)\b[\s,]*)*(?:(?:voce\s+)?(?:pode|poderia|consegue)\s+(?=\w+r\b))?|[\s,]*\bpor favor$")
 _HORAS = re.compile(r"(?:me\s+(?:diga|fale)\s+)?(?:que\s+horas?\s+(?:sao|e)(?:\s+agora)?|as\s+horas|a\s+hora(?:\s+certa)?|qual\s+(?:e\s+)?a\s+hora(?:\s+agora)?)")
 _DATA = re.compile(r"(?:me\s+(?:diga|fale)\s+)?(?:que\s+dia\s+(?:e|da\s+semana\s+e)(?:\s+hoje)?|hoje\s+e\s+que\s+dia|qual\s+(?:e\s+)?a\s+data(?:\s+de\s+hoje)?|a\s+data\s+de\s+hoje|que\s+data\s+e\s+hoje)")
-_ABRIR = re.compile(r"(?:abr[aei]r?|inici[ae]r?)\s+(?:(?:o|a|os|as)\s+)?(?:(?:programa|aplicativo|app)\s+)?(?P<nome>\S.*)")
+_ABRIR = re.compile(r"(?:abr[aei]r?)\s+(?:(?:o|a|os|as)\s+)?(?:(?:programa|aplicativo|app)\s+)?(?P<nome>\S.*)")
 _MEXER = re.compile(r"(?:(?:cliqu|apert)[ae]r?|clicar)\s+(?:em|no|na|nos|nas|o|a)\s+\S.*|"
-                    r"(?:digit|escrev)[aeio]r?\s+\S.*\s(?:no\s+campo|na\s+janela|na\s+tela|no\s+bloco\s+de\s+notas|no\s+word|no\s+excel)\b.*")
+                    r"(?:digit|escrev)[aeio]r?\s+\S.*\s(?:no\s+campo|na\s+janela|no\s+bloco\s+de\s+notas|no\s+word|no\s+excel)\b.*")
 _EM_SEGUIDA = re.compile(r"(?:\s+e|\s*,)\s+(?:depois\s+|entao\s+|ai\s+)?(?:abr|cli[cq]|digit|escrev|apert|selecion|procur|pesquis|busc|entr|va\b|troqu|troc|mud|coloqu|coloc|cri|marqu|marc|envi|mand|salv|toqu)")
 # Coisas do próprio QUANTUM ou que não são um programa.
 _NAO_E_PROGRAMA = re.compile(r"\b(?:biblioteca|arquivos?|documento|pdf|pagina|site|link|nota|notas|menu|janelas?|aba|abas|pasta|quantum|universidade|estudar|guardiao|"

@@ -56,7 +56,9 @@ class TestNaJanela(Unica, BaseTarefa):
         tudo = [clicar("Selecionar tudo", "item de menu"), digitar("x")]
         self.assertTrue(tt.AgenteTarefa._sem_volta({"programa": "notepad.exe", **tt.argumentos_dos_passos(tudo)}))
         self.assertTrue(tt.AgenteTarefa._sem_volta({"programa": "chrome.exe", **tt.argumentos_dos_passos([tecla("enter")])}))
-        self.assertFalse(tt.AgenteTarefa._sem_volta({"programa": "notepad.exe", **tt.argumentos_dos_passos([digitar("x"), tecla("enter")])}))
+        self.assertFalse(tt.AgenteTarefa._sem_volta({"programa": "notepad.exe", **tt.argumentos_dos_passos([digitar("x"), tecla("enter", tipo="área de texto")])}))
+        self.assertTrue(tt.AgenteTarefa._sem_volta({"programa": "notepad.exe", **tt.argumentos_dos_passos([tecla("enter")])}))
+        self.assertTrue(tt.AgenteTarefa._sem_volta({"programa": "chrome.exe", **tt.argumentos_dos_passos([clicar("Permitir tudo", "caixa de marcar")])}))
 
     def test_o_que_falta_depois_do_passo_sem_volta_pede_outro_sim(self):
         primeira = lista(clicar("Salvar"), clicar("Negrito"))
@@ -70,12 +72,52 @@ class TestNaJanela(Unica, BaseTarefa):
         propostas = [e["ferramenta"] for e in self.eventos() if e["evento"] == "proposta"]
         self.assertEqual([p for p in propostas if p == pu.NOME_PEDIDO], [pu.NOME_PEDIDO])
         anotadas = [e["argumentos"] for e in self.eventos() if e["evento"] == "proposta" and e["ferramenta"] == pu.NOME_ANOTAR]
-        self.assertEqual([a["acao"] for a in anotadas], ["enviar_nomes_tela", "tarefa_tela"])
-        self.assertEqual(anotadas[1]["detalhes"]["passo_01"], digitar("oi"))
+        self.assertEqual([a["acao"] for a in anotadas], ["enviar_nomes_tela"] * 2 + ["tarefa_tela"] * 2)
+        self.assertEqual(anotadas[2]["detalhes"]["passo_01"], digitar("oi"))
+        self.assertEqual(anotadas[3]["detalhes"], {"fim": "1 de 1 passos"})
 
     def test_freio_ou_esc_no_meio_param(self):
         self.entrada.ao_clicar = lambda: self.p.acionar_freio()
         self.assertIn("Freio", self.unica(lista(clicar("Negrito"), digitar("oi"))))
+        self.assertEqual(len(self.entrada.feito), 1)
+
+    def esc_como_o_windows(self):
+        """GetAsyncKeyState guarda o toque até alguém ler; o falso comum fica apertado para sempre."""
+        def ler():
+            porta_acao.exigir_autorizacao("agir_tela", tt.NOME_TAREFA, "abrir_programa_tela")
+            apertado, self.entrada.esc = self.entrada.esc, False
+            return apertado
+        self.entrada.esc_apertado = ler
+
+    def test_esc_enquanto_a_ia_responde_para(self):
+        self.esc_como_o_windows()
+        for rodada in (1, 2):
+            with self.subTest(rodada=rodada):
+                self.entrada.feito.clear()
+                self.pedidos.clear()
+                enviar = self.tarefa._enviar
+
+                def com_esc(mensagens, imagem):
+                    resposta = enviar(mensagens, imagem)
+                    if len(self.pedidos) == rodada:
+                        self.entrada.esc = True
+                    return resposta
+                self.tarefa._enviar = com_esc
+                texto = self.unica(lista(clicar("Negrito"), concluido=False), *([lista(digitar("oi"))] if rodada == 2 else []))
+                self.tarefa._enviar = enviar
+                self.assertIn("Esc", texto + self.tela())
+                self.assertEqual(len(self.entrada.feito), rodada - 1)
+
+    def test_esc_de_antes_do_sim_nao_para(self):
+        self.esc_como_o_windows()
+        self.entrada.esc = True
+        self.assertIn("Lista terminada", self.unica(lista(clicar("Negrito"))))
+
+    def test_sem_o_guardiao_nada_mais_acontece(self):
+        aberto = [True]
+        self.p.guardiao_aberto = lambda: aberto[0]
+        self.entrada.ao_clicar = lambda: aberto.__setitem__(0, False)
+        self.assertIn("guardião", self.unica(lista(clicar("Negrito"), concluido=False), lista(digitar("oi"))) + self.tela())
         self.assertEqual(len(self.entrada.feito), 1)
 
     def test_senha_e_compra_continuam_bloqueadas(self):
@@ -137,7 +179,7 @@ class TestPorta(unittest.TestCase):
             self.assertFalse(self.dentro(lambda: porta.propor(outra))["executada"])
             with self.assertRaises(porta_acao.AcaoNaoAutorizada):
                 self.dentro(lambda: porta_acao.executar_no_pedido(outra, feitas.append, {}))
-        self.assertEqual(feitas, [pu.NOME_ANOTAR, "fez tarefa_tela"])
+        self.assertEqual(feitas, [pu.NOME_ANOTAR, "fez tarefa_tela", pu.NOME_ANOTAR])
 
     def test_sem_auditoria_programa_de_fora_ou_prazo_vencido_nada_roda(self):
         porta, feitas = self.porta(anota=False)

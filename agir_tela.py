@@ -275,6 +275,7 @@ class AgenteTela:
         self._relogio = relogio
         self.janela = None  # {"id": int, "titulo": str, "programa": str, "processo": int}
         self._porta = None  # a porta do pedido em curso: é ela que sabe do freio
+        self.um_sim_em_curso = False  # pedido com autorização única: um Esc dado entre as ações dele não pode ser descartado
 
     # -- conferências -----------------------------------------------------
     def _conferir_freio(self):

@@ -71,7 +71,7 @@ PARAR_DE_OUVIR = "parar de ouvir"
 ENVIAR, APAGAR, CONTINUAR, REPETIR = "enviar", "apagar", "continuar", "repetir"
 SO_NA_TELA, EM_VOZ_ALTA, ENCERRAR = "so na tela", "em voz alta", "encerrar"
 _FRASES_DA_JANELA = {
-    ENVIAR: ("enviar", "pode enviar", "envie", "envia", "pode mandar", "manda", "mande"),
+    ENVIAR: ("enviar", "pode enviar"),  # poucas de propósito: a frase sai do computador
     APAGAR: ("apagar", "apague", "apaga", "cancelar", "cancele", "cancela", "deixa pra la", "deixa para la"),
     CONTINUAR: ("continue", "continua", "continuar", "pode continuar", "continue lendo", "leia o resto", "ler o resto"),
     REPETIR: ("repita", "repete", "repetir", "leia de novo", "leia a resposta", "ler a resposta", "fale de novo", "leia"),
@@ -87,7 +87,7 @@ _FRASES_PARAR = frozenset({
 })
 # Mudam para onde o texto vai ou uma configuração, apagam, gravam um registro ou fecham o programa: esperam o clique.
 _ESPERAM_CLIQUE = re.compile(
-    r"(?:usar|verificar|agir liberar|corrigir rota|limpar fontes)\b.*|(?:planejar|pensar)\s+(?:des)?ligad.*|sair"
+    r"(?:usar|verificar|agir liberar|corrigir rota|limpar fontes)\b.*|teia\s+(?!pedidos$).*|(?:planejar|pensar)\s+(?:des)?ligad.*|sair"
 )
 _COMO_SOA = {"estatus": "status"}
 # Os que valem sem complemento: "audio [explicar]" entra como "audio".

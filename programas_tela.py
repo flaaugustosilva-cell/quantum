@@ -210,7 +210,8 @@ class AbridorProgramas:
         clicou = False
         try:
             entrada = self._agente._entrada
-            entrada.esc_apertado()  # descarta um Esc de antes da autorização
+            if not self._agente.um_sim_em_curso:
+                entrada.esc_apertado()  # descarta um Esc de antes da autorização
             self._agente._conferir_parada()
             if situacao == "aberto":
                 self._esperar_frente_segura()

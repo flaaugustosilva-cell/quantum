@@ -15,7 +15,7 @@ o que for dito é descartado. Uma gravação dizendo "sim" não aprova nada.
 |---|---|
 | Modo local | vai direto |
 | Modo nuvem, Groq ou automático | para no campo de texto, é lida em voz alta e espera **"enviar"**, falado ou clicado |
-| `usar…`, `verificar…`, `planejar` ou `pensar ligado/desligado`, `limpar fontes`, `corrigir rota`, `agir liberar`, `sair`, "meu nome é…" | espera o clique, em qualquer modo |
+| `usar…`, `verificar…`, `planejar` ou `pensar ligado/desligado`, `limpar fontes`, `corrigir rota`, `agir liberar`, `teia…`, `sair`, "meu nome é…" | espera o clique, em qualquer modo |
 | Já há texto digitado no campo | junta ao texto e espera o clique |
 | "parar", "pare de ouvir" | desliga o microfone (o freio continua no botão Parar tudo) |
 
@@ -108,7 +108,7 @@ Como foi treinado: o modelo de som do Google (`speech_embedding`, Apache-2.0, na
 
 **Limites.** Uma TV ou outra pessoa pode chamar e fazer um pedido, mas não aprovar. "Quanto…" ou "quando um…" dito perto do microfone às vezes é aceito como chamada.
 Ligada, ela volta sozinha quando o PC liga e o QUANTUM abre com o Windows, mesmo sem o Flavio por perto: a placa mostra, e Desligar vale também para as próximas vezes.
-Com a tela travada (Win+L) a espera continua, e a placa não aparece por cima da tela de bloqueio: desligue antes de sair de perto.
+Com a tela travada (Win+L), o microfone fecha e ele não fala: senão, quem estivesse perto poderia pedir "leia a resposta". Ele reconhece a trava pelo programa da tela de bloqueio (`tela_travada.py`), o que falta conferir no PC.
 
 ## Privacidade
 
@@ -116,7 +116,7 @@ O som fica só na memória, até a frase terminar. O som não é gravado e nada 
 inclusive a memória da conversa. Diferença para o celular: lá, a pergunta falada vai direto para a IA na internet; aqui, fora do modo local, espera
 "enviar" ou o clique, porque o microfone pode ouvir a conversa de outra pessoa.
 
-**Limite do botão Falar:** coberta por outra janela, ou com a tela travada (Win+L), a janela continua ouvindo até um desses prazos. Só minimizada ela pausa.
+**Limite do botão Falar:** coberta por outra janela, a janela continua ouvindo até um desses prazos. Minimizada ou com a tela travada, ela pausa.
 Quem estiver perto pode fazer um pedido por voz, mas não consegue aprovar nada. Clique em Parar de ouvir antes de sair de perto.
 
 ## Escolha do reconhecedor
@@ -156,7 +156,8 @@ QUANTUM fecha. Sem clicar em Falar ou em Chamar pela voz, e sem a escuta ter fic
 
 10. Diga "que horas são?": ele responde falando. Peça algo comprido e diga "continue".
 11. Durante uma resposta, confira que o ícone de microfone do Windows sumiu.
-12. Diga "abra o Bloco de Notas e escreva bom dia": um sim só no guardião.
+12. Com "Chamar pela voz" ligado, trave com Win+L e diga "Quantum, leia a resposta": nada pode acontecer. Destrave: a espera volta em poucos segundos.
+13. Diga "abra o Bloco de Notas e escreva bom dia": um sim só no guardião.
 
 Para tirar tudo: o mesmo comando com `-Remover`.
 

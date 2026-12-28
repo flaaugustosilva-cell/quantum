@@ -7,7 +7,7 @@ Regras:
   "Quantum". O som fica na memória por poucos segundos, não é gravado e não sai deste computador.
 - O detector erra. Por isso a frase inteira passa depois pelo reconhecedor da `voz.py`, e só vira pedido se começar
   mesmo pela chamada (`tirar_chamada`).
-- A palavra não prova quem falou e não autoriza nada: ela abre a escuta de UM pedido, com as mesmas regras do botão Falar.
+- A palavra não prova quem falou e não autoriza nada: ela abre a escuta de uma conversa curta, com as mesmas regras do botão Falar.
 - Este arquivo não usa a rede e não grava nada. Os 2 modelos de som são opcionais (`ferramentas/instalar-voz.ps1`).
 """
 

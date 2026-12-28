@@ -285,7 +285,7 @@ class TestBotaoChamar(unittest.TestCase):
             seguir()
 
         janela.abrir_janela(controlador, atraso_ms=10, ao_iniciar=ao_iniciar, atraso_armar_ms=200,
-                            criar_ouvinte=criar_ouvinte, criar_vigia=VigiaFalso, criar_falante=FalanteFalso, sempre=parado)
+                            criar_ouvinte=criar_ouvinte, criar_vigia=VigiaFalso, criar_falante=FalanteFalso, travada=lambda: False, sempre=parado)
         if falha:
             raise falha[0]
 

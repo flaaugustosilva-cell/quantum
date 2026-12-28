@@ -35,7 +35,8 @@ Pedido do Flavio, por voz: "a usabilidade seja o mais por voz possível (…) ta
 - **O microfone fica fechado enquanto ele fala**, para não ouvir a si mesmo. Por isso não dá para interromper falando: use **Parar a fala** (o botão Falar) ou Parar tudo.
 - **Depois da chamada "Quantum"**, a conversa segue sem repetir a palavra. São 10 segundos de espera depois de cada resposta; "obrigado" ou o silêncio encerram.
   A conversa dura no máximo 3 minutos; dizer "Quantum" de novo renova. Chamado assim, o que traz dados dele (`fatos`, `biblioteca`, `teia pedidos`,
-  experiências, casos) e a resposta a um pedido digitado aparecem só na tela: quem está perto não ouve.
+  experiências, casos, pesquisas, tela), a pergunta sobre você ("qual é o meu nome?", "o que você sabe sobre mim?") e a resposta a um pedido
+  digitado aparecem só na tela: quem está perto não ouve, nem com "repita". Uma pergunta que não mostre que é sobre você ainda pode ser lida.
 - **"Enviar" falado** vale por 60 segundos e é esquecido ao parar de ouvir, no Parar tudo e com a tela travada.
 - **Pergunta que vai à nuvem** (`analisar nuvem`, síntese) não aceita texto ditado, só o botão falado ("Só resumir") ou o teclado.
 - **Autorização:** ele avisa em voz alta que precisa dela e onde ela está. O sim continua no guardião ou na digital.
@@ -50,7 +51,7 @@ Pedido do Flavio, por voz: "a usabilidade seja o mais por voz possível (…) ta
 Perguntas do QUANTUM: as de conteúdo ("O que você quer saber sobre o texto?", "Resolveu o problema?") podem ser respondidas falando. Nas que fazem algo, só o "não" vale falado.
 
 **Pedidos do dia a dia** (falados ou digitados): "que horas são", "abra o Chrome", "abra o Bloco de Notas e escreva lista de compras", "como está o meu
-computador?", "o que tem na tela?". O que mexe na tela mostra o que vai fazer e pede o sim antes de cada passo; sem janela escolhida, ele pede o clique
+computador?", "o que tem na tela?". Olhar ou mexer na tela deixa o comando pronto no campo (você manda com Enter) e pede o sim antes de cada passo; sem janela escolhida, ele pede o clique
 nela. O que ele não faz (volume, desligar o PC, mandar mensagem) é dito na hora. Lista completa: `docs/linguagem_comum.md`.
 
 A voz é a Supertonic 2, que roda no PC. Na nuvem: abre em 0,5 s, uns 340 MB de memória, e faz 8,8 segundos de fala em 0,75 s. O reconhecedor de fala entendeu uns 93% do texto lido por ela; é a melhor das 10 vozes, empatada com outras duas.

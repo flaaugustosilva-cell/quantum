@@ -3898,8 +3898,9 @@ class Nucleo:
         elif sem_acentos(resto.casefold()).strip(" .!?") == "liberar":
             escrever("\n" + self.agente_tarefa.liberar() + "\n")
         elif resto.split(" ")[0].casefold() in ("tarefa", "ensaio"):
+            # `escolher`: sem janela, o Flavio clica nela na hora, sem digitar `agir janela` e repetir o comando.
             escrever("\n" + self.agente_tarefa.tarefa(portao, resto[len("tarefa"):], escrever,
-                                                       ensaio=resto.casefold().startswith("ensaio")) + "\n")
+                                                       ensaio=resto.casefold().startswith("ensaio"), escolher=True) + "\n")
         elif resto.casefold() in ("fim", "parar"):
             self.agente_tarefa.esquecer()
             escrever("\n" + self.agente_tela.esquecer() + "\n")
@@ -4140,13 +4141,12 @@ class Nucleo:
             escrever(f"QUANTUM: {texto}")
         elif texto.startswith(("agir ", "tela")) and getattr(self, "_pedido_do_celular", False):
             escrever("Pelo celular eu não mexo na tela do PC. Peça aqui no computador.")
+        elif texto == "tela" or texto.startswith("agir tarefa "):
+            # PROJETO.md: olhar e mexer na tela só por comando. A janela deixa o comando pronto no campo.
+            escrever(f"→ Entendi: {texto}\nPara mexer na tela, mande esse comando.")
         else:
             escrever(f"→ Entendi: {texto}")
-            if texto.startswith("agir tarefa "):
-                escrever("\n" + self.agente_tarefa.tarefa(
-                    self.portao, texto[len("agir tarefa "):], escrever, escolher=True) + "\n")
-            else:
-                self._despachar_comando(texto)
+            self._despachar_comando(texto)
 
     def _processar(self, entrada):
         entrada = entrada.strip()

@@ -197,8 +197,9 @@ _PADRAO_BUSCAR_EXP = re.compile(
 # Padrões de Nível 2 (Sai da máquina - rede)
 # ------------------------------------------------------------
 
+# Sem "pesquisar": `pesquisar <consulta>` é o comando exato (Tavily) e não muda de destino.
 _PADRAO_WIKIPEDIA_NO_FIM = re.compile(
-    r"^(?:pesquis(?:ar|e|a)|procur(?:ar|e|a)|busc(?:ar|a)|busque|vej(?:ar|a)|consult(?:ar|e))\s+(?P<termo>.+?)\s+na\s+wikip[eê]dia$"
+    r"^(?:pesquis(?:e|a)|procur(?:ar|e|a)|busc(?:ar|a)|busque|vej(?:ar|a)|consult(?:ar|e))\s+(?P<termo>.+?)\s+na\s+wikip[eê]dia$"
 )
 
 _PADROES_WIKIPEDIA = (
@@ -238,7 +239,9 @@ _ONDE_PESQUISAR = r"(?:na\s+internet|na\s+web|na\s+rede|no\s+google(?!\s+(?:driv
 _PADRAO_PESQUISAR = re.compile(
     rf"^{_VERBO_PESQUISAR}\s+{_ONDE_PESQUISAR}\s*(?:sobre|de|por)?\s+(?P<consulta>.+)$"
 )
-_PADRAO_PESQUISAR_NO_FIM = re.compile(rf"^{_VERBO_PESQUISAR}\s+(?P<consulta>.+?)\s+{_ONDE_PESQUISAR}$")
+# "pesquisa científica na internet" e "busca por privacidade na internet" são assunto, não pedido.
+_NOME_NAO_VERBO = r"(?!(?:pesquisa|busca)\s+(?:cientifica|academica|bibliografica|escolar|quantitativa|qualitativa|operacional|por)\b)"
+_PADRAO_PESQUISAR_NO_FIM = re.compile(rf"^{_NOME_NAO_VERBO}{_VERBO_PESQUISAR}\s+(?P<consulta>.+?)\s+{_ONDE_PESQUISAR}$")
 
 
 # ------------------------------------------------------------

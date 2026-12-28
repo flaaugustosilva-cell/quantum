@@ -363,6 +363,37 @@ class TestBotaoChamar(unittest.TestCase):
             self.assertEqual(FalanteFalso.ditos[1], "Essa resposta eu mostro só na tela.")
         self.rodar(roteiro)
 
+    def test_pergunta_sobre_ele_em_frase_comum_nao_e_lida(self):
+        def roteiro(w):
+            v = self.ligar(w)
+            yield lambda: v.pode
+            v.chamou()
+            yield lambda: OuvinteFalso.ultimo is not None and OuvinteFalso.ultimo.pode
+            o = OuvinteFalso.ultimo
+            o.disse("Quantum, o que você sabe sobre mim?")
+            yield lambda: NucleoFalado.recebidos and FalanteFalso.ditos and o.pode
+            self.assertEqual(FalanteFalso.ditos, ["Está na tela. Chamado de longe, isso eu não leio em voz alta."])
+        self.rodar(roteiro)
+
+    def test_repetir_chamado_nao_le_o_que_foi_pedido_pelo_botao(self):
+        def roteiro(w):
+            w.falar.invoke()  # ele está presente: a resposta é lida
+            o = OuvinteFalso.ultimo
+            yield lambda: o.pode
+            o.disse("fatos")
+            yield lambda: FalanteFalso.ditos and o.pode
+            w.falar.invoke()
+            v = self.ligar(w)
+            yield lambda: v.pode
+            v.chamou()
+            yield lambda: OuvinteFalso.ultimo is not o and OuvinteFalso.ultimo.pode
+            outro = OuvinteFalso.ultimo
+            ditos = len(FalanteFalso.ditos)
+            outro.disse("Quantum, repita")
+            yield lambda: len(FalanteFalso.ditos) == ditos + 1
+            self.assertEqual(FalanteFalso.ditos[-1], "Essa resposta eu mostro só na tela.")
+        self.rodar(roteiro)
+
     def test_engano_do_detector_nao_mostra_nem_envia_nada(self):
         def roteiro(w):
             v = self.ligar(w)

@@ -237,7 +237,7 @@ A rodada 001 fixa QUANTUM 1.0, TEIA 1.0 e Universidade 1.0, inclusive ao integra
 chance abaixo de 40% pede 2 a 3 caminhos alternativos; 3 tentativas por via, critério fixado antes de medir.
 Texto completo no `CLAUDE.md`.
 
-**Modelo e esforço.** Use o modelo mais capaz disponível e esforço máximo. Um chat por rodada.
+**Modelo e esforço.** Os que o prompt da rodada indicar no começo, os mais econômicos que deem conta (`docs/regras/rodadas.md`). Um chat por rodada.
 Leia os guias inteiros e as seções pertinentes dos arquivos extensos.
 
 **Limpeza:** classe A automática (`git fetch --prune`, apagar ramos já juntados com `-d`, `__pycache__`,

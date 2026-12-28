@@ -9,12 +9,12 @@ As regras são fixas, no seu computador, sem modelo e sem internet. O que não c
 |---|---|---|
 | "que horas são?", "que dia é hoje?" | responde na hora | não |
 | "abra o Chrome", "pode abrir o Bloco de Notas pra mim?" | abre pela barra de tarefas | sim |
-| "abra o Word e escreva Lista de compras" | tarefa de tela: ele mostra os passos | sim, a cada passo |
-| "clique em Salvar", "aperte Enter", "digite bom dia no campo Nome", "feche o Chrome" | tarefa de tela; sem janela escolhida, ele pede o clique nela | sim |
-| "o que tem na tela?", "olhe a minha tela" | olha a tela (a janela se esconde) | sim: a imagem vai à IA |
+| "abra o Word e escreva Lista de compras" | o comando `agir tarefa …` aparece no campo; Enter e ele mostra os passos | sim, a cada passo |
+| "clique em Salvar", "aperte Enter", "digite bom dia no campo Nome", "feche o Chrome" | idem; sem janela escolhida, ele pede o clique nela | sim |
+| "o que tem na tela?", "olhe a minha tela" | o comando `tela` aparece no campo; Enter (ou «Ver a tela») e a janela se esconde | sim: a imagem vai à IA |
 | "como está o meu computador?", "meu PC está lento" | estado do computador | não |
 | "o que você sabe fazer?", "preciso de ajuda" | ajuda | não |
-| "o que você sabe sobre mim?" | fatos guardados | não |
+| "o que você sabe sobre mim?" | fatos guardados (chamado de longe, só na tela) | não |
 | "qual a sua versão?", "mostre o status", "meu som está funcionando?" | versão, status, áudio | não |
 | "quais pesquisas eu fiz?" | fontes desta conversa | não |
 | "quais programas você abre?" | programas da sua barra de tarefas | não |
@@ -28,9 +28,12 @@ voz e trocar para a nuvem (essas duas só pelo comando digitado).
 ## O que não muda
 
 - Abrir programa, clicar, digitar, olhar a tela e pesquisar na internet continuam pedindo o seu sim.
+- Olhar e mexer na tela continuam só pelo comando (regra do `PROJETO.md`): a frase monta o comando, e quem manda é você.
+  Se quiser que a frase já execute, sem o segundo Enter, é uma mudança de regra que só você pode aprovar.
 - Pelo celular, pedido de tela não é feito.
 - Pedido falado que mexe na tela espera o seu clique em Enviar.
-- "Abri o Chrome" (passado), "abra sua mente", "abra o arquivo…" e parecidos não viram ação.
+- "Abri o Chrome" (passado), "abra sua mente", "abra o arquivo…", "tocar música ajuda a estudar?" e parecidos não viram ação.
+- "Abra o Anki e crie um baralho" com o Anki fora da barra de tarefas para ali: não segue na janela de outro programa.
 
 ## Se ele não entender
 

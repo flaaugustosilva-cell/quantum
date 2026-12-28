@@ -29,7 +29,8 @@ REVISADA_V1_3 = transcricao.PASTA_FIXTURES / "transcricao_v1.3.txt"
 REVISADA_V1_4 = transcricao.PASTA_FIXTURES / "transcricao_v1.4.txt"
 REVISADA_V1_5 = transcricao.PASTA_FIXTURES / "transcricao_v1.5.txt"
 REVISADA_V1_6 = transcricao.PASTA_FIXTURES / "transcricao_v1.6.txt"
-REVISADA = transcricao.PASTA_FIXTURES / "transcricao_v1.7.txt"
+REVISADA_V1_7 = transcricao.PASTA_FIXTURES / "transcricao_v1.7.txt"
+REVISADA = transcricao.PASTA_FIXTURES / "transcricao_v1.8.txt"
 
 # cenário -> por que o comportamento mudou de propósito (preenchido só no 02.1, com a
 # classificação do relatório; nada entra aqui para "fazer passar").
@@ -42,7 +43,11 @@ MUDANCAS_INTENCIONAIS = {
     "sistema": (
         "Versão 1.51.2 -> 2.0.0 -> 1.0 -> 1.1 -> 1.2 -> 1.3 -> 1.4 -> 1.5 na abertura (1.0: reinício solicitado pelo Flavio na rodada 001; 1.1: rodada 002; 1.2: rodada 004; 1.3: junção com a janela única; 1.4: rodada 006) e comandos novos na lista de comandos (os últimos "
         "são 'biblioteca buscar <palavras>', item 18, e 'conferir auditoria', 22c; a v113 da TEIA "
-        "acrescentou 'teia ligado' e 'teia desligado'; o registro de pedidos, 'teia guardar' e 'teia pedidos')."),
+        "acrescentou 'teia ligado' e 'teia desligado'; o registro de pedidos, 'teia guardar' e 'teia pedidos'). "
+        "Versão 1.8 (rodada 010): 'agir programas' e 'agir programa <nome>' (PR 32, abrir programas)."),
+    "analisar_nuvem": (
+        "Rodada 010 (auditoria da 009): a pergunta do 'analisar nuvem' diz que vai à nuvem ('Pergunta à nuvem sobre a "
+        "fonte'); a janela não aceita ditado nela. O que é enviado não mudou."),
     "parar": (
         "Revisão do Flavio, ponto 3: o aviso do freio diz que o chat continua só no modo "
         "local e que nada mais vai para a nuvem (o freio agora também bloqueia o chat "
@@ -108,7 +113,16 @@ class TestTranscricaoDeReferencia(unittest.TestCase):
         self.assertEqual(_ler(REVISADA_V1_5), esperado.replace(local + " | com Authorization", local))
 
     def test_v1_7_so_muda_versao(self):
-        self.assertEqual(_ler(REVISADA), _ler(REVISADA_V1_6).replace("QUANTUM v1.6", "QUANTUM v1.7", 1))
+        self.assertEqual(_ler(REVISADA_V1_7), _ler(REVISADA_V1_6).replace("QUANTUM v1.6", "QUANTUM v1.7", 1))
+
+    def test_v1_8_muda_a_versao_os_comandos_de_programas_e_a_pergunta_a_nuvem(self):
+        esperado = _ler(REVISADA_V1_7).replace("QUANTUM v1.7", "QUANTUM v1.8", 1)
+        esperado = esperado.replace("agir botoes, agir tarefa <objetivo>",
+                                    "agir botoes, agir programas, agir programa <nome>, agir tarefa <objetivo>", 1)
+        pergunta = "'Pergunta sobre a fonte (até 300 caracteres; Enter para resumo): '"
+        self.assertEqual(esperado.count(pergunta), 2)  # a da nuvem (a primeira) e a do analisar local, que não muda
+        esperado = esperado.replace(pergunta, pergunta.replace("Pergunta sobre", "Pergunta à nuvem sobre"), 1)
+        self.assertEqual(_ler(REVISADA), esperado)
 
     def test_v1_6_so_muda_a_versao_e_acrescenta_um_comando(self):
         esperado = _ler(REVISADA_V1_5).replace("QUANTUM v1.5", "QUANTUM v1.6", 1)

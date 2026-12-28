@@ -83,6 +83,28 @@ NAO_SAO_PESQUISA = ("procura no meu texto os erros de português", "pesquise na 
                     "o que a internet mudou no mundo?")
 
 
+# Apontadas pela revisão independente depois do critério acima (28/12/2026): somam-se a ele, não o mudam.
+DA_REVISAO = (
+    "diminuir o volume de um gás aumenta a pressão?", "tocar música ajuda a estudar?", "tocar música ajuda a estudar",
+    "fazer pix é seguro?", "crie uma nota de repúdio sobre o desmatamento", "selecione na tabela periódica os metais alcalinos",
+    "clicar em links suspeitos pode infectar o PC?", "escreva as equações de Maxwell no campo magnético",
+    "escreva três exemplos de energia no campo gravitacional", "abra as inscrições", "abre colchetes", "quero abrir os poros",
+)
+PESQUISAS_DA_REVISAO = (  # substantivo, e o comando exato `pesquisar` (que segue para o mesmo destino de sempre)
+    "pesquisa científica na internet", "busca por privacidade na internet", "pesquisar fotossíntese na wikipédia",
+)
+
+
+class TestDaRevisao(unittest.TestCase):
+    def test_estudo_nao_vira_acao_nem_aviso(self):
+        for frase in DA_REVISAO:
+            self.assertIsNone(pedido_comum.entender(frase, AGORA), frase)
+
+    def test_substantivo_e_comando_exato_nao_mudam(self):
+        for frase in PESQUISAS_DA_REVISAO:
+            self.assertIsNone(proposta_comando.identificar_proposta(frase), frase)
+
+
 class TestEntendimento(unittest.TestCase):
     def test_aceitas_viram_exatamente_o_comando(self):
         for frase, comando in ACEITAS.items():

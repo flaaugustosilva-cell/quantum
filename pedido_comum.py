@@ -1,5 +1,7 @@
 """Pedidos do dia a dia, falados ou digitados, sem o Flavio precisar saber o comando.
 
+Olhar ou mexer na tela por frase comum só monta o comando: quem o manda é o Flavio (PROJETO.md, "só por comando digitado").
+
 "Que horas são?", "abra o Chrome", "abra o Bloco de Notas e escreva lista de compras", "como está o meu computador?".
 Regras fixas, sem modelo e sem rede: ou a frase inteira combina com uma delas, ou segue o caminho de sempre. Traduzir não
 autoriza: o que mexe na tela passa pelo mesmo pedido no guardião, e o que sai do computador continua pedindo o sim.
@@ -19,6 +21,7 @@ _ANTES = re.compile(
     r"|(?:eu\s+)?(?:quero|queria|gostaria|preciso)\s+que\s+voce\s+(?=\w)"
     r"|(?:eu\s+)?(?:quero|queria|gostaria|preciso)\s+(?:de\s+)?(?=(?:me\s+)?\w+r\b)"
     r"|me\s+(?=\w))*")
+_PEDIU = re.compile(r"\b(?:pode|poderia|consegue|quero|queria|gostaria|preciso)\b")
 _DEPOIS = re.compile(r"(?:[\s,]+(?:por favor|pra mim|para mim|agora|ai))+$")
 
 _HORAS = re.compile(r"(?:(?:diga|fale|diz|fala|dizer|falar)\s+)?(?:que\s+horas?\s+(?:sao|e)(?:\s+agora)?|as\s+horas|a\s+hora(?:\s+certa)?|qual\s+(?:e\s+)?a\s+hora(?:\s+agora)?)")
@@ -45,17 +48,20 @@ _COMANDOS = tuple((comando, re.compile(padrao)) for comando, padrao in (
 # O que ele não faz: dito na hora, para o modelo não responder como se tivesse feito.
 _NAO_FACO = tuple((re.compile(padrao), aviso) for padrao, aviso in (
     (r"(?:aumente|aumenta|aumentar|abaixe|abaixa|abaixar|diminua|diminui|diminuir|mude|muda|mudar|ajuste|ajusta|ajustar)"
-     r"\s+(?:o\s+)?(?:volume|brilho)\b.*",
+     r"\s+(?:o\s+)?(?:volume|brilho)(?:\s+(?:do\s+(?:computador|pc|notebook|som|windows)|da\s+(?:tela|caixa(?:\s+de\s+som)?)"
+     r"|(?:para|pra|em|ate)\s+\d{1,3}\s*%?|um\s+pouco|mais|menos|no\s+(?:maximo|minimo)|ao\s+(?:maximo|minimo)))*",
      "Ainda não mexo no volume nem no brilho. Use as teclas do teclado ou o canto da barra de tarefas."),
     (r"(?:desliga|desligue|desligar|reinicia|reinicie|reiniciar|suspende|suspenda|suspender)\s+(?:o\s+)?(?:meu\s+)?"
      r"(?:pc|computador|notebook|windows)", "Eu não desligo nem reinicio o PC. Use o menu Iniciar."),
-    (r"(?:toque|toca|tocar|coloque|coloca|colocar|bote|bota|botar)\s+(?:uma?\s+)?(?:musica|video)\b.*",
+    (r"(?:toque|toca|tocar|coloque|coloca|colocar|bote|bota|botar)\s+(?:uma?\s+)?(?:musica|video)"
+     r"(?:\s+(?:de|do|da|dos|das|para|pra|no|na|sobre)\b.*)?",
      "Ainda não toco música nem vídeo. Posso abrir o programa: diga “abra o Spotify”, por exemplo."),
     (r"(?:mande|manda|mandar|envie|envia|enviar)\s+(?:uma?\s+)?(?:mensagem|whatsapp|zap|e-?mail)\s+(?:para|pra|pro|ao|a)\s+\S.*",
      "Ainda não envio mensagens nem e-mails. Posso escrever o texto para você: peça “escreva um e-mail para…”."),
-    (r"(?:faca|faz|fazer)\s+(?:um\s+)?pix\b.*", "Não faço pix, pagamentos nem compras. Isso fica só com você."),
+    (r"(?:faca|faz|fazer)\s+(?:um\s+)?pix(?:\s+(?:para|pra|pro|ao|a|de|no\s+valor)\b.*)?", "Não faço pix, pagamentos nem compras. Isso fica só com você."),
     (r"(?:ligue|liga|ligar)\s+(?:para|pra|pro)\s+\S.*", "Ainda não faço ligações."),
-    (r"(?:crie|cria|criar|anote|anota|anotar)\s+(?:uma\s+)?nota(?:\s+chamada)?\b.*",
+    (r"(?:crie|cria|criar|anote|anota|anotar)\s+(?:uma\s+)?nota(?:\s+chamada)?\b"
+     r"(?!\s+(?:de\s+(?:repudio|rodape|agradecimento|esclarecimento|falecimento|pesar|imprensa|credito|debito|corretagem)|fiscal|promissoria)).*",
      "Para criar uma nota, digite: criar nota <nome> (só letras, números e _)."),
     (r"(?:use|usa|usar|mude|muda|mudar|troque|troca|trocar|ligue|liga|ligar)\s+(?:para\s+)?(?:a|o)\s+(?:nuvem|groq|modo\s+(?:nuvem|local|automatico))",
      "Mudar para onde o seu texto vai é só pelo comando digitado: usar nuvem, usar groq, usar local ou usar automatico."),
@@ -63,12 +69,14 @@ _NAO_FACO = tuple((re.compile(padrao), aviso) for padrao, aviso in (
 
 # Mexer na tela. Clique: com "em", "no"... ou "o botão". Teclas pelo nome. Digitar: texto curto e o campo no fim.
 _CLICAR = re.compile(
-    r"(?:clique|clica|clicar|aperte|aperta|apertar|pressione|pressiona|pressionar|selecione|seleciona|selecionar)\s+"
+    r"(?:clique|clica|clicar|aperte|aperta|apertar|pressione|pressiona|pressionar)\s+"
     r"(?:em|no|na|nos|nas|o\s+botao|a\s+aba|o\s+link|o\s+item|o\s+menu|a\s+opcao)\s+\S.*"
+    r"|(?:selecione|seleciona|selecionar)\s+(?:o\s+botao|a\s+aba|o\s+link|o\s+item|o\s+menu|a\s+opcao|(?:no|na)\s+menu)\s+\S.*"
     r"|(?:aperte|aperta|pressione|pressiona|tecle)\s+(?:a\s+tecla\s+)?(?:enter|esc|tab|backspace|delete|espaco|f\d{1,2})")
 _DIGITAR = re.compile(
     r"(?:digite|digita|digitar|escreva|escreve|escrever)\s+(?P<texto>\S.*?)\s+(?:no|na|em)\s+"
-    r"(?:campo(?:\s+(?:de\s+|da\s+|do\s+)?\S+){0,3}|janela|bloco\s+de\s+notas|word|excel|calculadora|chrome|edge|navegador"
+    r"(?:campo(?!\s+(?:eletric|magnetic|gravitacion|eletromagnetic|vetorial|escalar|semantic|harmonic|visual|cultural|teoric|quantic"
+    r"|de\s+(?:higgs|forca|futebol|batalha|estudo|atuacao|pesquisa)))(?:\s+(?:de\s+|da\s+|do\s+)?\S+){0,3}|janela|bloco\s+de\s+notas|word|excel|calculadora|chrome|edge|navegador"
     r"|barra\s+de\s+(?:pesquisa|busca|endereco))")
 _PEDIDO_DE_TEXTO = re.compile(r"(?:como|um|uma|uns|umas|sobre|o\s+que|a\s+respeito|por\s+que|porque)\b")
 _FECHAR = re.compile(
@@ -76,7 +84,7 @@ _FECHAR = re.compile(
     r"|calculadora|paint|janela(?:\s+d[oa]\s+\S+)?|aba)")
 
 # Abrir programa. "abri" (passado) não é pedido; "um/uma/meu/esse..." também não.
-_ABRIR = re.compile(r"(?:abra|abre|abrir)\s+(?:(?:o|a|os|as)\s+)?(?P<explicito>(?:programa|aplicativo|app)\s+(?:(?:de|do|da)\s+)?)?(?P<nome>\S.*)")
+_ABRIR = re.compile(r"(?:abra|abre|abrir)\s+(?P<artigo>(?:o|a|os|as)\s+)?(?P<explicito>(?:programa|aplicativo|app)\s+(?:(?:de|do|da)\s+)?)?(?P<nome>\S.*)")
 _EM_SEGUIDA = re.compile(r"(?:\s+e|\s*,)\s+(?:depois\s+|entao\s+|ai\s+)?(?:abr|cli[cq]|digit|escrev|apert|selecion|procur|pesquis|busc|entr|va\b|troqu|troc|mud|coloqu|coloc|cri|marqu|marc|envi|mand|salv|toqu|som[ae]|calcul|fac[ae]|faz|vej|ver\b|mostr|fech|baix|anot|copi|col[ae]\b|digite)")
 _NAO_COMECA_NOME = re.compile(r"(?:um|uma|uns|umas|meu|minha|meus|minhas|seu|sua|seus|suas|esse|essa|este|esta|isso|aquele|aquela|novo|nova|outro|outra)\b")
 # Coisas do próprio QUANTUM ou que não são um programa.
@@ -84,7 +92,8 @@ _NAO_E_PROGRAMA = re.compile(
     r"\b(?:biblioteca|arquivos?|documento|pdf|pagina|site|link|nota|notas|menu|janelas?|aba|abas|pasta|quantum|universidade|estudar|guardiao|"
     r"conversa|chamado|chamada|mente|maos?|jogo|olhos?|porta|aspas|parenteses|excecao|boca|bracos?|coracao|caminho|espaco|conta|"
     r"discussao|debate|assunto|tema|topico|capitulo|resultado|secao|pergunta|aula|unidade|modulo|questao|exercicio|empresa|negocio|"
-    r"processo|vaga|inscricao|votacao|enquete|lista|tabela|grafico|figura|imagem|livro|texto|e-?mail|mensagem)\b")
+    r"processo|vaga|inscricao|votacao|enquete|lista|tabela|grafico|figura|imagem|livro|texto|e-?mail|mensagem|colchetes|chaves)\b")
+_PLURAIS = frozenset({"configuracoes", "ajustes", "fotos", "mapas", "contatos"})  # "abra as inscrições" não é programa
 _ENDERECO = re.compile(r"https?:|www\.|[/\\]")
 _LIGACAO = re.compile(r"\b(?:na|no|nas|nos|em|para|pra|com|sobre|a|e)\b")
 _COM_ARQUIVOS = ("explorador de arquivos", "gerenciador de arquivos")  # têm "arquivos" no nome e são programas
@@ -99,8 +108,20 @@ def acao_de_tela(texto):
     return pedido is not None and pedido[0] == "comando" and pedido[1].startswith(("agir ", "tela"))
 
 
-def _programa(limpo, simples):
-    """("comando", ...) para "abra o X" e "abra o X e faça Y", ou None."""
+def _sem_cortesia(texto):
+    """(o que se pede, o mesmo sem acento, o começo tirado) ou None se não dá para separar letra a letra."""
+    limpo = " ".join(str(texto or "").split()).strip(" .!?")
+    simples = sem_acentos(limpo)
+    if len(simples) != len(limpo):  # sem a mesma posição de cada letra, não dá para devolver o trecho como ele disse
+        return None
+    inicio = _ANTES.match(simples).end()
+    depois = _DEPOIS.search(simples, inicio)
+    fim = depois.start() if depois else len(simples)
+    return limpo[inicio:fim].strip(" ,"), simples[inicio:fim].strip(" ,"), simples[:inicio]
+
+
+def _nome_do_programa(simples):
+    """(começo do nome, nome, há um "e faça..." depois) para "abra o X", ou None se X não parece um programa."""
     abrir = _ABRIR.fullmatch(simples)
     if abrir is None:
         return None
@@ -112,23 +133,39 @@ def _programa(limpo, simples):
     if not abrir["explicito"] and nome not in _COM_ARQUIVOS:
         sem_bloco = _BLOCO.sub("", nome)
         if (_NAO_COMECA_NOME.match(nome) or _NAO_E_PROGRAMA.search(sem_bloco) or _LIGACAO.search(sem_bloco)
-                or any(c.isdigit() for c in nome)):
+                or any(c.isdigit() for c in nome)
+                or (abrir["artigo"] in ("os ", "as ") and nome not in _PLURAIS)):
             return None
+    return abrir.start("nome"), nome, seguida is not None
+
+
+def programa_pedido(texto):
+    """O programa que o pedido manda abrir ("abra o Anki e crie um cartão" -> "anki"), sem acento, ou None."""
+    partes = _sem_cortesia(texto)
+    achado = None if partes is None else _nome_do_programa(partes[1])
+    return None if achado is None else achado[1]
+
+
+def _programa(limpo, simples):
+    """("comando", ...) para "abra o X" e "abra o X e faça Y", ou None."""
+    achado = _nome_do_programa(simples)
+    if achado is None:
+        return None
+    inicio, _, seguida = achado
     if seguida:
         return "comando", f"agir tarefa {limpo}"
-    return "comando", f"agir programa {limpo[abrir.start('nome'):]}"
+    return "comando", f"agir programa {limpo[inicio:]}"
 
 
 def entender(texto, agora):
     """("dizer", resposta), ("comando", linha), ("orientar", aviso) ou None. `agora`: um datetime (None: sem relógio)."""
-    limpo = " ".join(str(texto or "").split()).strip(" .!?")
-    simples = sem_acentos(limpo)
-    if len(simples) != len(limpo):  # sem a mesma posição de cada letra, não dá para devolver o trecho como ele disse
+    partes = _sem_cortesia(texto)
+    if partes is None:
         return None
-    inicio = _ANTES.match(simples).end()
-    depois = _DEPOIS.search(simples, inicio)
-    fim = depois.start() if depois else len(simples)
-    limpo, simples = limpo[inicio:fim].strip(" ,"), simples[inicio:fim].strip(" ,")
+    limpo, simples, comeco = partes
+    # "tocar música ajuda a estudar?" é pergunta; "pode abrir o Word?" é pedido (tem "pode", "quero"...).
+    duvida = (str(texto or "").rstrip(" .!").endswith("?") and simples.split(" ", 1)[0].endswith("r")
+              and not _PEDIU.search(comeco))
     if _HORAS.fullmatch(simples):
         if agora is None:
             return None
@@ -143,6 +180,8 @@ def entender(texto, agora):
     for comando, padrao in _COMANDOS:
         if padrao.fullmatch(simples):
             return "comando", comando
+    if duvida:
+        return None
     for padrao, aviso in _NAO_FACO:
         if padrao.fullmatch(simples):
             return "orientar", aviso
@@ -176,9 +215,9 @@ def explicar(pedido):
     if texto.startswith("agir programa "):
         return f"Vou abrir «{texto[len('agir programa '):]}» pela barra de tarefas. Peço o seu sim antes."
     if texto.startswith("agir tarefa "):
-        return "Vou fazer na tela: mostro os passos e peço o seu sim antes de agir."
+        return "Enter deixa o comando «agir tarefa …» pronto; Enter de novo faz. Mostro os passos e peço o seu sim antes."
     if texto == "tela":
-        return "Vou olhar a tela. Peço o seu sim antes: a imagem vai à IA."
+        return "Enter deixa o comando «tela» pronto (ou toque «Ver a tela»). Peço o seu sim antes: a imagem vai à IA."
     if texto == "agir programas":
         return "Vou listar os programas da barra de tarefas."
     return f"Vou mostrar: {texto}."

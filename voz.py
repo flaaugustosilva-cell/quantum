@@ -89,8 +89,14 @@ _FRASES_PARAR = frozenset({
 _ESPERAM_CLIQUE = re.compile(
     r"(?:usar|verificar|agir|tela|desfazer|corrigir rota|limpar fontes)\b.*|teia\W+(?!\W*pedidos$).*|(?:planejar|pensar)\W+(?:des)?ligad.*|sair"
 )
-# Resposta com dados do Flavio: chamado de longe, o QUANTUM mostra mas não lê (quem está perto poderia pedir).
-_PESSOAL = re.compile(r"\W*(?:fatos?|biblioteca|teia\W+pedidos|buscar experiencia|casos semelhantes|auditoria|memoria)\b")
+# Resposta com dados do Flavio: chamado de longe, o QUANTUM mostra mas não lê (quem está perto poderia pedir). Vale o comando
+# que o pedido vira; sem comando, o pedido sobre ele mesmo (fatos e memória entram no contexto do modelo).
+_PUBLICOS = frozenset({"ajuda", "versao", "status", "sistema", "provedores", "audio", "gravidade", "pesquisar", "wikipedia",
+                       "artigos", "cve", "ler", "dizer", "orientar"})
+_PESSOAL = re.compile(r"\W*(?:fatos?|biblioteca|teia|buscar experiencia|registrar experiencia|casos semelhantes|auditoria|conferir|"
+                      r"memoria|fontes|sintetizar|tela|agir|fila|seguranca|checar|melhorar)\b")
+_SOBRE_ELE = re.compile(r"\b(?:eu|mim|comigo|meus?|minhas?|noss[oa]s?|me\s+chamo|fatos|memoria|lembr\w+|anotei|salvei|guardei|"
+                        r"moro|nasci|tenho|sou|estou)\b")
 # Defesa local mesmo sem o núcleo: verbos de interação com a tela pedem clique (no começo da frase; o resto é com
 # `pedido_comum.acao_de_tela`, para "como se escreve exceção?" não virar pedido de tela).
 _VERBO_TELA = re.compile(r"(?:(?:por favor|quantum|pode|poderia|consegue|voce|agora|entao|depois|ai|e|ei|oi)\b[\s,]*)*"
@@ -153,9 +159,12 @@ def para_a_janela(texto):
     return _DA_JANELA.get(sem_acentos(" ".join(str(texto).split())).strip(" .,!;:?"))
 
 
-def pessoal(texto):
-    """O pedido traz dados do Flavio (fatos, biblioteca, o que ele disse antes)?"""
-    return bool(_PESSOAL.match(sem_acentos(texto)))
+def pessoal(texto, comando=""):
+    """O pedido traz dados do Flavio (fatos, biblioteca, a tela, o que ele disse antes)? `comando`: o que ele vira, se virar."""
+    if comando:
+        return comando.split(" ", 1)[0] not in _PUBLICOS
+    simples = sem_acentos(texto).casefold()
+    return bool(_PESSOAL.match(simples) or _SOBRE_ELE.search(simples))
 
 
 def aceita_enviar_falado(texto, muda_nome=False):

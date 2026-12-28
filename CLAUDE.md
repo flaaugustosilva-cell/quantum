@@ -18,8 +18,8 @@ O Codex (ChatGPT) lê o `AGENTS.md`, que aponta para este arquivo: as regras val
 A Universidade Pessoal é desenvolvida só em `universidade/` (fonte única; ver `AGENTS.md`, seção "Universidade").
 
 Desde 27/12/2026, Codex e Claude alternam a responsabilidade. Cada chat de atualização inclui auditoria
-somente das atualizações, uma grande atualização, testes, relatório e prompt para o outro agente. Use o modelo mais capaz
-disponível e esforço máximo. Diga ao Flavio a configuração recomendada e as limitações conhecidas.
+somente das atualizações, uma grande atualização, testes, relatório e prompt para o outro agente. Use o modelo e o esforço
+indicados no começo do prompt da rodada (`docs/regras/rodadas.md`). Diga ao Flavio a configuração recomendada e as limitações conhecidas.
 
 Resumo das regras mais importantes (os detalhes estão no `PROJETO.md`):
 
@@ -59,7 +59,7 @@ Resumo das regras mais importantes (os detalhes estão no `PROJETO.md`):
 - **Fim de cada rodada**. Salve o relatório completo e o prompt pronto para o agente seguinte
   em `docs/rodadas/` e atualize o estado, conforme `docs/regras/rodadas.md`. Inclua os dois links
   na seção Passagem do PR privado. No chat, explique o resultado, limites e como testar e entregue
-  o prompt em bloco de código, com a linha de modelo e esforço máximo.
+  o prompt em bloco de código, começando pela linha de modelo e esforço necessários.
 
 - **Nunca leia nem liste a pasta `biblioteca/`** (arquivos pessoais do Flavio, só lidos pelo comando `biblioteca` do QUANTUM), nem a pasta `notas/` (textos que o Flavio manda o QUANTUM criar com `criar nota`, T29) nem a pasta `dados/`. Se precisar de um deles, peça ao Flavio.
 

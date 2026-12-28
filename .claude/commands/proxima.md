@@ -2,7 +2,7 @@
 description: Audita as atualizações do QUANTUM, entrega uma grande atualização e prepara a próxima rodada do Codex
 ---
 
-Execute a rodada do Claude conforme `docs/regras/rodadas.md`, com o modelo mais capaz disponível e esforço máximo.
+Execute a rodada do Claude conforme `docs/regras/rodadas.md`, com o modelo e o esforço indicados no começo do prompt.
 Leia também `AGENTS.md`, `CLAUDE.md`, `PROJETO.md`, `BACKLOG.md`, os dois arquivos de `docs/estado/` e o
 relatório e o prompt indicados no campo `rodada`. Confirme agente, ramo, versão e base real antes de editar.
 

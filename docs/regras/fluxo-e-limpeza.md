@@ -53,7 +53,7 @@ Vale para o DESENVOLVIMENTO do QUANTUM (Codex e Claude). Para o QUANTUM em execu
 
 ### Modelo, esforço e contexto
 
-- Use o modelo mais capaz disponível e esforço máximo durante toda a rodada. Um chat por rodada.
+- Use o modelo e o esforço indicados no começo do prompt da rodada (`docs/regras/rodadas.md`). Um chat por rodada.
 - **Ler com critério:** o `PROJETO.md` e o `BACKLOG.md` (agora curto) são lidos
   inteiros; do `BACKLOG-REFERENCIA.md` só a seção da tarefa atual, achada com
   `grep -n "^#"`. Decisão do Flavio de 09/10/2026, depois de zerar o limite semanal

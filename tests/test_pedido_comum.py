@@ -59,10 +59,15 @@ class TestNoNucleo(BaseNucleo):
                 mock.patch.object(nucleo.orquestrador, "executar") as modelo:
             nucleo.processar("Abra o Google Chrome.")
             abrir.assert_called_once_with(nucleo.portao, " Google Chrome")
+            # a tela só por comando (PROJETO.md): a frase comum mostra o comando, sem olhar nem mexer
             nucleo.processar("Abra o Bloco de Notas e escreva Lista de Compras")
-            tarefa.assert_called_once_with(nucleo.portao, "Abra o Bloco de Notas e escreva Lista de Compras",
-                                           mock.ANY, escolher=True)
             nucleo.processar("o que tem na tela?")
+            tarefa.assert_not_called()
+            tela.assert_not_called()
+            nucleo.processar("agir tarefa Abra o Bloco de Notas e escreva Lista de Compras")
+            tarefa.assert_called_once_with(nucleo.portao, " Abra o Bloco de Notas e escreva Lista de Compras",
+                                           mock.ANY, ensaio=False, escolher=True)
+            nucleo.processar("tela")
             tela.assert_called_once_with(nucleo.portao, "")
             nucleo.processar("aumente o volume")  # o que ele não faz é dito, sem ir ao modelo
             nucleo.processar("que horas são?")

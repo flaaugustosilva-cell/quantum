@@ -23,11 +23,13 @@ import threading
 import time
 
 import agir_tela as at
+import pedido_comum
 import programas_tela as pt
 from autorizacao import RISCO_IRREVERSIVEL, RISCO_LEITURA_EXTERNA, Ferramenta
 from botoes_tela import MAX_ELEMENTOS, MAX_LETRAS, NAVEGADORES, NOME_LER, TIPOS, ErroLeitura, classificar, em_texto
 from entrada_tela import NOME_TAREFA, TECLAS, Cancelada
 from observar_tela import ErroCaptura
+from privacidade import MOTIVO_CONSULTA_CHAVE, MOTIVO_CONSULTA_CPF, motivo_bloqueio_consulta_externa
 
 NOME_PLANEJAR = "enviar_nomes_tela"
 DESTINO = "Ponte QUANTUM (Groq, modelo de texto)"
@@ -82,7 +84,6 @@ _COMUNS = re.compile(
 _DE_MENU = frozenset({"item de menu", "botão com menu"})
 _DE_APERTAR = _DE_MENU | {"botão"}
 _CAMINHO = re.compile(r"(?<![^\W\d_])[A-Za-z]:\\|(?:^|\s)\\\\\w")
-_PEDE_ABRIR = re.compile(r"(?:abra|abre|abrir)\b", re.IGNORECASE)
 _SELECIONA_TUDO = re.compile(r"^(?:selecionar|selecione|marcar|select|mark) (?:tudo|todos|todas|all)\b")
 _SO_SELECIONA = re.compile(_SELECIONA_TUDO.pattern + r"(?: ctrl [a-z])?$")
 
@@ -785,6 +786,11 @@ class AgenteTarefa:
             self._dormir(3)
         return resultado
 
+    def _janela_e(self, programa):
+        """A janela escolhida é a do programa pedido (pelo título)?"""
+        janela = self._agente.janela
+        return janela is not None and f" {at.normalizar(programa)} " in f" {at.normalizar(janela['titulo'])} "
+
     def _programas_citados(self, portao, objetivo, escrever):
         """Os programas da barra de tarefas que o pedido cita. Sem conseguir ler a barra, a tarefa segue só na janela escolhida."""
         programas, aviso = self._abridor.listar(portao)
@@ -895,16 +901,20 @@ class AgenteTarefa:
         palavra = at.bloqueado(objetivo)
         if palavra:
             return f"Bloqueado: o pedido fala de «{palavra}» (senha, banco, pagamento ou compra). Faça você."
+        dado = motivo_bloqueio_consulta_externa(None, objetivo)
+        if dado in (MOTIVO_CONSULTA_CPF, MOTIVO_CONSULTA_CHAVE):  # o objetivo vai à IA e fica na auditoria
+            return f"Bloqueado: o pedido tem {dado}. Digite você mesmo no programa."
         feitos, aviso, self._primeira, self._menu, self._campo = [], "", True, [], None
         rodadas, aberturas = 0, 0
         try:
             programas = self._programas_citados(portao, objetivo, escrever)
+            alvo = pedido_comum.programa_pedido(objetivo)
+            if alvo and not pt.citados(programas, alvo) and not self._janela_e(alvo):
+                return (f"Não achei esse programa («{alvo}») na sua barra de tarefas. Fixe-o na barra, ou abra-o você "
+                        "e use «agir janela» antes de pedir.")  # nunca segue na janela de outro programa
             if self._agente.janela is None and not programas:
                 if not escolher:
                     return "Primeiro escolha a janela com agir janela, ou cite no pedido um programa da sua barra de tarefas (veja os nomes com agir programas)."
-                if _PEDE_ABRIR.match(objetivo):
-                    return ("Não achei esse programa na sua barra de tarefas. Fixe-o na barra, ou abra-o você e use "
-                            "«agir janela» antes de pedir.")
                 resposta = self._agente.escolher_janela(portao, escrever)
                 if self._agente.janela is None:
                     return resposta

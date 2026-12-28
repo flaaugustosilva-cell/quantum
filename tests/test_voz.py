@@ -596,6 +596,41 @@ class TestBotaoFalar(unittest.TestCase):
             self.assertNotIn("nova, digitada", NucleoFalado.falados)
         self.rodar(roteiro)
 
+    def test_ditada_trazida_pela_seta_e_corrigida_continua_falada(self):
+        def roteiro(w):
+            w.falar.invoke()
+            o = OuvinteFalso.ultimo
+            yield lambda: o.pode
+            o.disse("usar groq")  # espera o clique
+            yield lambda: w.campo.get() == "usar groq" and time.monotonic() > w.estado["liberar_em"]
+            w.enviar.invoke()
+            yield lambda: NucleoFalado.falados == ["usar groq"] and not self.controlador.ocupado
+            w.falar.invoke()  # parar de ouvir
+            w.andar_nos_pedidos(1)
+            w.campo.insert("end", " agora")
+            w.enviar.invoke()
+            yield lambda: "usar groq agora" in NucleoFalado.recebidos
+            self.assertIn("usar groq agora", NucleoFalado.falados)
+        self.rodar(roteiro)
+
+    def test_travar_a_tela_esquece_a_frase_que_esperava_o_enviar(self):
+        travado = [False]
+
+        def roteiro(w):
+            w.falar.invoke()
+            o = OuvinteFalso.ultimo
+            yield lambda: o.pode
+            o.disse("Explique a luz.")
+            yield lambda: w.estado["envio_falado"] and w.estado["fala"] is None  # leitura terminada
+            travado[0] = True
+            yield lambda: not w.estado["envio_falado"]
+            travado[0] = False
+            yield lambda: o.pode
+            o.disse("enviar")
+            yield lambda: any("clique em Enviar" in dito for dito in FalanteFalso.ditos[1:])
+            self.assertEqual(NucleoFalado.recebidos, [])
+        self.rodar(roteiro, modo="groq", travada=lambda: travado[0])
+
     def test_enviar_falado_vence_e_parar_de_ouvir_o_esquece(self):
         def roteiro(w):
             w.falar.invoke()

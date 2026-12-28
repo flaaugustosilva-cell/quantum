@@ -7,7 +7,7 @@ entenda "qualquer agente de código". Este arquivo governa o sistema (está no `
 ## Rodadas de atualização
 
 Siga [o ciclo de auditoria e atualização](docs/regras/rodadas.md). Codex e Claude alternam uma grande
-atualização por chat, com o modelo mais capaz disponível e esforço máximo. Leia o relatório e o prompt
+atualização por chat, com o modelo e o esforço que o prompt da rodada indicar no começo. Leia o relatório e o prompt
 da rodada indicada em `docs/estado/ESTADO_ATUAL.json`. Entregue os dois arquivos para o outro agente
 ao terminar e atualize o estado. A rodada 001 é do Codex. Audite somente as atualizações e seus impactos diretos.
 

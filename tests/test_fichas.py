@@ -32,15 +32,16 @@ class TestReferencia(unittest.TestCase):
         self.assertEqual(referencias(), ANTES)
 
 
-# Rodada 008: o comando `ensaio fontes` entrou em comandos, menu, ajuda e seções. Prompts, catálogo do
-# planejador e comandos fora do menu continuam com os resumos da 002.
-ANTES = {'secoes': '3335386fa94dd3bdf45bf7047037e8f5f2ba51dd0f459348b5174008c154c3f4',
-         'ajuda': '8400f39f4a3e7fa4af4f348da4a5bb9a04ad96de8cb505598761af852e736c33',
+# Rodada 008: o comando `ensaio fontes` entrou em comandos, menu, ajuda e seções. Rodada 010: `agir programas` e
+# `agir programa <nome>` (PR 32) entraram nos mesmos quatro. Prompts, catálogo do planejador e comandos fora do
+# menu continuam com os resumos da 002.
+ANTES = {'secoes': '9e03816524b84309191c07863cb036573eba45bb8cdf084dbda9e1b61b518446',
+         'ajuda': 'ada0d7ab39d874ad7fe4f0ad308dd1fc4b81402970d2c1b981ea239d9ee907e4',
  'catalogo': '6ab8e86a3804b75778af11fe59f3cd0bd12d0d72eee56617086fd6953b9dcd88',
- 'comandos': '2ffb50796672a74b2f23b815d28e1f7ff64710d8804e727ab5882861a2bb09d8',
+ 'comandos': '257cd805b5ef462524bbd9164aebb4df7000899b54922e4ae903d64e0ce816e5',
  'fora': '33c7a2b72fda9600eda7e667343b55d527c41859a04509201e85442cf67a44b0',
  'melhorar': 'f50b803b7ec1505e8e2a2c24bc580e0f74a27adc84d10b13bba4761562713514',
- 'menu': '1fe3614f89ed46fdf689c7345cb40d54ea621cfc517889965ad7a024dc8691a9',
+ 'menu': '5249b8b704c58d5f51928e64985b4707630fe9c8333d4588053d8699cb29359a',
  'planejador': '96d40af212c1b261c164e2a130db625326637e7e7307fb8bffb5ddd411af612b'}
 
 

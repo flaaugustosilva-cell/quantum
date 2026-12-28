@@ -32,8 +32,12 @@ class TestRodadas(unittest.TestCase):
                 self.assertIn("testes", relatorio.lower())
                 self.assertIn(destino, prompt)
                 self.assertIn(f"{numero + 1:03d}", prompt)
-                for termo in ("esforço máximo", "auditoria das atualizações", "grande atualização",
-                              "relatório", "prompt", autor.lower()):
+                termos = ["auditoria das atualizações", "grande atualização", "relatório", "prompt", autor.lower()]
+                if numero < 10:
+                    termos.append("esforço máximo")
+                else:  # decisão do Flavio de 28/12/2026: o modelo e o esforço necessários, logo no começo do prompt
+                    self.assertIn("**modelo e esforço:**", prompt[:400].lower())
+                for termo in termos:
                     self.assertIn(termo, prompt.lower())
         self.assertEqual((self.atual["autor"], self.atual["proximo"]), (autor, destino))
         self.assertEqual(self.atual["relatorio"], (pasta / "RELATORIO.md").relative_to(RAIZ).as_posix())

@@ -131,6 +131,16 @@ class ViaPC(B.Base):
             self.clicar("autorizar")
             self.assertEqual(self.resposta(), "sim")
 
+    def test_falha_fica_registrada_com_o_codigo_do_pedido(self):
+        anotado = []
+        self.iniciar(Mock(side_effect=OSError))
+        registrar = self.t.hello._registrar
+        self.t.hello._registrar = lambda tipo, dados: (anotado.append((tipo, dados)), registrar(tipo, dados))[1]
+        codigo = self.t.hello._codigo
+        self.clicar("hello")
+        self.aguardar()
+        self.assertEqual([(tipo, dados["codigo"]) for tipo, dados in anotado], [("hello_falhou", codigo)])
+
     def test_expirou_ou_mudou(self):
         for expirar in (True, False):
             def atrasar(msg):

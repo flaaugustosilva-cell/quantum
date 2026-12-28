@@ -672,6 +672,18 @@
   }
   function viewTrilha() {
     return `${viewRetomada(true)}
+      <details class="es-card up-previa">
+        <summary><small>M01.U04 · Prévia para revisão</small>
+          <strong>Evidências e justificação</strong></summary>
+        <p>Uma turma que escolheu revisar em dupla teve média 8. Quem estudou sozinho teve média 6. A dupla causou a diferença?</p>
+        <p><b>O que sabemos?</b> As médias diferem em dois pontos. A lista de notas permite conferir a conta. Um relato de um colega, sozinho, não mostra como os grupos foram formados.</p>
+        <p><b>O que falta?</b> Talvez os alunos que já tinham notas maiores tenham preferido duplas. Compare as notas anteriores e o tempo de estudo antes de atribuir a diferença ao método.</p>
+        <details><summary>Pratique · E se as médias anteriores já fossem 8 e 6?</summary>
+          <p>A diferença já existia. Esses dados não isolam o efeito das duplas. Para testar a ideia, sorteie os grupos e use o mesmo tempo, material e prova.</p>
+        </details>
+        <p>Retome M01.U03 e procure uma observação que mudaria sua conclusão. Exemplo fictício, sem nota nem registro de progresso.</p>
+        <small>Fontes para estudo<br>OpenStax, Introductory Statistics 2e, §1.4, Experimental Design and Ethics.<br>Hernán e Robins, Causal Inference: What If (2020), cap. 3, Observational Studies.</small>
+      </details>
       ${viewPlanoHoje()}
       ${C.modulos.map(viewModuloTrilha).join('')}
       <button class="es-btn es-ghost es-full" data-es="mat-unidade" data-v="">Todos os materiais</button>
@@ -940,7 +952,7 @@
       ${tudo ? `<p class="es-text"><b>Dia concluído.</b> ${av.length ? esc(av.join(' · ')) + '.' : ''} Amanhã o plano recomeça do zero, sem atraso acumulado.</p>` : ''}
       ${avisoCopia()}</section>`;
   }
-  const VERSAO = '1.3'; // versão do App mostrada ao estudante; muda junto com docs/estado/ESTADO_ATUAL.json
+  const VERSAO = '1.4'; // versão do App mostrada ao estudante; muda junto com docs/estado/ESTADO_ATUAL.json
   let copiaAberta = false;
   const viewBackup = () => `<details class="es-card es-details up-copia-conta" ${copiaAberta ? 'open' : ''}><summary>Cópia e Conta QUANTUM</summary><p class="es-muted">Seu progresso fica neste aparelho. Salve uma cópia antes de trocar de celular.</p>
     <div class="es-row"><button class="es-btn es-primary" data-es="backup">Salvar cópia</button><button class="es-btn es-ghost" data-es="restaurar">Recuperar de uma cópia</button></div>

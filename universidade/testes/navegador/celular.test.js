@@ -224,3 +224,64 @@ test('duas abas: a conta que muda em uma vale na outra, na tela e no que estava 
     await a.ctx.close();
   } finally { await nav.close(); await srv.fechar(); }
 });
+
+test('M01.U04 fica disponível como prévia sem mudar o progresso', async () => {
+  const srv = await servidor(), nav = await chromium.launch();
+  try {
+    const { p } = await abrir(nav, srv, '#estudar');
+    const antes = await guardado(p);
+    await p.locator('.up-previa > summary').click();
+    await p.locator('.up-previa details summary').click();
+    assert.match(await p.locator('.up-previa').innerText(), /OpenStax/);
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.equal(await guardado(p), antes);
+  } finally { await nav.close(); await srv.fechar(); }
+});
+
+test('quatro esperas da conta vezes três interrupções', async () => {
+  const srv = await servidor(), nav = await chromium.launch();
+  try {
+    for (const fase of ['GET', 'cifra', 'POST', '409']) for (const acao of ['sair', 'trocar', 'aba']) {
+      const { p, ctx } = await abrir(nav, srv, '#estudar', PONTE);
+      const antes = await guardado(p);
+      await p.evaluate(async fase => {
+        const C = UPConta;
+        await C.ativar(C.novoCodigo());
+        __ponte(fase === '409' ? 'POST' : fase, m => m === 'GET'
+          ? { status: 200, dados: { cofre: null } }
+          : { status: fase === '409' ? 409 : 200, dados: { cofre_versao: 'antiga' } });
+        if (fase === 'cifra') {
+          const cifrar = crypto.subtle.encrypt.bind(crypto.subtle);
+          window.__parado.catch(() => {});
+          window.__parado = new Promise(ok => {
+            crypto.subtle.encrypt = async (...args) => {
+              const dados = await cifrar(...args);
+              await new Promise(fim => { window.__soltar = fim; ok(); });
+              return dados;
+            };
+          });
+        }
+        window.__pendente = C.sincronizar();
+        await __parado;
+      }, fase);
+      if (acao === 'aba') {
+        const outra = await ctx.newPage();
+        await outra.route('**/*', r => r.request().url().startsWith(srv.url) ? r.continue() : r.abort());
+        await outra.goto(srv.url + '#estudar');
+        await outra.waitForFunction(() => window.UPConta);
+        await outra.evaluate(() => UPConta.sair());
+      } else await p.evaluate(async acao => {
+        await UPConta.sair();
+        if (acao === 'trocar') await UPConta.ativar(UPConta.novoCodigo());
+      }, acao);
+      const fim = await p.evaluate(async () => {
+        const meta = localStorage.getItem(UPConta.META);
+        __soltar();
+        return [(await __pendente).estado, [...__op], meta === localStorage.getItem(UPConta.META)];
+      });
+      assert.deepEqual(fim, ['parada', ['GET','cifra'].includes(fase) ? ['GET'] : ['GET','POST'], true], fase + acao);
+      assert.equal(await guardado(p), antes);
+      await ctx.close();
+    }
+  } finally { await nav.close(); await srv.fechar(); }
+});

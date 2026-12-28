@@ -1,5 +1,10 @@
 # QUANTUM — Histórico (tarefas feitas)
 
+## 28/12/2026 · 007 local · QUANTUM 1.5, Universidade 1.4, TEIA 1.0
+
+Cadastro restrito à pasta isolada, três clientes locais sem credencial da nuvem, auditoria no conferidor e prévia M01.U04. Estimativas G 70–90%, O 75–95%, C/W 65–90% e 65–85%, L 80–95%, U 70–90%, documentação 85–95%. Resultado local de 4.854 testes aprovados, 16 pulados e zero falhas. [Resultados e limites](docs/rodadas/007-codex/RELATORIO.md). Sem integração.
+
+
 - **006 · Claude · 27/12/2026** · QUANTUM 1.4, Universidade 1.3, TEIA 1.0. Tarefa 12 feita (conversa longa no modo local encurta só mensagens antigas, com aviso).
   Previsto 65% a 95% por frente; resultado: todos os casos fixados passaram. Conta não envia depois de sair, atalhos do celular, Ollama com proxy ruim e conferidor sem preparo manual.
   CI verde em 318972d. Falta a frase do Flavio. [Relatório](docs/rodadas/006-claude/RELATORIO.md) · [Prompt 007](docs/rodadas/006-claude/PROMPT-CODEX.md).

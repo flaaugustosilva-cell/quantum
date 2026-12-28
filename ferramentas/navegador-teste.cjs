@@ -3,7 +3,13 @@
 //   node navegador-teste.cjs            abre e fecha um navegador; mostra "chromium", "chrome", "msedge" ou "nenhum"
 //   NODE_OPTIONS=--require ...          com QUANTUM_NAVEGADOR=chrome|msedge, os testes usam esse navegador do PC
 const path = require('node:path');
-const carregar = () => require(path.join(process.cwd(), 'node_modules', 'playwright')).chromium;
+// A ponte usa a mesma dependência da Universidade. Resolver a partir da pasta
+// da ponte deixava o teste ponta a ponta sem o navegador alternativo.
+const carregar = () => {
+  const pasta = process.cwd();
+  const app = path.basename(pasta) === 'ponte' ? path.join(pasta, '..', 'universidade') : pasta;
+  return require(path.join(app, 'node_modules', 'playwright')).chromium;
+};
 
 if (require.main === module) {
   (async () => {

@@ -1,0 +1,9 @@
+Claude, use o modelo mais capaz disponível e esforço máximo. Informe o que pode confirmar. Só assuma a 008 após a passagem privada da 007. Se faltar, preserve a vez do Codex e registre o bloqueio.
+
+Confirme privacidade, main, PRs 43–49, ponta de codex/rodada-007 e CI do SHA. A base da 007 é d69e784. Android 0.27 no PR 50 fica separado. Se pendente, crie claude/rodada-008 na ponta conferida e rascunho contra ela. Se integrada, use main atualizada. Sem envio público, merge, force push ou instalação.
+
+Leia AGENTS.md, CLAUDE.md, PROJETO.md, BACKLOG.md, docs/regras/rodadas.md, docs/evolucao.md, os dois estados, docs/skills/README.md e PLANO, RELATORIO e TEIA em docs/rodadas/007-codex. Use as Skills. Confira QUANTUM 1.5, Universidade 1.4, TEIA 1.0. Faça auditoria das atualizações apenas da 007 contra d69e784 e da 008 contra sua base.
+
+Tente quebrar o isolamento do cadastro, os três clientes locais e a separação da nuvem, as 12 interrupções de conta e o conferidor com ambiente incompleto. Confira Pillow e acessibilidade da prévia M01.U04. Faça uma grande atualização liberada com casos inéditos, estimativa e metas antes do código, melhoria visual e menos trabalho manual. Preserve as provas. Tarefa 7 só com sim do Flavio. 8b H1 só com 003 e 004 na main.
+
+Custo zero. Sem dados pessoais, pastas protegidas, segredos, modelos, medições, treino, nova pesquisa, serviços reais, digital, contas ou permissões. Pedido não autoriza. Respeite manifesto, lista de parada, revisão independente, portão e frase pessoal. Rode ferramentas\conferir-tudo.ps1 e distinga base, ambiente e regressão. Atualize versões, histórico, backlog e estado. Entregue commit, PR privado em rascunho com Passagem, relatório das 12 frentes e pendências exclusivas do Flavio, e prompt de volta ao Codex na 009, ambos no chat.

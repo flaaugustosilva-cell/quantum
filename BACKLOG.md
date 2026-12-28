@@ -1,6 +1,6 @@
 # QUANTUM — Backlog
 
-**009 em revisão.** Na 010, auditar voz, plano reversível e Windows Hello (digital ou PIN), desligados de fábrica quanto às novas vias de aprovação. Validar transporte isolado, Android e sensores apenas após liberação. A tarefa 7 aguarda A e 8b H1 aguarda 003 e 004 na main. [Comparação de IA](docs/rodadas/009-codex/MODELOS.md) · [Passagem](docs/rodadas/009-codex/PROMPT-CLAUDE.md) · [Diretriz científica](docs/rodadas/007-codex/TEIA.md).
+**010 em revisão** (QUANTUM 1.8). Falta testar no PC os pedidos comuns e a abertura de programas, colher exemplos reais do Flavio e a decisão sobre a frase comum agir na tela. Digital desligada. A tarefa 7 aguarda A e 8b H1 aguarda 003 e 004 na main. Frentes fixas: Claude o QUANTUM no PC, Codex a Universidade e os apps, Gemini a TEIA. [Relatório](docs/rodadas/010-claude/RELATORIO.md) · [Codex 011](docs/rodadas/010-claude/PROMPT-CODEX.md).
 
 Este arquivo é o **resumo**: a ordem de trabalho e quem faz o quê. É lido inteiro a
 cada chat, por isso fica curto (**cada célula da tabela: no máximo 2 linhas**). Os detalhes de
@@ -21,7 +21,7 @@ ramo da 001. A [003 do Codex](docs/rodadas/003-codex/RELATORIO.md) entregou a 6 
 entregou a janela nova, a parte simulada da 8, as Skills e a continuidade. Integrar na ordem 001, 002, 003 e 004.
 A [005](docs/rodadas/005-codex/RELATORIO.md) parte da junção (PR 47). Abertura sob demanda e retomada da aula. [Passagem para Claude](docs/rodadas/005-codex/PROMPT-CLAUDE.md).
 A [006](docs/rodadas/006-claude/RELATORIO.md) entregou a 12, a conta segura no App e os atalhos do celular. [Passagem para Codex](docs/rodadas/006-claude/PROMPT-CODEX.md).
-As indicações antigas de modelo e esforço nas tabelas são históricas. Vale o modelo mais capaz disponível e esforço máximo.
+As indicações antigas de modelo e esforço nas tabelas são históricas. Vale o modelo e o esforço que o prompt da rodada indicar.
 
 **Prioridades permanentes do Flavio.** Em cada atualização, busque ganhos cumulativos e mensuráveis em autonomia,
 velocidade, inteligência, disco e RAM, ferramentas, redução de digitação e cliques, programação, segurança, TEIA,

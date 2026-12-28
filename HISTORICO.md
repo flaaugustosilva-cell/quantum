@@ -1,3 +1,7 @@
+## 28/12/2026 · 010 · Claude
+QUANTUM 1.8: entende o pedido do dia a dia, abre programas (PR 32) e pede menos trabalho manual; auditoria da 009 corrigida no PC.
+Previsto 85–95% (regras no critério): passaram, a revisão ainda achou 1 alto e enganos fora dele, corrigidos. Reconhecer pedidos reais (40–70%) e abrir programas no PC (45–65%): não medidos. [Relatório](docs/rodadas/010-claude/RELATORIO.md) · [Codex 011](docs/rodadas/010-claude/PROMPT-CODEX.md).
+
 ## 28/12/2026 · 009 · Codex
 QUANTUM 1.7, Universidade 1.6, TEIA 1.0, Android 0.29 em código. Voz e pedidos (65–85%, parcial), Hello (45–70%, simulado), aula (70–90%, implementada), comparação (80–95%, 11/12). [Relatório](docs/rodadas/009-codex/RELATORIO.md).
 

@@ -2,11 +2,11 @@
  "schema": 2,
  "projeto": "QUANTUM (repositório único: QUANTUM, TEIA e App)",
  "atualizado_em": "2026-12-28",
- "substitui": "008 preservada em 68348a6, PR 52.",
- "tarefa": "rodada-009",
+ "substitui": "009 preservada em f8b9cc6, PR 52 e ramo codex/rodada-009.",
+ "tarefa": "rodada-010",
  "codigo_avaliado": {
-  "ramo": "claude/rodada-008",
-  "commit": "68348a64c03f0274ed4ebeb2eb5e6e21c846f0e3"
+  "ramo": "codex/rodada-009",
+  "commit": "f8b9cc6f199725796a86e66d4931eb4247f70fc0"
  },
  "main": {
   "commit": "431d050fecb0a47a756185f2d3661cecf08f1923",
@@ -19,7 +19,7 @@
  "componentes": {
   "quantum": {
    "pasta": ".",
-   "versao": "1.7"
+   "versao": "1.8"
   },
   "teia": {
    "pasta": "teia/",
@@ -70,7 +70,8 @@
    "rodada_006": "Windows, Python 3.14.8, conferidor inteiro em a81ca24: 4.036 testes, 10 pulados, sem falhas. Suíte repetida em 07e80c2: 4.037, 10 pulados, sem falhas.",
    "rodada_007": "4.046 testes, 10 pulados, zero falhas. R1–R5 completas sem achados.",
    "rodada_008": "4.064 testes, 10 pulados; no PC uma falha de tempo sob carga, CI verde em d2845f9.",
-   "rodada_009": "Windows, 4183 testes, 10 pulados, sem falhas."
+   "rodada_009": "Windows, 4183 testes, 10 pulados, sem falhas.",
+   "rodada_010": "Windows, 4260 testes, 10 pulados, sem falhas (conferidor completo)."
   },
   "teia": {
    "commit": "431d050fecb0a47a756185f2d3661cecf08f1923",
@@ -83,7 +84,8 @@
    "rodada_006": "Windows: 505 testes, 6 pulados, sem falhas. Pasta sem mudança.",
    "rodada_007": "505 testes, 6 pulados, zero falhas. Sem mudança em teia/.",
    "rodada_008": "506 testes, 6 pulados, zero falhas; um arquivo de ensaio novo.",
-   "rodada_009": "Windows, 506 testes, 6 pulados, sem falhas."
+   "rodada_009": "Windows, 506 testes, 6 pulados, sem falhas.",
+   "rodada_010": "Windows, 506 testes, 6 pulados, sem falhas. Sem mudança em teia/."
   },
   "ponte": {
    "commit": "431d050fecb0a47a756185f2d3661cecf08f1923",
@@ -96,7 +98,8 @@
    "rodada_006": "82 passaram, sozinha. Pasta sem mudança.",
    "rodada_007": "82 passaram em execução isolada, sem serviços reais.",
    "rodada_008": "82 passaram.",
-   "rodada_009": "Windows, 82 testes, 0 pulados, sem falhas."
+   "rodada_009": "Windows, 82 testes, 0 pulados, sem falhas.",
+   "rodada_010": "Windows, 82 testes, sem falhas."
   },
   "app": {
    "commit": "431d050fecb0a47a756185f2d3661cecf08f1923",
@@ -109,7 +112,8 @@
    "rodada_006": "235 passaram no Chromium de teste. Build idêntico, vazamento sem alertas, espelho com 72 pendências. Sem publicação.",
    "rodada_007": "237 passaram em Chrome temporário. Build, espelho e barreira de vazamento passaram.",
    "rodada_008": "238 passaram no Node e Chromium.",
-   "rodada_009": "Windows, 239 testes, 0 pulados, sem falhas."
+   "rodada_009": "Windows, 239 testes, 0 pulados, sem falhas.",
+   "rodada_010": "Windows, 239 testes, sem falhas."
   },
   "piloto_ondas": {
    "commit": "5476be7ac4084f8f24dd54ee06cef5367dc27099",
@@ -124,12 +128,12 @@
   ]
  },
  "em_andamento": {
-  "ramo": "codex/rodada-009",
-  "estado": "009 em revisão sobre a 008. Sem instalação ou publicação.",
+  "ramo": "claude/rodada-010",
+  "estado": "010 em revisão sobre a 009 (PR 54 em rascunho). Sem instalação nem publicação.",
   "frentes": [
-   "Pedidos comuns e voz",
-   "Confirmação do PC desativada",
-   "M01.U03 e comparação de IA"
+   "Pedidos em linguagem comum no PC",
+   "Abrir programas (PR 32)",
+   "Auditoria da 009 no PC"
   ],
   "instalacao": {
    "pc": "1.6 na pasta QUANTUM-1.5, atalho 'QUANTUM 1.6'. Não aberta em uso real.",
@@ -138,24 +142,28 @@
   }
  },
  "so_com_o_flavio": [
-  "Validar no PC, conferir o verificador e digitar a frase correspondente ao commit final para integrar.",
-  "Medições pendentes no PC, teste de tela e de acessibilidade em aparelhos reais.",
-  "Decisões de parada 7, 10, 13, 15 via B, 20, 21 e 22g. Nova versão de pesquisa TEIA e digital também exigem autorização.",
-  "Aula de ondas M03.U08, cópia fora do PC, publicação do App, instalação do Android e implantação da ponte."
+  "Testar no PC os pedidos comuns e a abertura de programas; conferir o verificador e digitar a frase do commit final para integrar.",
+  "Mandar exemplos reais de pedidos que falharam, sem dados pessoais.",
+  "Decidir se a frase comum pode agir na tela sem o segundo Enter (regra do PROJETO.md).",
+  "Testes com microfone, Win+L e, só se decidir, a digital.",
+  "Medições pendentes no PC, testes em aparelhos reais, assinatura do Android e publicação.",
+  "Decisões de parada 7, 10, 13, 15 via B, 20, 21 e 22g. Nova versão de pesquisa TEIA exige autorização.",
+  "Voltar o repositório a privado por volta de 01/01/2027."
  ],
  "limites": [
   "Não ler nem listar dados/, biblioteca/, notas/, dados_guardiao/ ou .env",
   "Gasto adicional: R$ 0",
   "Arquivo do manifesto_governanca.json só entra na main com a frase do Flavio",
   "Juntar só com o CI do commit verde",
-  "Nenhuma ferramenta nova que altere o sistema antes de corrigir M1 a M8 e decidir o A1 da auditoria de marco nº 2"
+  "Nenhuma ferramenta nova que altere o sistema antes de corrigir M1 a M8 e decidir o A1 da auditoria de marco nº 2",
+  "Desde 28/12/2026: um agente por vez; Claude só o QUANTUM no PC, Codex só Universidade e apps, Gemini a TEIA."
  ],
- "proxima_acao": "Revisão Claude na 010 e validação física só após autorização e integração segura.",
+ "proxima_acao": "011 do Codex (Universidade e apps). No PC, testes do Flavio antes de integrar.",
  "rodada": {
-  "numero": 9,
-  "autor": "Codex",
-  "proximo": "Claude",
-  "relatorio": "docs/rodadas/009-codex/RELATORIO.md",
-  "prompt": "docs/rodadas/009-codex/PROMPT-CLAUDE.md"
+  "numero": 10,
+  "autor": "Claude",
+  "proximo": "Codex",
+  "relatorio": "docs/rodadas/010-claude/RELATORIO.md",
+  "prompt": "docs/rodadas/010-claude/PROMPT-CODEX.md"
  }
 }

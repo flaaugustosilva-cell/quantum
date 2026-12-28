@@ -2617,6 +2617,20 @@ Entregue no chat:
 - Prompt integral da rodada 009 pronto para copiar e colar
   no Codex.
 
+DIRETRIZ PERMANENTE DE PASSAGEM ENTRE CLAUDE E CODEX
+
+Ao final de cada rodada, salve o prompt completo na pasta da rodada e no GitHub, no ramo autorizado.
+Além das entregas acima, inclua no chat um **prompt curto** em bloco de código separado, pronto para copiar
+e colar sem edição. Nomeie o agente e a próxima rodada, peça o modelo mais capaz disponível e esforço máximo.
+Indique repositório, ramo, caminho e link direto para o prompt completo no commit conferido. Peça ao agente
+que leia integralmente o arquivo antes de alterar o código, confira o estado atual, siga todas as diretrizes
+e inicie a rodada. Repita esta orientação no prompt completo seguinte. Se o envio estiver bloqueado, informe
+o impedimento e o caminho local, sem inventar um link ou anunciar a passagem como concluída.
+
+Na entrega da 008, o prompt curto deve chamar o Codex para a 009
+e apontar para docs/rodadas/008-claude/PROMPT-CODEX.md.
+Atualize agente, número, ramo e link a cada passagem.
+
 ============================================================
 27. MODO DE TRABALHO AUTÔNOMO
 ============================================================

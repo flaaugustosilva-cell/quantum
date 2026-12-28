@@ -73,6 +73,12 @@ Android 0.27 continua no PR 50. Não foram identificados aparelho conectado e in
 * Decisão A da tarefa 7, tarefa 1, Bloco G, validação do guardião isolado e revisão de M03.U08 e da prévia M01.U04.
 * Android, atalhos, TalkBack, uso offline e dois aparelhos reais. A instalação foi solicitada. Pesquisa nova, ativação da digital e publicação do App continuam separadas.
 
+## Adendo de passagem permanente
+
+A partir da passagem 007 → 008, a entrega inclui um prompt curto no chat, em bloco separado para copiar e colar. O prompt completo continua salvo na pasta e no GitHub. A regra está em docs/regras/rodadas.md, na Skill quantum-documentar e na seção 26 do prompt da 008. Os hashes da regra, da Skill e de tests/test_rodadas.py foram atualizados no manifesto.
+
+Revisão independente de leitura por subagente Codex sem achados críticos, altos ou médios. Um achado baixo levou a exigir que as instruções constem do mesmo parágrafo. A prova verifica os documentos. A entrega no chat continua sendo responsabilidade do agente. Revisão Opus e frase pessoal permanecem pendentes para integração.
+
 ## Passagem para o PR da 007
 
 Base claude/rodada-006, origem codex/rodada-007. Consultar [relatório](RELATORIO.md), [prompt](PROMPT-CLAUDE.md) e [estado](../../estado/ESTADO_ATUAL.json). Confirmar visibilidade, SHA, CI e números finais antes de passar a vez. Prioridade seguinte é avaliar a [arquitetura unificada](ARQUITETURA-UNIFICADA.md), implementar a revisão de respostas a partir de fontes corrigidas, avançar TEIA e Android e verificar instalações. Conferir a prévia e os avisos Pillow. A 8b H1 espera 003 e 004 na main.

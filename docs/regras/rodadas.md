@@ -78,6 +78,17 @@ Mantenha o histórico anterior. Use o número com pelo menos três dígitos e o 
 Atualize `HISTORICO.md`, o backlog e os dois arquivos de estado. No JSON, `rodada` contém
 `numero`, `autor`, `proximo`, `relatorio` e `prompt`. Verifique com `python -m unittest tests.test_rodadas`.
 No PR em rascunho, mantenha a seção **Passagem** com links para os dois arquivos, estado e números.
-No chat, resuma o resultado e as limitações, forneça os links e o prompt pronto em bloco de código.
+No chat, resuma o resultado e as limitações, forneça os links e o prompt completo em bloco de código.
+
+### Prompt curto para iniciar a próxima rodada
+
+Ao final de cada rodada, salve o prompt completo na pasta da rodada e no GitHub, no ramo autorizado.
+Além das entregas acima, inclua no chat um **prompt curto** em bloco de código separado, pronto para copiar
+e colar sem edição. Nomeie o agente e a próxima rodada, peça o modelo mais capaz disponível e esforço máximo.
+Indique repositório, ramo, caminho e link direto para o prompt completo no commit conferido. Peça ao agente
+que leia integralmente o arquivo antes de alterar o código, confira o estado atual, siga todas as diretrizes
+e inicie a rodada. Repita esta orientação no prompt completo seguinte. Se o envio estiver bloqueado, informe
+o impedimento e o caminho local, sem inventar um link ou anunciar a passagem como concluída.
+
 Se algo impedir o fechamento, documente o progresso e o bloqueio, sem anunciar conclusão ou avançar a vez.
 O Flavio inicia o próximo chat. Não há disparo automático nem envio a outro serviço.

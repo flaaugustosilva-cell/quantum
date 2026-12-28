@@ -53,7 +53,7 @@ Antes de tudo, `agir janela` escolhe a janela, como sempre.
 
 ## Limites
 
-- **Não abre programas** e não passa de um programa para outro: o Flavio abre e escolhe a janela.
+- **Abrir programas** e passar de um para outro: só pela barra de tarefas, com aprovação separada (`docs/tela_etapa5_programas.md`).
 - **O Flavio precisa voltar à janela** em 15 s depois de aprovar; o clique e a digitação são de verdade, na frente dele.
 - A IA não vê o resultado: "lista terminada" quer dizer que os passos foram feitos, não que o objetivo deu certo.
 - Botão e item de menu seguem na lista só com nome conhecido e inofensivo; link, aba e item de lista, só pela lista de palavras. Um link enganoso passa; por isso cada passo aparece no pedido.

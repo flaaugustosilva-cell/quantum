@@ -531,7 +531,7 @@ MODULOS_RAIZ = (
     "caminho_modelo", "caminhos_dados", "canal", "caso_recente", "celular_guardiao", "chamada_voz", "comandos", "compreensao", "conferir_arquivo", "consulta_cve", "contexto_modelo",
     "entrada_tela", "envios_reserva", "escuta_lembrada", "experiencias", "fila_celular", "fontes_cientificas", "gravidade", "iniciar_guardiao", "janela", "leitor_paginas",
     "limpeza_texto", "main", "melhorias", "memory", "modelos_experimentais", "modo_automatico", "notas",
-    "observar_tela", "orchestrator", "papeis_conversa", "percepcao", "percepcao_audio", "percurso_resposta", "planejador", "porta_acao", "porta_guardiao", "privacidade", "proposta_comando",
+    "observar_tela", "orchestrator", "papeis_conversa", "percepcao", "percepcao_audio", "percurso_resposta", "planejador", "porta_acao", "porta_guardiao", "privacidade", "programas_tela", "proposta_comando",
     "provedores", "reaproveitamento_casos", "registro_casos", "registro_medidas", "registro_pedidos", "registro_rotas", "relevancia", "seguranca_pc",
     "sempre_disponivel", "sintese_nuvem", "sugestao_frase", "tarefa_tela", "teia_palavras", "teia_sugestao", "tempo_resposta", "texto_pagina", "trava_execucao", "triagem_link",
     "verifier", "versao", "voz", "web_search",

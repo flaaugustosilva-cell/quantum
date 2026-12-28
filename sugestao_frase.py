@@ -79,7 +79,7 @@ PROIBIDOS = frozenset({
     "fila",  # P11: lê pedidos do celular (só digitado pelo Flavio)
     "tela",  # P10: envia uma captura da tela para fora do PC (só digitada pelo Flavio)
     "conferir auditoria",  # 22c: fora do prompt medido; só leitura, digitado pelo Flavio
-    "agir", "agir janela", "agir botoes", "agir tarefa", "agir ensaio", "agir liberar",
+    "agir", "agir janela", "agir botoes", "agir programas", "agir programa", "agir tarefa", "agir ensaio", "agir liberar",
     "agir fim",  # P12: age na tela (só digitado pelo Flavio)
 })
 

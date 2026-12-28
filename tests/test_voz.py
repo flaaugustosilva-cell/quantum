@@ -61,7 +61,7 @@ class TestDestino(unittest.TestCase):
             self.assertEqual(voz.destino(frase, True), voz.CAMPO)
             self.assertFalse(voz.aceita_enviar_falado(frase))
 
-    def test_fora_do_modo_local_toda_frase_espera_o_clique(self):
+    def test_so_o_modo_local_exato_manda_direto(self):
         for modo in (False, None, "local", 1):
             self.assertEqual(voz.destino("Que horas são?", modo), voz.CAMPO, repr(modo))
 
@@ -73,6 +73,22 @@ class TestDestino(unittest.TestCase):
         for frase in ("Pensar sobre física é útil?", "saída de emergência"):
             self.assertEqual(voz.destino(frase, True), voz.DIRETO, frase)
         self.assertEqual(voz.destino("Meu nome é Ana", True, muda_nome=True), voz.CAMPO)
+
+    def test_verbo_de_tela_so_no_comeco_da_frase(self):
+        self.assertEqual(voz.destino("Como se escreve exceção?", True), voz.DIRETO)
+        for frase in ("clique em Salvar", "por favor, abra o Chrome", "pode digitar oi no campo Nome"):
+            self.assertEqual(voz.destino(frase, True), voz.CAMPO, frase)
+        for frase in ("teia, guarda, desliga", "teia guardar ligado", "planejar, ligado", "teia pedidos apagar"):
+            self.assertEqual(voz.destino(frase, True), voz.CAMPO, frase)
+        for frase in ("teia pedidos", "teia, pedidos"):
+            self.assertEqual(voz.destino(frase, True), voz.DIRETO, frase)
+
+    def test_pergunta_da_nuvem_nao_aceita_texto_ditado(self):
+        self.assertEqual(botoes_janela.resposta_falada("Pergunta sobre a fonte (até 300): ", "Quem escreveu?", True), "Quem escreveu?")
+        for prompt in ("Pergunta à nuvem sobre a fonte (até 300): ", "Pergunta para a síntese (até 300): "):
+            self.assertIsNone(botoes_janela.resposta_falada(prompt, "Quem escreveu?", True), prompt)
+            nomes = [nome for nome, _ in botoes_janela.respostas(prompt)[1]]
+            self.assertEqual(botoes_janela.resposta_falada(prompt, nomes[0], True), "")
 
     def test_parar_desliga_o_microfone_em_qualquer_modo(self):
         for frase in ("Parar.", "Pará", "Pare de ouvir", "Desligar o microfone"):
@@ -373,6 +389,7 @@ class FalanteFalso:
 class NucleoFalado:
     modo = "local"
     recebidos = []
+    falados = []
 
     def __init__(self, canal):
         self.canal = canal
@@ -380,8 +397,10 @@ class NucleoFalado:
     def descricao_modo(self):
         return self.modo
 
-    def processar(self, texto):
+    def processar(self, texto, falado=False):
         self.recebidos.append(texto)
+        if falado:
+            self.falados.append(texto)
         self.canal.escrever(f"QUANTUM: Resposta de {texto}")
         if texto == "fonte":
             self.recebidos.append(("resposta", self.canal.perguntar("Pergunta sobre a fonte (até 300 caracteres): ")))
@@ -437,6 +456,7 @@ class TestBotaoFalar(unittest.TestCase):
         """`roteiro(w, falar)` é um gerador: cada `yield condição` espera a condição valer."""
         FalanteFalso.ditos, FalanteFalso.na_hora, FalanteFalso.ultimo = [], fala_na_hora, None
         NucleoFalado.modo, NucleoFalado.recebidos, OuvinteFalso.ultimo = modo, [], None
+        NucleoFalado.falados = []
         controlador = janela.Controlador(main.CanalColetor(), criar_nucleo=NucleoFalado, perguntas_na_janela=na_janela,
                                          prazo=30)
         self.controlador = controlador
@@ -543,6 +563,97 @@ class TestBotaoFalar(unittest.TestCase):
             self.assertEqual(NucleoFalado.recebidos, [])
         self.rodar(roteiro)
 
+    def test_frase_falada_nao_vira_frase_digitada(self):
+        # Rodada 010: a coleta da TEIA só guarda o que ele digitou; fala (direta ou no campo) vai marcada.
+        def roteiro(w):
+            NucleoFalado.falados.clear()
+            w.falar.invoke()
+            o = OuvinteFalso.ultimo
+            yield lambda: o.pode
+            o.disse("Explique a luz.")
+            yield lambda: NucleoFalado.falados == ["Explique a luz"]
+            yield lambda: not self.controlador.ocupado
+            w.falar.invoke()  # parar de ouvir: daqui em diante ele digita
+            w.campo.insert(0, "digitado à mão")
+            w.enviar.invoke()
+            yield lambda: "digitado à mão" in NucleoFalado.recebidos and not self.controlador.ocupado
+            self.assertNotIn("digitado à mão", NucleoFalado.falados)
+            w.falar.invoke()
+            o = OuvinteFalso.ultimo
+            yield lambda: o.pode
+            o.disse("usar groq")  # espera o clique
+            yield lambda: w.campo.get() == "usar groq" and time.monotonic() > w.estado["liberar_em"]
+            w.campo.insert("end", " agora")  # corrigida à mão, continua sendo ditada
+            w.enviar.invoke()
+            yield lambda: NucleoFalado.falados[-1:] == ["usar groq agora"] and not self.controlador.ocupado
+            w.andar_nos_pedidos(1)  # trazida de volta pela seta também
+            self.assertEqual(w.campo.get(), "usar groq agora")
+            w.enviar.invoke()
+            yield lambda: NucleoFalado.falados.count("usar groq agora") == 2 and not self.controlador.ocupado
+            w.campo.insert(0, "nova, digitada")
+            w.enviar.invoke()
+            yield lambda: "nova, digitada" in NucleoFalado.recebidos
+            self.assertNotIn("nova, digitada", NucleoFalado.falados)
+        self.rodar(roteiro)
+
+    def test_enviar_falado_vence_e_parar_de_ouvir_o_esquece(self):
+        def roteiro(w):
+            w.falar.invoke()
+            o = OuvinteFalso.ultimo
+            yield lambda: o.pode
+            o.disse("Explique a luz.")
+            yield lambda: w.estado["envio_falado"] and o.pode and len(FalanteFalso.ditos) == 1
+            w.estado["envio_ate"] = time.monotonic() - 1  # ficou parada além do prazo
+            o.disse("enviar")
+            yield lambda: len(FalanteFalso.ditos) == 2
+            self.assertIn("ficou parada", FalanteFalso.ditos[1])
+            self.assertEqual((NucleoFalado.recebidos, w.campo.get()), ([], "Explique a luz"))
+            yield lambda: o.pode
+            o.disse("Explique o som.")
+            yield lambda: w.estado["envio_falado"] and len(FalanteFalso.ditos) == 3 and w.estado["fala"] is None
+            w.falar.invoke()  # parou de ouvir de propósito
+            self.assertFalse(w.estado["envio_falado"])
+            w.falar.invoke()
+            o = OuvinteFalso.ultimo
+            yield lambda: o.pode
+            o.disse("enviar")
+            yield lambda: len(FalanteFalso.ditos) == 4
+            self.assertIn("clique em Enviar", FalanteFalso.ditos[3])
+            self.assertEqual(NucleoFalado.recebidos, [])
+        self.rodar(roteiro, modo="groq")
+
+    def test_parar_tudo_freia_antes_de_mexer_no_som_e_esquece_o_envio(self):
+        ordem = []
+
+        def roteiro(w):
+            freio = self.controlador.parar
+            self.controlador.parar = lambda: (ordem.append("freio"), freio())[1]
+            w.falar.invoke()
+            o = OuvinteFalso.ultimo
+            o.desligar = lambda: ordem.append("microfone")
+            yield lambda: o.pode
+            o.disse("Explique a luz.")
+            yield lambda: w.estado["envio_falado"]
+            w.parar.invoke()
+            self.assertEqual(ordem[:2], ["freio", "microfone"])
+            self.assertFalse(w.estado["envio_falado"])
+        self.rodar(roteiro, modo="groq")
+
+    def test_travar_a_tela_no_meio_da_resposta_cala(self):
+        bloqueada = [False]
+
+        def roteiro(w):
+            w.falar.invoke()
+            o = OuvinteFalso.ultimo
+            yield lambda: o.pode
+            o.disse("Explique a luz.")
+            yield lambda: w.estado["fala"] is not None and FalanteFalso.ditos
+            numero = FalanteFalso.ultimo.numero
+            bloqueada[0] = True
+            yield lambda: w.estado["fala"] is None
+            self.assertGreater(FalanteFalso.ultimo.numero, numero)  # o aparelho de som foi calado
+        self.rodar(roteiro, fala_na_hora=False, travada=lambda: bloqueada[0])
+
     def test_pergunta_de_conteudo_se_responde_falando(self):
         def roteiro(w):
             w.falar.invoke()
@@ -553,6 +664,17 @@ class TestBotaoFalar(unittest.TestCase):
             self.assertIn("O que você quer saber sobre o texto? Pode dizer: Só resumir.", FalanteFalso.ditos[0])
             o.disse("Quem escreveu?")
             yield lambda: ("resposta", "Quem escreveu?") in NucleoFalado.recebidos
+        self.rodar(roteiro)
+
+    def test_pedido_comum_de_tela_dito_espera_o_clique(self):
+        def roteiro(w):
+            w.falar.invoke()
+            o = OuvinteFalso.ultimo
+            yield lambda: o.pode
+            o.disse("Por favor, clique em Arquivo.")
+            yield lambda: w.campo.get() == "Por favor, clique em Arquivo" and FalanteFalso.ditos
+            self.assertIn("clique em Enviar", FalanteFalso.ditos[0])
+            self.assertEqual(NucleoFalado.recebidos, [])
         self.rodar(roteiro)
 
     def test_autorizacao_e_anunciada_e_nao_ouvida(self):

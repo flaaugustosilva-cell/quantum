@@ -107,6 +107,7 @@ def pedido_valido(texto, proibidos=None):
     """
     import re
 
+    import pedido_comum
     from comandos import sem_acentos
     from sugestao_frase import _PADROES_PROIBIDOS
     if not isinstance(texto, str):
@@ -123,6 +124,8 @@ def pedido_valido(texto, proibidos=None):
     if any(p.search(norma) for p in _PADROES_PROIBIDOS):
         return None
     if proibidos and any(norma == n or norma.startswith(n + " ") for n in proibidos):
+        return None
+    if pedido_comum.acao_de_tela(texto):  # "clique em Arquivo" viraria `agir tarefa`: a tela é só daqui
         return None
     return texto
 

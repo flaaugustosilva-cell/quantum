@@ -179,6 +179,21 @@ class TestCelular(unittest.TestCase):
         self.assertEqual(len(self.enviados), 2)
         self.assertTrue(self.celular.receber(self.numero(self.enviados[1]), CEL.assinar(self.enviados[1])))
 
+    def test_prazo_que_acaba_durante_a_auditoria_devolve_a_janela(self):
+        corpo = self.abrir()
+        self.celular.levado = True
+
+        def registrar_devagar(tipo, dados):
+            self.agora += C.VALIDADE_S  # a gravação demorou mais que o prazo
+            self.registros.append((tipo, dados))
+            return True
+
+        self.celular._registrar = registrar_devagar
+        self.assertFalse(self.celular.receber(self.numero(corpo), CEL.assinar(corpo)))
+        self.assertEqual(self.respostas, [])
+        self.assertFalse(self.celular.levado)
+        self.assertEqual([tipo for tipo, _ in self.registros], ["celular_autorizou", "celular_ignorado"])
+
     def test_depois_de_fechar_nada_vale(self):
         corpo = self.abrir()
         self.celular.fechar()

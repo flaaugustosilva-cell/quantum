@@ -1784,14 +1784,21 @@ class Nucleo:
         atual = self.engine.provedor_atual
         return "nuvem" if atual == "ollama_nuvem" else atual
 
-    def processar(self, entrada):
-        """Trata uma entrada. Devolve False quando o usuário saiu."""
-        with usar_canal(self.canal):
-            return self._processar(entrada)
+    def processar(self, entrada, falado=False):
+        """Trata uma entrada. Devolve False quando o usuário saiu.
+
+        `falado`: o texto veio do microfone (inteiro ou em parte); não entra na coleta de frases digitadas.
+        """
+        self._pedido_falado = falado
+        try:
+            with usar_canal(self.canal):
+                return self._processar(entrada)
+        finally:
+            self._pedido_falado = False
 
     def _preparar_fontes_e_pergunta(
         self, ultima_fonte, bloqueio_fontes=None, bloqueio_pergunta=None,
-        pergunta_pronta=None,
+        pergunta_pronta=None, para_nuvem=False,
     ):
         """Parte comum do `analisar` (local) e do `analisar nuvem`.
 
@@ -1871,9 +1878,10 @@ class Nucleo:
             pergunta = pergunta_pronta
         else:
             try:
+                # A da nuvem tem começo próprio: a janela não aceita a pergunta dela ditada em texto livre.
                 pergunta = perguntar(
-                    f"Pergunta sobre a fonte (até {LIMITE_PERGUNTA} caracteres; "
-                    "Enter para resumo): "
+                    f"Pergunta à nuvem sobre a fonte (até {LIMITE_PERGUNTA} caracteres; Enter para resumo): " if para_nuvem
+                    else f"Pergunta sobre a fonte (até {LIMITE_PERGUNTA} caracteres; Enter para resumo): "
                 )
             except (KeyboardInterrupt, EOFError):
                 escrever("\nAnálise interrompida.\n")
@@ -2164,6 +2172,7 @@ class Nucleo:
                 fontes_da_analise.extend(fontes) or bloquear_fontes(fontes)
             ),
             bloqueio_pergunta=bloquear_pergunta,
+            para_nuvem=True,
         )
         if preparado is None:
             return False
@@ -2987,8 +2996,12 @@ class Nucleo:
             )
 
     def _guardar_pedido_teia(self, entrada, proposta):
-        """Guarda a frase digitada para o treino da TEIA, se ligado; nunca derruba o QUANTUM."""
-        if not getattr(self, "guardar_pedidos", False) or getattr(self, "_pedido_do_celular", False):
+        """Guarda a frase digitada para o treino da TEIA, se ligado; nunca derruba o QUANTUM.
+
+        Frase do celular ou ditada pela voz não é "digitada pelo Flavio" (PROJETO.md): fica de fora.
+        """
+        if not getattr(self, "guardar_pedidos", False) or getattr(self, "_pedido_do_celular", False) \
+                or getattr(self, "_pedido_falado", False):
             return
         # "agir: escreva..." não é o comando, mas o texto era para a tela ou para a fila: fica de fora.
         if re.match(r"\W*(?:agir|agi|tela|fila)\b", entrada, re.IGNORECASE):
@@ -4147,6 +4160,8 @@ class Nucleo:
         if comum is not None:
             if comum[0] == "dizer":
                 escrever(f"QUANTUM: {comum[1]}")
+            elif getattr(self, "_pedido_do_celular", False):
+                escrever("Pelo celular eu não mexo na tela do PC. Peça aqui no computador.")
             elif comum[1].startswith("agir tarefa "):
                 escrever(f"→ Entendi: {comum[1]}")
                 self._pedido_acao_tela(comum[1][len("agir "):])

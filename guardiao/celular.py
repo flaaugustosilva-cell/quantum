@@ -137,7 +137,9 @@ class Celular:
         # Sem o registro na auditoria, a autorização não vale.
         if not self._registrar("celular_recusou" if valor == "" else "celular_autorizou", {"numero": numero}) and valor:
             valor = ""
-        if valor and self._relogio() >= fim:
+        if valor and self._relogio() >= fim:   # o prazo acabou enquanto a auditoria era gravada
+            self.levado = False                # a janela do PC volta a valer
+            self._registrar("celular_ignorado", {"numero": numero})
             return False
         valeu = bool(responder(valor))
         if not valeu:                            # a janela respondeu antes, ou o prazo da pergunta acabou

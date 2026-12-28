@@ -34,6 +34,13 @@ class TestEntender(unittest.TestCase):
 
 
 class TestNoNucleo(BaseNucleo):
+    def test_pedido_do_celular_nao_mexe_na_tela(self):
+        nucleo, _ = self.abrir()
+        with mock.patch.object(nucleo, "_pedido_acao_tela") as agir:
+            nucleo._processar_do_celular("clique em Arquivo")
+            agir.assert_not_called()
+            nucleo._processar_do_celular("que horas são?")
+
     def test_vira_o_mesmo_comando_e_nao_vai_ao_modelo(self):
         nucleo, _ = self.abrir()
         with mock.patch.object(nucleo, "_pedido_acao_tela") as agir, mock.patch.object(nucleo, "_guardar_pedido_teia") as coleta:

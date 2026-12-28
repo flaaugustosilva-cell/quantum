@@ -64,6 +64,17 @@ class Plano(unittest.TestCase):
                     T.validar_lote(T.argumentos_dos_passos(passos), "calc.exe", 5)
 
 
+class PlanoComSelecao(unittest.TestCase):
+    def test_selecionar_tudo_e_o_texto_ficam_no_mesmo_pedido_com_o_aviso(self):
+        passos = [TT.clicar("1"), TT.clicar("Editar", "item de menu"), TT.clicar("Selecionar tudo", "item de menu"),
+                  TT.digitar("novo"), TT.clicar("2")]
+        lotes = T.plano_revisado(passos, "notepad.exe")
+        junto = next(lote for lote in lotes if lote[-1]["acao"] == "digitar")
+        self.assertEqual([p.get("nome") for p in junto][:1], ["Selecionar tudo"])
+        self.assertIn("troca tudo", T.aviso_do_lote(lotes, lotes.index(junto), "notepad.exe"))
+        self.assertEqual(sum(len(lote) for lote in lotes), len(passos))
+
+
 class ViaPC(B.Base):
     @classmethod
     def setUpClass(cls):
@@ -173,6 +184,31 @@ class ViaPC(B.Base):
         self.passar(2)
         self.clicar("autorizar")
         self.assertEqual(self.resposta(), "sim")
+
+    def test_assinador_preso_nao_prende_os_proximos_pedidos(self):
+        soltar, feitas = threading.Event(), []
+
+        def preso(msg):
+            feitas.append(msg)
+            if len(feitas) == 1:
+                soltar.wait(5)
+            return self.assinar(msg)
+        self.iniciar(preso)
+        self.clicar("hello")
+        self.t.cancelar_pergunta()
+        self.assertEqual(self.resposta(), "")
+        self.agora += 121  # o prazo do primeiro pedido acabou e o Windows Hello dele continua aberto
+        self.perguntar(B.SIM)
+        self.passar(2)
+        self.clicar("hello")
+        self.assertEqual(self.resposta(), "sim")
+        soltar.set()
+        for _ in range(500):  # o primeiro termina por conta própria, sem autorizar nada
+            if "hello_ignorado" in self.eventos:
+                break
+            threading.Event().wait(0.01)
+        self.assertEqual(self.eventos.count("hello_assinatura_valida"), 1)
+        self.assertIn("hello_ignorado", self.eventos)
 
     def test_disputa_simultanea(self):
         barreira = threading.Barrier(2, timeout=5)

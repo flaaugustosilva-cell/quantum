@@ -7,6 +7,7 @@ import os
 import re
 import tempfile
 import threading
+import time
 import unittest
 import unittest.mock
 from pathlib import Path
@@ -324,6 +325,42 @@ class TestBotaoChamar(unittest.TestCase):
             o.avisar(o, "fim", voz.MSG_SILENCIO)
             yield lambda: v.pode  # ninguém continuou: volta a esperar a chamada
             self.assertFalse(o.ligado)
+        self.rodar(roteiro)
+
+    def test_conversa_chamada_acaba_em_tres_minutos_e_quantum_a_renova(self):
+        def roteiro(w):
+            v = self.ligar(w)
+            yield lambda: v.pode
+            v.chamou()
+            yield lambda: OuvinteFalso.ultimo is not None and OuvinteFalso.ultimo.pode
+            o = OuvinteFalso.ultimo
+            o.disse("Quantum, que horas são?")
+            yield lambda: NucleoFalado.recebidos == ["Que horas são?"] and o.pode
+            w.estado["chamada_ate"] = time.monotonic() - 1
+            o.disse("Quantum, sistema.")  # repetir o nome renova
+            yield lambda: NucleoFalado.recebidos == ["Que horas são?", "sistema"] and o.pode
+            self.assertGreater(w.estado["chamada_ate"], time.monotonic() + janela.TETO_DA_CONVERSA_S - 30)
+            w.estado["chamada_ate"] = time.monotonic() - 1
+            o.disse("fatos")  # sem o nome, depois do prazo: nada é feito
+            yield lambda: not o.ligado and v.pode
+            self.assertEqual(NucleoFalado.recebidos, ["Que horas são?", "sistema"])
+            self.assertIn("diga Quantum de novo", FalanteFalso.ditos[-1])
+        self.rodar(roteiro)
+
+    def test_chamado_de_longe_dado_pessoal_fica_so_na_tela(self):
+        def roteiro(w):
+            v = self.ligar(w)
+            yield lambda: v.pode
+            v.chamou()
+            yield lambda: OuvinteFalso.ultimo is not None and OuvinteFalso.ultimo.pode
+            o = OuvinteFalso.ultimo
+            o.disse("Quantum, fatos.")
+            yield lambda: NucleoFalado.recebidos == ["fatos"] and FalanteFalso.ditos and o.pode
+            self.assertEqual(FalanteFalso.ditos, ["Está na tela. Chamado de longe, isso eu não leio em voz alta."])
+            self.assertIn("Resposta de fatos", w.tela.get("1.0", "end"))
+            o.disse("repita")
+            yield lambda: len(FalanteFalso.ditos) == 2
+            self.assertEqual(FalanteFalso.ditos[1], "Essa resposta eu mostro só na tela.")
         self.rodar(roteiro)
 
     def test_engano_do_detector_nao_mostra_nem_envia_nada(self):

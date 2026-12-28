@@ -364,7 +364,17 @@ _REVERSIVEL = re.compile(r"(?:[0-9]|mais|menos|vezes|dividir por|igual a|zoom|am
 def plano_revisado(passos, programa):
     """Congela só grupos de cliques conhecidos. O restante ganha aprovação própria."""
     lotes, grupo = [], []
-    for passo in passos:
+    for numero, passo in enumerate(passos):
+        if _troca_tudo(passos[:numero], passo):
+            # A seleção e o que a troca vão no mesmo pedido: separados, o pedido não avisaria "TROCA tudo".
+            if grupo:
+                lotes.append(grupo)
+                grupo = []
+            junto = []
+            while not any(_SELECIONA_TUDO.match(at.normalizar(p["nome"])) for p in junto):
+                junto[:0] = lotes.pop()
+            lotes.append([*junto, dict(passo)])
+            continue
         seguro = (passo["acao"] == "clicar" and passo["tipo"] == "botão"
                   and _REVERSIVEL.fullmatch(at.normalizar(passo["nome"])) and not delicado(passo, programa))
         if not seguro:

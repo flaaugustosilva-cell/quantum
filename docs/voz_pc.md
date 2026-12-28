@@ -1,10 +1,7 @@
-# Atualização 009
-Nesta versão a chamada começa desligada em cada sessão. A voz nunca aprova no PC.
-Tela, agir, desfazer e ações reconhecidas em linguagem comum esperam envio manual.
-Pedidos de abertura recebem orientação. Não há instalação automática nem cadastro de microfone.
-O restante descreve a experiência original de 74ed1cf, inclusive opções ainda não integradas.
-
 # Comando de voz no PC
+
+**Como está desde a rodada 010 (28/12/2026):** a chamada começa desligada a cada abertura (o "lembrar ligada" de 27/12 saiu na
+rodada 009; só volta se o Flavio pedir). A voz nunca aprova no PC. Pedido que mexe na tela espera o clique em Enviar.
 
 Pedido do Flavio em 24/12/2026: levar para o PC o comando de voz que já funciona no celular.
 
@@ -21,7 +18,7 @@ o que for dito é descartado. Uma gravação dizendo "sim" não aprova nada.
 |---|---|
 | Modo local | vai direto |
 | Modo nuvem, Groq ou automático | para no campo de texto, é lida em voz alta e espera **"enviar"**, falado ou clicado |
-| `usar…`, `verificar…`, `planejar` ou `pensar ligado/desligado`, `limpar fontes`, `corrigir rota`, `agir liberar`, `teia…`, `sair`, "meu nome é…" | espera o clique, em qualquer modo |
+| `usar…`, `verificar…`, `planejar` ou `pensar ligado/desligado`, `limpar fontes`, `corrigir rota`, `agir…`, `tela`, `teia…` (menos `teia pedidos`), `sair`, "meu nome é…", e pedido comum de tela ("abra…", "clique em…") | espera o clique, em qualquer modo |
 | Já há texto digitado no campo | junta ao texto e espera o clique |
 | "parar", "pare de ouvir" | desliga o microfone (o freio continua no botão Parar tudo) |
 
@@ -37,11 +34,15 @@ Pedido do Flavio, por voz: "a usabilidade seja o mais por voz possível (…) ta
 - **O que fala:** só o que já está na tela, com números, horas, datas e medidas por extenso. Links, código e linhas técnicas são pulados. Depois de 600 letras, para; "continue" lê o resto.
 - **O microfone fica fechado enquanto ele fala**, para não ouvir a si mesmo. Por isso não dá para interromper falando: use **Parar a fala** (o botão Falar) ou Parar tudo.
 - **Depois da chamada "Quantum"**, a conversa segue sem repetir a palavra. São 10 segundos de espera depois de cada resposta; "obrigado" ou o silêncio encerram.
+  A conversa dura no máximo 3 minutos; dizer "Quantum" de novo renova. Chamado assim, o que traz dados dele (`fatos`, `biblioteca`, `teia pedidos`,
+  experiências, casos) e a resposta a um pedido digitado aparecem só na tela: quem está perto não ouve.
+- **"Enviar" falado** vale por 60 segundos e é esquecido ao parar de ouvir, no Parar tudo e com a tela travada.
+- **Pergunta que vai à nuvem** (`analisar nuvem`, síntese) não aceita texto ditado, só o botão falado ("Só resumir") ou o teclado.
 - **Autorização:** ele avisa em voz alta que precisa dela e onde ela está. O sim continua no guardião ou na digital.
 
 | Diga | O que acontece |
 |---|---|
-| "enviar" / "apagar" | manda ou descarta a frase que ele leu; não vale para o que muda configuração nem para texto digitado |
+| "enviar" / "apagar" | manda (em até 60 s) ou descarta a frase que ele leu; não vale para o que muda configuração nem para texto digitado |
 | "continue" / "repita" | lê o resto / lê de novo |
 | "responda só na tela" / "responda em voz alta" | muda até o QUANTUM fechar |
 | "obrigado", "é só isso" | encerra a conversa |
@@ -60,7 +61,7 @@ Estimativa: 60% a 80% de falar certo no PC sem mudança no código; o risco maio
 
 Pedido do Flavio por voz: "ativação do Quantum por voz. Mesmo não abrindo os aplicativos, tanto no PC quanto no celular".
 
-1. O botão **Chamar pela voz**, no alto da janela, liga a espera. Na primeira vez ela vem desligada; depois, volta como o Flavio a deixou.
+1. O botão **Chamar pela voz**, no alto da janela, liga a espera. Ela vem desligada a cada abertura.
 2. Com o ícone de sempre (`--sempre`), o X só minimiza. O QUANTUM continua ali e espera "**Quantum**".
 3. Uma **placa** no canto da tela, por cima de tudo, mostra que o microfone está aberto, com o botão **Desligar**.
 4. Ao ouvir a chamada, a janela aparece e faz o pedido dito na mesma frase ("Quantum, que horas são?"). Se veio só a chamada, ela espera o
@@ -71,8 +72,7 @@ Regras:
 - A chamada não prova quem falou e não autoriza nada. O pedido segue a tabela acima, e fora do modo local ainda espera "enviar" ou o clique.
 - O microfone da espera fecha enquanto o QUANTUM trabalha, pergunta, espera o guardião ou ouve pelo botão Falar. A placa some junto.
 - Parar tudo, o botão Desligar da placa, o próprio botão e fechar o programa desligam a espera.
-- **O que ele lembra (decisão do Flavio, 27/12/2026):** só se a escuta ficou ligada ou desligada, uma palavra em `dados/quantum_escuta.txt`.
-  Desligar por qualquer botão, ou dizendo "Quantum, parar", vale para as próximas aberturas (`parar` digitado aciona o freio e não desliga a escuta); fechar o programa ou uma falha, não. Na dúvida, abre desligada.
+- Nada é lembrado entre aberturas (rodada 009 tirou o `dados/quantum_escuta.txt` pedido em 27/12/2026).
 - Se o microfone some (tirado da tomada, computador que dormiu), a placa avisa e ele tenta de novo a cada 15 segundos.
 
 **Duas conferências.** Enquanto espera, só trabalha um detector pequeno, que não entende palavras. Quando o som parece a chamada, os últimos 2,5
@@ -113,13 +113,12 @@ Como foi treinado: o modelo de som do Google (`speech_embedding`, Apache-2.0, na
 (CC BY 4.0), com eco, ruído e fala ao fundo, e 7,5 horas de fala comum do FLEURS pt_br (CC BY 4.0). As vozes faber, miro e dii só serviram para medir.
 
 **Limites.** Uma TV ou outra pessoa pode chamar e fazer um pedido, mas não aprovar. "Quanto…" ou "quando um…" dito perto do microfone às vezes é aceito como chamada.
-Ligada, ela volta sozinha quando o PC liga e o QUANTUM abre com o Windows, mesmo sem o Flavio por perto: a placa mostra, e Desligar vale também para as próximas vezes.
 Com a tela travada (Win+L), o microfone fecha e ele não fala: senão, quem estivesse perto poderia pedir "leia a resposta". Ele reconhece a trava pelo programa da tela de bloqueio (`tela_travada.py`), o que falta conferir no PC.
 
 ## Privacidade
 
 O som fica só na memória, até a frase terminar. O som não é gravado e nada sai do PC. O texto segue as regras do texto digitado,
-inclusive a memória da conversa. Diferença para o celular: lá, a pergunta falada vai direto para a IA na internet; aqui, fora do modo local, espera
+inclusive a memória da conversa, menos na coleta de frases da TEIA, que só guarda o que foi digitado (frase ditada, mesmo corrigida à mão, fica de fora). Diferença para o celular: lá, a pergunta falada vai direto para a IA na internet; aqui, fora do modo local, espera
 "enviar" ou o clique, porque o microfone pode ouvir a conversa de outra pessoa.
 
 **Limite do botão Falar:** coberta por outra janela, a janela continua ouvindo até um desses prazos. Minimizada ou com a tela travada, ela pausa.
@@ -145,7 +144,7 @@ Frases inteiras saem melhor.
 ## Peso
 
 Uns 130 MB baixados uma vez (107 MB do modelo e 22 MB de pacotes); uns 190 MB no disco. No teste com o código final, a memória subiu uns 350 MB com a voz ligada, e parte dela só volta quando o
-QUANTUM fecha. Sem clicar em Falar ou em Chamar pela voz, e sem a escuta ter ficado ligada, nada disso carrega. A resposta falada acrescenta 85 MB baixados. A chamada pela voz acrescenta 2 arquivos (2,4 MB) e 2 pacotes (onnxruntime e numpy, uns 30 MB baixados).
+QUANTUM fecha. Sem clicar em Falar ou em Chamar pela voz, nada disso carrega. A resposta falada acrescenta 85 MB baixados. A chamada pela voz acrescenta 2 arquivos (2,4 MB) e 2 pacotes (onnxruntime e numpy, uns 30 MB baixados).
 
 ## Instalar e testar no PC (só depois de o ramo entrar ou num clone de teste)
 

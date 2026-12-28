@@ -716,8 +716,10 @@ _RESPOSTAS = (
 # Perguntas com um número no meio: vale o começo.
 _COMECOS = (
     ("Pergunta sobre a fonte (", "O que você quer saber sobre o texto?", (("Só resumir", ""),)),
-    ("Pergunta para a síntese (", "O que você quer comparar?", (("Comparação geral", ""),)),
+    ("Pergunta à nuvem sobre a fonte (", "O que você quer saber sobre o texto? Vai à nuvem.", (("Só resumir", ""),)),
+    ("Pergunta para a síntese (", "O que você quer comparar? Vai à nuvem.", (("Comparação geral", ""),)),
 )
+_FALA_LIVRE = "Pergunta sobre a fonte ("  # só a pergunta que fica no computador aceita texto ditado
 
 
 def respostas(prompt):
@@ -754,7 +756,7 @@ def resposta_falada(prompt, texto, modo_local):
     for nome, valor in respostas(prompt)[1]:
         if _sem_acento(nome).casefold() == simples:
             return valor
-    if prompt.startswith(tuple(comeco for comeco, _, _ in _COMECOS)) and modo_local is True:
+    if prompt.startswith(_FALA_LIVRE) and modo_local is True:
         return texto  # a pergunta dele sobre o texto, que fica neste computador
     return None
 

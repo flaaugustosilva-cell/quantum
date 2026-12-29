@@ -91,8 +91,9 @@ modelo real, RAM e uso no aparelho.
 ## Arquivos que governam o sistema
 
 Mudaram, com hash novo no manifesto: `caminho_modelo.py`, `canal.py`, `janela.py`, `main.py`, `pedido_comum.py`,
-`voz.py`, `chamada_voz.py`, `versao.py`, `docs/evolucao.md`, testes citados e a transcrição nova. Portão, guardião,
-freio e auditoria não mudaram.
+`voz.py`, `chamada_voz.py`, `versao.py`, `docs/evolucao.md`, `auditoria_codigo.py` (exceção da barra),
+`barra_janela.py`, `melhorias.py` (nome do módulo novo na lista do filtro), `PROJETO.md`, testes citados e a
+transcrição nova. Portão, guardião e freio não mudaram.
 
 ## Doze frentes
 
@@ -108,7 +109,7 @@ freio e auditoria não mudaram.
 | Segurança | Vazamento de voz fechado | Testes novos e revisão. |
 | TEIA | Sem mudança | Frente do Gemini. |
 | Universidade | Sem mudança (frente do Codex) | Três achados baixos acima. |
-| Interface | Aviso "Só na tela"; "Pronto" correto | Faixa branca depende de decisão. |
+| Interface | Aviso "Só na tela"; "Pronto" correto | Barra de título na cor do tema. |
 | Integração entre aparelhos | Sem mudança | Casos para a 013 abaixo. |
 
 ## Plano 7.0: seis respostas
@@ -152,11 +153,10 @@ Nada foi instalado: a QUANTUM-1.5 segue na 1.8, **com o risco da voz por chamada
 
 ## Validação final
 
-Conferidor no Windows, commit `5f9fbfe`, Python 3.14.8: QUANTUM 4280 testes (10 pulados), TEIA 506 (6 pulados) e
-ponte 82 (1 pulado), sem falhas. Build, espelho, vazamento e auditoria R1–R5 passaram. A vazamento foi conferida sem
-`-Publico`, ou seja, sem comparar com uma cópia do App público.
+Conferidor no Windows, commit `2da02a6`, Python 3.14.8, em cópia própria do ramo: QUANTUM 4285 testes (10 pulados),
+TEIA 506 (6 pulados) e ponte 82 (1 pulado), sem falhas. Build, espelho, vazamento (sem `-Publico`) e auditoria R1–R5
+passaram. Depois dele, só este relatório mudou.
 
-**Não rodou:** os testes do App, porque exigem baixar dependências (`-PrepararApp`) e a `universidade/` não mudou
-nesta rodada. **Sem CI:** o ramo não foi enviado. Depois deste commit, só este relatório mudou.
-
-Na primeira execução completa, uma falha: o resumo de estado não citava o commit de referência. Corrigida.
+**Não rodou:** os testes do App (exigem baixar dependências, e `universidade/` não mudou). **Sem CI:** o ramo não foi
+enviado. Em uma execução anterior, `test_na_menor_janela_nada_importante_some` falhou uma vez, com outra sessão usando
+o PC; passou 3 de 3 isolado, antes e depois da barra.

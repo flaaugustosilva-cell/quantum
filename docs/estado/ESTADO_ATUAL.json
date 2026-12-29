@@ -2,11 +2,11 @@
  "schema": 2,
  "projeto": "QUANTUM (repositório único: QUANTUM, TEIA e App)",
  "atualizado_em": "2026-12-29",
- "substitui": "010 preservada em b2a4d2e, PR 54 e ramo claude/rodada-010.",
- "tarefa": "rodada-011",
+ "substitui": "011 preservada em 5a907c7, PR 55 e ramo codex/rodada-011.",
+ "tarefa": "rodada-012",
  "codigo_avaliado": {
-  "ramo": "claude/rodada-010",
-  "commit": "333bd73b5c121ae73070a3857934a83067400812"
+  "ramo": "codex/rodada-011",
+  "commit": "5a907c77a5bb52034e0fa373b5880af006b26bd9"
  },
  "main": {
   "commit": "431d050fecb0a47a756185f2d3661cecf08f1923",
@@ -83,7 +83,8 @@
    "rodada_007": "4.046 testes, 10 pulados, zero falhas. R1–R5 completas sem achados.",
    "rodada_008": "4.064 testes, 10 pulados; no PC uma falha de tempo sob carga, CI verde em d2845f9.",
    "rodada_009": "Windows, 4183 testes, 10 pulados, sem falhas.",
-   "rodada_010": "Windows, 4260 testes, 10 pulados, sem falhas (conferidor completo)."
+   "rodada_010": "Windows, 4260 testes, 10 pulados, sem falhas (conferidor completo).",
+   "rodada_012": "Windows: 4280 testes, 10 pulados. Resultado final no relatório da 012."
   },
   "teia": {
    "commit": "431d050fecb0a47a756185f2d3661cecf08f1923",
@@ -140,12 +141,12 @@
   ]
  },
  "em_andamento": {
-  "ramo": "codex/rodada-011",
-  "estado": "Código preparado para revisão. Sem publicar nem instalar.",
+  "ramo": "claude/rodada-012",
+  "estado": "QUANTUM 1.9 só no ramo local. Sem envio, PR, publicação ou instalação.",
   "frentes": [
-   "Atualização com confirmação no Android",
-   "Percurso da Universidade 2027",
-   "Auditoria da 010 no PC"
+   "Privacidade da voz em chamada (A12.1)",
+   "Frase de aula não vira comando de tela (A12.2)",
+   "Auditoria da 011"
   ],
   "instalacao": {
    "pc": "1.8 instalada após a rodada 010, conforme relato da 010. Guardião instalado da 008.",
@@ -172,7 +173,7 @@
   "Nenhuma ferramenta nova que altere o sistema antes de corrigir M1 a M8 e decidir o A1 da auditoria de marco nº 2",
   "Desde 28/12/2026: um agente por vez; Claude só o QUANTUM no PC, Codex só Universidade e apps, Gemini a TEIA."
  ],
- "proxima_acao": "012 do Claude após decisão do Flavio. Prioridade: corrigir a saída falada em chamada remota.",
+ "proxima_acao": "013 do Codex. Do Flavio: repositório privado, faixa branca, permissão de publicar no plano e instalação da 1.9.",
  "rodada": {
   "numero": 12,
   "autor": "Claude",

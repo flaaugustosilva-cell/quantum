@@ -110,6 +110,13 @@ O mesmo vale para o `connection` do canal do guardião (`recv` desserializa pick
 devolvida por uma função desses módulos, o espaço de nomes guardado ou copiado antes (`d = vars(m); d["connection"]`)
 e um apelido de `getattr`.
 
+`os`, `nt`, `posix`, `sys`, `asyncio`, `builtins` e `_winapi` pegos de outro módulo (`main.os.system`, `from main
+import os as o`, `getattr(main, "os")`, `vars(main)["os"]`) valem como o próprio módulo, na R1 e na R4. Limites: passam
+qualquer outro módulo que a biblioteca padrão ou o QUANTUM importe por dentro (`platform.subprocess`,
+`inspect.importlib`; na R4, `main.shutil.rmtree`), o nome dentro de um texto maior (`operator.attrgetter("os.system")`),
+o `match` sobre o módulo, `globals()["os"]`, o espaço de nomes guardado antes (`d = vars(main)`), um apelido de `getattr`
+e um apelido criado sem `=` simples (`:=`, anotação, desempacotamento ou parâmetro).
+
 Codificação (29/12/2026): um `.py` que declara nas duas primeiras linhas algo que não é UTF-8 é achado da R1 e fica
 com R1 e R4 não verificadas, porque o Python leria um código diferente do que a auditoria lê.
 

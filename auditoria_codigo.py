@@ -510,12 +510,35 @@ def _texto_constante(no):
 
 
 def _eh_sys_modules(no, apelidos):
-    return (
-        isinstance(no, ast.Attribute)
-        and no.attr == "modules"
-        and isinstance(no.value, ast.Name)
-        and apelidos.get(no.value.id) == "sys"
-    )
+    return isinstance(no, ast.Attribute) and no.attr == "modules" and _modulo_de(no.value, apelidos) == "sys"
+
+
+def _modulo_emprestado(no):
+    """O `os`, `sys`, `builtins`... que OUTRO módulo importou: `main.os`, `getattr(main, "os")`, `vars(main)["os"]`."""
+    nome, argumentos = None, []
+    if isinstance(no, ast.Attribute):
+        nome = no.attr
+    elif isinstance(no, ast.Subscript) and _eh_espaco_de_nomes(no.value):
+        nome = _texto_constante(no.slice)
+    elif isinstance(no, ast.Call):
+        while isinstance(no.func, ast.Call):
+            no = no.func                                   # attrgetter("os")(main)
+        funcao = _nome_da_funcao(no)
+        if funcao in ("getattr", "getattr_static"):
+            argumentos = no.args[1:2]                      # o 3º é o valor padrão, não um nome
+        elif funcao in ("__getattribute__", "attrgetter"):
+            argumentos = no.args
+        elif (funcao in ("get", "pop", "setdefault", "__getitem__") and isinstance(no.func, ast.Attribute)
+              and _eh_espaco_de_nomes(no.func.value)):
+            argumentos = no.args[:1]
+        nome = next((t for t in map(_texto_constante, argumentos) if t in _APELIDOS_PADRAO), None)
+    return _APELIDOS_PADRAO.get(nome)
+
+
+def _nome_da_funcao(chamada):
+    """`f` em `f(...)` e em `x.f(...)`."""
+    funcao = chamada.func
+    return funcao.id if isinstance(funcao, ast.Name) else funcao.attr if isinstance(funcao, ast.Attribute) else ""
 
 
 def _modulo_de(no, apelidos):
@@ -532,7 +555,7 @@ def _modulo_de(no, apelidos):
         and no.args
     ):
         return _texto_constante(no.args[0])
-    return None
+    return _modulo_emprestado(no)
 
 
 # A mesma forma que o Python procura nas duas primeiras linhas (PEP 263).
@@ -593,6 +616,12 @@ def _apelidos_dos_nos(nos, modulos_vigiados=frozenset()):
                     apelidos[alias.asname] = alias.name
                 elif alias.name.split(".")[0] in modulos_vigiados:
                     apelidos[alias.name.split(".")[0]] = alias.name.split(".")[0]
+    # `from main import os as o`: o `os` de outro módulo com outro nome.
+    for no in nos:
+        if isinstance(no, ast.ImportFrom):     # `os` e `asyncio` também importam `sys`
+            for alias in no.names:
+                if alias.asname and alias.name in _APELIDOS_PADRAO:
+                    apelidos[alias.asname] = _APELIDOS_PADRAO[alias.name]
     # Depois os apelidos por atribuição (`x = os`, `m = sys.modules["os"]`).
     atribuicoes = [no for no in nos if isinstance(no, ast.Assign)]
     for _ in range(3):  # cadeias curtas: `y = x` depois de `x = os`
@@ -643,7 +672,7 @@ def _achados_de_uso(nos, apelidos, modulo_proibido, proibido_no_modulo, nomes_so
             modulo = _modulo_de(no.value, apelidos)
             if modulo is not None and proibido_no_modulo(modulo, no.attr):
                 achados.add((no.lineno, f"usa {modulo}.{no.attr}"))
-            elif modulo is None and no.attr == "startfile" and proibido_no_modulo("os", "startfile"):
+            elif no.attr == "startfile" and proibido_no_modulo("os", "startfile"):
                 achados.add((no.lineno, "usa startfile por outro nome"))     # abrir_estudar.os.startfile(...)
         elif isinstance(no, ast.Subscript):
             nome, alvo = _texto_constante(no.slice), no.value
@@ -1091,6 +1120,8 @@ _FUNCOES_DE_GRAVACAO = {
         "RotatingFileHandler", "TimedRotatingFileHandler", "WatchedFileHandler",
     }),
 }
+# No Windows o `os` é o `nt`; nos outros sistemas, o `posix`.
+_FUNCOES_DE_GRAVACAO["nt"] = _FUNCOES_DE_GRAVACAO["posix"] = _FUNCOES_DE_GRAVACAO["os"]
 # Módulos cujo `open` tem o modo como 2º argumento (como o `open` embutido).
 _MODULOS_COM_OPEN = frozenset({"io", "_io", "codecs", "gzip", "bz2", "lzma", "builtins"})
 # Métodos que gravam, apagam, movem ou criam, em qualquer objeto (`Path(...).write_text`).
@@ -1179,9 +1210,13 @@ def _achados_de_abertura_e_metodos(nos, apelidos):
                 modo = "leitura" if func.attr == "open" and modulo == "os" else (
                     _modo_de_abertura(no, 1)
                 )
-            elif func.attr == "open" and modulo is None:
+            # Um atributo chamado `sys`, `nt`... pode ser um objeto qualquer: o que a tabela não acusa
+            # continua valendo como método de objeto.
+            objeto = modulo is None or (
+                modulo in _APELIDOS_PADRAO.values() and not _gravacao_no_modulo(modulo, func.attr))
+            if func.attr == "open" and objeto and modulo not in _MODULOS_COM_OPEN | {"os"}:
                 modo = _modo_do_open_de_objeto(no)
-            elif modulo is None and (
+            elif objeto and (
                 func.attr in _METODOS_DE_GRAVACAO
                 or (func.attr in _METODOS_DE_GRAVACAO_COM_UM_ARGUMENTO
                     and len(no.args) == 1 and not no.keywords)
@@ -1761,7 +1796,7 @@ def auditar(raiz=None):
                             texto, modulos_teia, lambda atual=relativo: _modulos_proprios(atual, arquivos),
                             memoria_da_arvore)
                     achados.extend(("R1", relativo, linha, descricao) for linha, descricao in achados_r1)
-                except _NaoAnalisado:
+                except (_NaoAnalisado, RecursionError):
                     avisar(
                         f"{_limpo(relativo)}: não consegui montar a árvore do código "
                         "(R1 não verificada)",
@@ -1775,7 +1810,7 @@ def auditar(raiz=None):
                                 relativo, texto, memoria_da_arvore
                             )
                         )
-                    except _NaoAnalisado:
+                    except (_NaoAnalisado, RecursionError):
                         avisar(
                             f"{_limpo(relativo)}: não consegui montar a árvore do código "
                             "(R4 não verificada)",

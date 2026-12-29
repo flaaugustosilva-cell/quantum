@@ -668,6 +668,66 @@ class TestConexaoPorOutroModulo(unittest.TestCase):
         self.assertEqual(_achados_r1("from multiprocessing import connection\n"), [(1, "importa multiprocessing")])
 
 
+class TestModuloPorOutroModulo(BaseProjeto):
+    """O `os` (e `sys`, `builtins`...) que outro módulo importou continua sendo o `os`."""
+
+    def test_cada_caminho_e_acusado(self):
+        for codigo, esperado in {
+            "import main\nmain.os.system('x')\n": "usa os.system",
+            "import main\nmain.voz.os.popen('x')\n": "usa os.popen",
+            "from main import os as o\no.system('x')\n": "usa os.system",
+            "import main\nm = main.os\nm.system('x')\n": "usa os.system",
+            "import main\ngetattr(main.os, 'system')\n": "usa getattr(os, 'system')",
+            "import main\ngetattr(main, 'os').system('x')\n": "usa os.system",
+            "import main\nvars(main)['os'].system('x')\n": "usa os.system",
+            "import main\nmain.__dict__.get('o' 's').system('x')\n": "usa os.system",
+            "import main\nmain.sys.modules['subprocess']\n": "usa sys.modules['subprocess']",
+            "from main import sys as s\ns.modules['subprocess']\n": "usa sys.modules['subprocess']",
+            "import main\nmain.builtins.eval('1')\n": "usa builtins.eval",
+            "import main\nmain.__builtins__['eval']\n": "usa builtins['eval']",
+            "from os import sys as s\ns.modules['subprocess']\n": "usa sys.modules['subprocess']",
+            "from asyncio import sys as s\ns.modules['subprocess']\n": "usa sys.modules['subprocess']",
+            "import main\nmain.nt.system('x')\n": "usa nt.system",
+            "import main\nmain.posix.system('x')\n": "usa posix.system",
+            "import main\nmain.asyncio.create_subprocess_shell('x')\n": "usa asyncio.create_subprocess_shell",
+            "import main\nmain._winapi.CreateProcess()\n": "usa _winapi.CreateProcess",
+            "import main\nmain.__getattribute__('os').system('x')\n": "usa os.system",
+            "import main, operator\noperator.attrgetter('os')(main).system('x')\n": "usa os.system",
+            "import main, inspect\ninspect.getattr_static(main, 'os').system('x')\n": "usa os.system",
+            "import main\nvars(main).pop('os').system('x')\n": "usa os.system",
+            "import main\nvars(main).setdefault('os').system('x')\n": "usa os.system",
+            "import main\nvars(main).__getitem__('os').system('x')\n": "usa os.system",
+            "import main\nmain.sys.startfile('x')\n": "usa startfile por outro nome",
+        }.items():
+            with self.subTest(codigo=codigo):
+                self.assertIn(esperado, [descricao for _, descricao in _achados_r1(codigo)])
+
+    def test_usos_legitimos_nao_contam(self):
+        for codigo in ("import main\nmain.os.path.join('a', 'b')\n", "plataforma.system()\n",
+                       "from main import os\nos.getcwd()\n"):
+            with self.subTest(codigo=codigo):
+                self.assertEqual(_achados_r1(codigo), [])
+
+    def test_nenhuma_gravacao_deixa_de_contar(self):
+        linhas = ("shutil.nt.unlink('a')", "x.posix.mkdir('a')", "x.sys.write_text('a')", "m = x.sys\nm.write_text('a')",
+                  "x.asyncio.open('w')", "import nt\nnt.remove('a')", "from main import os as o\no.remove('a')",
+                  "getattr(main, 'os').remove('a')", "vars(main)['os'].remove('a')")
+        self.criar({".gitignore": GITIGNORE_BOM,
+                    **{f"extra{n}.py": linha + "\n" for n, linha in enumerate(linhas)}})
+        relatorio, _ = self.auditar_com_espiao()
+        self.assertEqual({a for a, _, _ in self.achados(relatorio, "R4")}, {f"extra{n}.py" for n in range(len(linhas))})
+
+    def test_arvore_funda_demais_nao_derruba_a_auditoria(self):
+        self.criar({".gitignore": GITIGNORE_BOM, "fundo.py": "eval\nx" + ".modules['a']" * 3000 + "\n"})
+        relatorio, _ = self.auditar_com_espiao()
+        self.assertTrue(relatorio["incompleto"]["R1"])
+
+    def test_a_gravacao_por_outro_modulo_tambem_conta(self):
+        self.criar({".gitignore": GITIGNORE_BOM, "extra.py": "import main\nmain.os.remove('a')\n"})
+        relatorio, _ = self.auditar_com_espiao()
+        self.assertEqual([(a, linha) for a, linha, _ in self.achados(relatorio, "R4")], [("extra.py", 2)])
+
+
 class TestCodificacaoDeclarada(BaseProjeto):
     """O Python obedece a declaração de codificação; a auditoria lê UTF-8. Só UTF-8 passa."""
 

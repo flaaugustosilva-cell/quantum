@@ -1,6 +1,6 @@
 ## 29/12/2026 · Auditoria do código · Claude
 
-- **Duas brechas antigas fechadas (só no ramo)** · `ctypes` e o `connection` do guardião alcançados por outro módulo agora são achados da R1, e `.py` que declara codificação diferente de UTF-8 é recusado. Previsto 80–90% (poucos casos parecidos): feito. Sem subir versão.
+- **Duas brechas antigas fechadas (só no ramo)** · `ctypes` e o `connection` do guardião e o `os` alcançados por outro módulo agora são achados, e `.py` que declara codificação diferente de UTF-8 é recusado. Previsto 80–90% (poucos casos parecidos): feito. Sem subir versão.
 
 ## 29/12/2026 · 012 · Claude
 

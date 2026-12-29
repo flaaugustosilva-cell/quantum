@@ -21,8 +21,8 @@ class TestPintar(unittest.TestCase):
     def _pintar(self, resposta=0):
         dwmapi = mock.Mock()
         dwmapi.DwmSetWindowAttribute.return_value = resposta
-        with mock.patch.object(barra_janela.ctypes, "WinDLL", create=True, return_value=dwmapi) as abrir, \
-                mock.patch.object(barra_janela.ctypes, "byref", lambda objeto: objeto):
+        with mock.patch("barra_janela.ctypes.WinDLL", create=True, return_value=dwmapi) as abrir, \
+                mock.patch("barra_janela.ctypes.byref", lambda objeto: objeto):
             feito = barra_janela.pintar(JanelaFalsa(), "#102030", "#a0b0c0", True)
         abrir.assert_called_once_with("dwmapi")
         return feito, dwmapi.DwmSetWindowAttribute.call_args_list
@@ -35,7 +35,7 @@ class TestPintar(unittest.TestCase):
 
     def test_windows_recusa_ou_nao_tem_a_biblioteca(self):
         self.assertFalse(self._pintar(resposta=-2147024809)[0])
-        with mock.patch.object(barra_janela.ctypes, "WinDLL", create=True, side_effect=OSError):
+        with mock.patch("barra_janela.ctypes.WinDLL", create=True, side_effect=OSError):
             self.assertFalse(barra_janela.pintar(JanelaFalsa(), "#102030", "#a0b0c0", False))
 
 

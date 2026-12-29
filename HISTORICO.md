@@ -1,3 +1,7 @@
+## 29/12/2026 · Auditoria do código · Claude
+
+- **Duas brechas antigas fechadas (só no ramo)** · `ctypes` e o `connection` do guardião e o `os` alcançados por outro módulo agora são achados, e `.py` que declara codificação diferente de UTF-8 é recusado. Previsto 80–90% (poucos casos parecidos): feito. Sem subir versão.
+
 ## 29/12/2026 · 012 · Claude
 
 - **QUANTUM 1.9 (só no ramo)** · Chamado "Quantum" só fala o que o núcleo declara público (A12.1); frase de aula não vira comando de tela (A12.2); "Pronto" só com a escuta aberta; aviso "Só na tela". Previsto 80–90%: feito, com um vazamento menor achado pela revisão Opus e corrigido. Com o sim do Flavio: barra de título na cor do tema (exceção fechada de `ctypes`) e condições para publicar e instalar. [Relatório](docs/rodadas/012-claude/RELATORIO.md).

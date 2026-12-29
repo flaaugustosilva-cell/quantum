@@ -28,6 +28,7 @@ import struct
 import tempfile
 import time
 import unittest
+from pathlib import Path
 from unittest.mock import Mock, patch
 
 import auditoria_codigo
@@ -547,7 +548,7 @@ class TestR1(BaseProjeto):
 
     def test_cada_modulo_proibido(self):
         for modulo in ("subprocess", "_posixsubprocess", "pty", "runpy", "importlib", "code",
-                       "codeop", "ctypes", "multiprocessing", "pickle", "marshal", "shelve",
+                       "codeop", "ctypes", "_ctypes", "multiprocessing", "pickle", "marshal", "shelve",
                        "webbrowser", "timeit", "cProfile", "profile", "pdb", "trace", "doctest"):
             with self.subTest(modulo=modulo):
                 self.assertEqual(_achados_r1(f"import {modulo}\n"), [(1, f"importa {modulo}")])
@@ -581,6 +582,212 @@ class TestR1(BaseProjeto):
             ESPERADO_R1,
         )
         self.assertEqual({a for a, _, _ in self.achados(relatorio, "R1")}, {"tests/caso.py"})
+
+
+class TestCtypesPorOutroModulo(unittest.TestCase):
+    """`ctypes` das exceções fechadas não pode ser alcançado de fora sem achado."""
+
+    def test_cada_caminho_e_acusado(self):
+        for codigo, esperado in {
+            "import barra_janela\nbarra_janela.ctypes.WinDLL('user32')\n": "usa ctypes por outro nome",
+            "import entrada_tela\nentrada_tela.ctypes.WinDLL('user32')\n": "usa ctypes por outro nome",
+            "import barra_janela as b\nb.wintypes.ctypes.WinDLL('user32')\n": "usa ctypes por outro nome",
+            "from barra_janela import ctypes as c\nc.WinDLL('user32')\n": "importa ctypes por outro nome",
+            "from . import ctypes\n": "importa ctypes por outro nome",
+            "import barra_janela\ngetattr(barra_janela, 'ctypes')\n": "usa ctypes por outro nome",
+            "import barra_janela\nx = barra_janela.__dict__['ct' 'ypes']\n": "usa ctypes por outro nome",
+            "import barra_janela\nx = vars(barra_janela)['ctypes']\n": "usa ctypes por outro nome",
+            "from barra_janela import *\nctypes.WinDLL('user32')\n": "importa tudo de barra_janela",
+            "import botoes_tela\nbotoes_tela._bibliotecas()[0]\n": "usa _bibliotecas por outro nome",
+            "from guardiao.dacl import _bibliotecas as b\nb()\n": "importa _bibliotecas por outro nome",
+            "import entrada_tela\ngetattr(entrada_tela, '_bibliotecas')()\n": "usa _bibliotecas por outro nome",
+            "from barra_janela import pintar\npintar.__globals__['ctypes']\n": "usa ctypes por outro nome",
+            "from barra_janela import pintar\npintar.__globals__['\\x63types']\n": "usa ctypes por outro nome",
+            "import barra_janela\nbarra_janela.__dict__.get('ctypes')\n": "usa ctypes por outro nome",
+            "import barra_janela\nd = vars(barra_janela)\nd['ctypes']\n": "usa ctypes por outro nome",
+            "import barra_janela\nbarra_janela.__getattribute__('ctypes')\n": "usa ctypes por outro nome",
+            "import barra_janela\ng = getattr\ng(barra_janela, 'ctypes')\n": "usa ctypes por outro nome",
+            "import barra_janela\nmatch barra_janela:\n    case object(ctypes=c): pass\n": "usa ctypes por outro nome",
+            "import botoes_tela\nvars(botoes_tela).get('_bibliotecas')\n": "usa _bibliotecas por outro nome",
+            "import barra_janela\nbarra_janela.wintypes.DWORD.from_address(1)\n": "usa wintypes por outro nome",
+            "from barra_janela import wintypes\n": "importa wintypes por outro nome",
+            "import _ctypes\n": "importa _ctypes",
+            "from barra_janela import \\\n*\nglobals()['c' + 'types']\n": "importa tudo de barra_janela",
+        }.items():
+            with self.subTest(codigo=codigo):
+                self.assertIn(esperado, [descricao for _, descricao in _achados_r1(codigo)])
+
+    def test_usos_legitimos_nao_contam(self):
+        for codigo in ("mock.patch.object(modulo, '_bibliotecas')\n", "nomes = {'ctypes', 'wintypes'}\n"):
+            with self.subTest(codigo=codigo):
+                self.assertEqual(_achados_r1(codigo), [])
+        self.assertEqual(_achados_r1("from ctypes import wintypes\n"), [(1, "importa ctypes")])
+
+    def test_a_excecao_de_um_arquivo_nao_cobre_o_outro_nome(self):
+        texto = (Path(RAIZ_REAL) / "barra_janela.py").read_text(encoding="utf-8")
+        with tempfile.TemporaryDirectory() as raiz:
+            criar(raiz, {".gitignore": GITIGNORE_BOM, "barra_janela.py": texto,
+                         "outro.py": "import barra_janela\nbarra_janela.ctypes.WinDLL('user32')\n"})
+            relatorio = auditar(raiz)
+        self.assertEqual([(a["arquivo"], a["linha"]) for a in relatorio["achados"] if a["regra"] == "R1"],
+                         [("outro.py", 2)])
+
+
+class TestConexaoPorOutroModulo(unittest.TestCase):
+    """`multiprocessing.connection` das exceções fechadas também não se empresta (`recv` desserializa pickle)."""
+
+    def test_cada_caminho_e_acusado(self):
+        usa, importa = "usa connection por outro nome", "importa connection por outro nome"
+        for codigo, esperado in {
+            "import porta_guardiao\nporta_guardiao.connection.Client(1).recv()\n": usa,
+            "from guardiao import servidor as s\ns.connection.Listener('x')\n": usa,
+            "from porta_guardiao import connection as c\nc.Client(1)\n": importa,
+            "from . import connection\n": importa,
+            "from porta_guardiao import *\nconnection.Client(1)\n": "importa tudo de porta_guardiao",
+            "import porta_guardiao\ngetattr(porta_guardiao, 'connection')\n": usa,
+            "import porta_guardiao\nporta_guardiao.__dict__['connec' 'tion']\n": usa,
+            "import porta_guardiao\nvars(porta_guardiao).get('connection')\n": usa,
+            "import porta_guardiao\nmatch porta_guardiao:\n    case object(connection=c): pass\n": usa,
+            "import porta_guardiao\nmatch vars(porta_guardiao):\n    case {'connection': c}: pass\n": usa,
+            "import porta_guardiao\nobject.__getattribute__(porta_guardiao, 'connection')\n": usa,
+            "import porta_guardiao\nporta_guardiao.__getattribute__('connec' 'tion')\n": usa,
+            "import operator, porta_guardiao\noperator.attrgetter('connec' 'tion')(porta_guardiao)\n": usa,
+            "import inspect, porta_guardiao\ninspect.getattr_static(porta_guardiao, 'connec' 'tion')\n": usa,
+            "import builtins, porta_guardiao\nbuiltins.getattr(porta_guardiao, 'connection')\n": usa,
+            "import porta_guardiao\nvars(porta_guardiao).pop('connection')\n": usa,
+            "import porta_guardiao\nvars(porta_guardiao).__getitem__('connection')\n": usa,
+            "from porta_guardiao import abrir\nabrir.__globals__['connection']\n": usa,
+        }.items():
+            with self.subTest(codigo=codigo):
+                self.assertIn(esperado, [descricao for _, descricao in _achados_r1(codigo)])
+
+    def test_usos_legitimos_nao_contam(self):
+        for codigo in ("cabecalhos.get('connection')\n", "d['connection'] = 'close'\n", "connection = abrir()\n"):
+            with self.subTest(codigo=codigo):
+                self.assertEqual(_achados_r1(codigo), [])
+        self.assertEqual(_achados_r1("from multiprocessing import connection\n"), [(1, "importa multiprocessing")])
+
+
+class TestModuloPorOutroModulo(BaseProjeto):
+    """O `os` (e `sys`, `builtins`...) que outro módulo importou continua sendo o `os`."""
+
+    def test_cada_caminho_e_acusado(self):
+        for codigo, esperado in {
+            "import main\nmain.os.system('x')\n": "usa os.system",
+            "import main\nmain.voz.os.popen('x')\n": "usa os.popen",
+            "from main import os as o\no.system('x')\n": "usa os.system",
+            "import main\nm = main.os\nm.system('x')\n": "usa os.system",
+            "import main\ngetattr(main.os, 'system')\n": "usa getattr(os, 'system')",
+            "import main\ngetattr(main, 'os').system('x')\n": "usa os.system",
+            "import main\nvars(main)['os'].system('x')\n": "usa os.system",
+            "import main\nmain.__dict__.get('o' 's').system('x')\n": "usa os.system",
+            "import main\nmain.sys.modules['subprocess']\n": "usa sys.modules['subprocess']",
+            "from main import sys as s\ns.modules['subprocess']\n": "usa sys.modules['subprocess']",
+            "import main\nmain.builtins.eval('1')\n": "usa builtins.eval",
+            "import main\nmain.__builtins__['eval']\n": "usa builtins['eval']",
+            "from os import sys as s\ns.modules['subprocess']\n": "usa sys.modules['subprocess']",
+            "from asyncio import sys as s\ns.modules['subprocess']\n": "usa sys.modules['subprocess']",
+            "import main\nmain.nt.system('x')\n": "usa nt.system",
+            "import main\nmain.posix.system('x')\n": "usa posix.system",
+            "import main\nmain.asyncio.create_subprocess_shell('x')\n": "usa asyncio.create_subprocess_shell",
+            "import main\nmain._winapi.CreateProcess()\n": "usa _winapi.CreateProcess",
+            "import main\nmain.__getattribute__('os').system('x')\n": "usa os.system",
+            "import main, operator\noperator.attrgetter('os')(main).system('x')\n": "usa os.system",
+            "import main, inspect\ninspect.getattr_static(main, 'os').system('x')\n": "usa os.system",
+            "import main\nvars(main).pop('os').system('x')\n": "usa os.system",
+            "import main\nvars(main).setdefault('os').system('x')\n": "usa os.system",
+            "import main\nvars(main).__getitem__('os').system('x')\n": "usa os.system",
+            "import main\nmain.sys.startfile('x')\n": "usa startfile por outro nome",
+        }.items():
+            with self.subTest(codigo=codigo):
+                self.assertIn(esperado, [descricao for _, descricao in _achados_r1(codigo)])
+
+    def test_usos_legitimos_nao_contam(self):
+        for codigo in ("import main\nmain.os.path.join('a', 'b')\n", "plataforma.system()\n",
+                       "from main import os\nos.getcwd()\n"):
+            with self.subTest(codigo=codigo):
+                self.assertEqual(_achados_r1(codigo), [])
+
+    def test_nenhuma_gravacao_deixa_de_contar(self):
+        linhas = ("shutil.nt.unlink('a')", "x.posix.mkdir('a')", "x.sys.write_text('a')", "m = x.sys\nm.write_text('a')",
+                  "x.asyncio.open('w')", "import nt\nnt.remove('a')", "from main import os as o\no.remove('a')",
+                  "getattr(main, 'os').remove('a')", "vars(main)['os'].remove('a')")
+        self.criar({".gitignore": GITIGNORE_BOM,
+                    **{f"extra{n}.py": linha + "\n" for n, linha in enumerate(linhas)}})
+        relatorio, _ = self.auditar_com_espiao()
+        self.assertEqual({a for a, _, _ in self.achados(relatorio, "R4")}, {f"extra{n}.py" for n in range(len(linhas))})
+
+    def test_sys_modules_emprestado_nao_esconde_gravacao(self):
+        for codigo, linha in (("import main\nmain.sys.modules['agenda'].write_text('a')\n", 2),
+                              ("def f():\n    p = main.sys.modules['x']\n"
+                               "def g():\n    p = Path('a')\n    p.write_text('b')\n", 5)):
+            with self.subTest(codigo=codigo):
+                self.assertIn(linha, [n for n, _ in auditoria_codigo._achados_r4(codigo)])
+
+    def test_apelido_novo_nao_apaga_o_antigo(self):
+        for codigo, r1, r4 in (
+                ("import os\ndef f():\n    from main import sys as os\nos.system('x')\n", 4, None),
+                ("import os\ndef f():\n    from main import sys as os\nos.remove('x')\n", None, 4),
+                ("import os as o\no = main.sys\no.system('x')\n", 3, None),
+                ("import os as o\no = main.sys\no.remove('x')\n", None, 3),
+                ("import shutil as s\nfrom main import sys as s\ns.rmtree('x')\n", None, 3)):
+            with self.subTest(codigo=codigo):
+                if r1:
+                    self.assertIn((r1, "usa os.system"), _achados_r1(codigo))
+                if r4:
+                    self.assertIn(r4, [n for n, _ in auditoria_codigo._achados_r4(codigo)])
+
+    def test_arvore_funda_demais_nao_derruba_a_auditoria(self):
+        self.criar({".gitignore": GITIGNORE_BOM, "fundo.py": "eval\nx" + ".modules['a']" * 3000 + "\n"})
+        relatorio, _ = self.auditar_com_espiao()
+        self.assertTrue(relatorio["incompleto"]["R1"])
+
+    def test_a_gravacao_por_outro_modulo_tambem_conta(self):
+        self.criar({".gitignore": GITIGNORE_BOM, "extra.py": "import main\nmain.os.remove('a')\n"})
+        relatorio, _ = self.auditar_com_espiao()
+        self.assertEqual([(a, linha) for a, linha, _ in self.achados(relatorio, "R4")], [("extra.py", 2)])
+
+
+class TestCodificacaoDeclarada(BaseProjeto):
+    """O Python obedece a declaração de codificação; a auditoria lê UTF-8. Só UTF-8 passa."""
+
+    # Em raw_unicode_escape e utf-7, o que parece comentário vira uma linha nova de código.
+    ESCONDIDOS = {
+        "escape.py": "# -*- coding: raw_unicode_escape -*-\n# nada \\u000aeval('1')\n",
+        "sete.py": "#!/usr/bin/env python\n# coding=utf-7\n# nada +AAo-eval('1')\n",
+        "maiusculas.pyw": "# vim: set fileencoding=UTF-7 :\n",
+        "desconhecida.py": "# coding: nao_existe\n",
+        "so_cr.py": "\r# coding: utf-7\r",
+    }
+
+    def test_codificacao_diferente_de_utf8_e_recusada(self):
+        self.criar({".gitignore": GITIGNORE_BOM, **{n: t.encode("ascii") for n, t in self.ESCONDIDOS.items()}})
+        relatorio, _ = self.auditar_com_espiao()
+        self.assertEqual({a for a, _, d in self.achados(relatorio, "R1") if "codificação" in d},
+                         set(self.ESCONDIDOS))
+        self.assertTrue(relatorio["incompleto"]["R1"])
+        self.assertTrue(relatorio["incompleto"]["R4"])
+
+    def test_utf8_declarado_continua_valendo(self):
+        self.criar({
+            ".gitignore": GITIGNORE_BOM,
+            "a.py": "# -*- coding: utf-8 -*-\nx = 1\n",
+            "b.py": "#!/usr/bin/env python\n# coding=UTF8\n",
+            "c.py": "# coding: utf_8\n",
+            "d.py": "# coding: utf-8-unix\n",
+            "e.py": "#\n#\n# coding: utf-7\n",        # 3ª linha: o Python ignora
+        })
+        relatorio, _ = self.auditar_com_espiao()
+        self.assertEqual(self.achados(relatorio, "R1"), set())
+        self.assertFalse(relatorio["incompleto"]["R1"])
+
+    def test_as_excecoes_fechadas_tambem_recusam(self):
+        for confere, arquivo in ((auditoria_codigo._so_pinta_barra, "barra_janela.py"),
+                                 (auditoria_codigo._so_abre_o_estudar, "abrir_estudar.py")):
+            texto = (Path(RAIZ_REAL) / arquivo).read_text(encoding="utf-8")
+            with self.subTest(arquivo):
+                self.assertTrue(confere(texto))
+                self.assertFalse(confere("# coding: raw_unicode_escape\n" + texto))
 
 
 class TestR2(BaseProjeto):

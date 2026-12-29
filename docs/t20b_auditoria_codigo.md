@@ -99,6 +99,27 @@ de teste não é achado.
   módulo dela). O nome só é dispensado se existir na raiz ou na pasta de quem importa. Em `teia/`, os usos da R1 saem
   numa contagem própria: são experimentos rodados à mão ou no CI.
 
+`ctypes` por outro módulo (29/12/2026): as exceções fechadas não se emprestam. `ctypes`, `wintypes` e `_bibliotecas`
+são achado como atributo, em `from x import`, como texto em `[...]`, em `getattr`, `get` ou `__getattribute__` e em
+`match`; `import *` de um módulo com exceção também. Limite: passa o nome escrito em f-string ou dentro de um texto
+maior (`operator.attrgetter("m.ctypes")`, `pkgutil.resolve_name`, `mock.patch("m.ctypes")`).
+
+O mesmo vale para o `connection` do canal do guardião (`recv` desserializa pickle): atributo, `from x import`,
+`import *` de um módulo com a exceção, `match` e o texto em `getattr`, `__dict__`, `__globals__` ou `vars`. Qualquer
+`x.connection` é recusado, mesmo o de outra biblioteca (hoje nenhum é usado). Limites: passam uma conexão já aberta,
+devolvida por uma função desses módulos, o espaço de nomes guardado ou copiado antes (`d = vars(m); d["connection"]`)
+e um apelido de `getattr`.
+
+`os`, `nt`, `posix`, `sys`, `asyncio`, `builtins` e `_winapi` pegos de outro módulo (`main.os.system`, `from main
+import os as o`, `getattr(main, "os")`, `vars(main)["os"]`) valem como o próprio módulo, na R1 e na R4. Limites: passam
+qualquer outro módulo que a biblioteca padrão ou o QUANTUM importe por dentro (`platform.subprocess`,
+`inspect.importlib`; na R4, `main.shutil.rmtree`), o nome dentro de um texto maior (`operator.attrgetter("os.system")`),
+o `match` sobre o módulo, `globals()["os"]`, o espaço de nomes guardado antes (`d = vars(main)`), um apelido de `getattr`
+e um apelido criado sem `=` simples (`:=`, anotação, desempacotamento ou parâmetro).
+
+Codificação (29/12/2026): um `.py` que declara nas duas primeiras linhas algo que não é UTF-8 é achado da R1 e fica
+com R1 e R4 não verificadas, porque o Python leria um código diferente do que a auditoria lê.
+
 **R2 — formato de chave de API** (todos os arquivos lidos, como texto).
 
 - R2a: prefixos conhecidos, com o comprimento de uma chave real: Groq `gsk_…`, Tavily `tvly-…`, Jina

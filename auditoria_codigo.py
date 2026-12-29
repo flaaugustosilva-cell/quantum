@@ -426,7 +426,7 @@ _NOMES_PROIBIDOS = frozenset({"eval", "exec", "compile", "__import__"})
 # timeit, cProfile, profile, pdb, trace e doctest rodam texto como código.
 _MODULOS_PROIBIDOS = frozenset({
     "subprocess", "_posixsubprocess", "pty", "runpy", "importlib", "code", "codeop",
-    "ctypes", "multiprocessing", "pickle", "marshal", "shelve", "webbrowser",
+    "ctypes", "_ctypes", "multiprocessing", "pickle", "marshal", "shelve", "webbrowser",
     "timeit", "cProfile", "profile", "pdb", "trace", "doctest",
 })
 _MODULOS_PROIBIDOS_PONTILHADOS = frozenset({"asyncio.subprocess"})
@@ -446,8 +446,17 @@ _MODULOS_COM_FUNCOES_PROIBIDAS = _MODULOS_OS | {"asyncio", "builtins", "_winapi"
 # escape ou juntado: getattr(os, "system"), __builtins__["eval"],
 # vars(os)["system"], os.__dict__["system"] e sys.modules["subprocess"].
 _GATILHOS_DE_TEXTO = frozenset({
-    "getattr", "builtins", "__builtins__", "vars", "__dict__", "modules",
+    "getattr", "builtins", "__builtins__", "vars", "__dict__", "__globals__", "modules",
+    "__getattribute__", "attrgetter", "getattr_static",
 })
+
+# Nomes que, pegos de OUTRO módulo, entregam o `ctypes` de uma exceção fechada sem import nenhum:
+# `barra_janela.ctypes`, `barra_janela.wintypes` e `botoes_tela._bibliotecas()`.
+_NOMES_EMPRESTADOS = frozenset({"ctypes", "wintypes", "_bibliotecas"})
+
+# O mesmo vale para o `multiprocessing.connection` do canal do guardião. O nome é comum ("Connection" de HTTP), então
+# como texto só conta em `getattr` e sobre `__dict__`, `__globals__` ou `vars(...)`.
+_CONEXAO = "connection"
 
 # Filtro rápido: só monta a árvore de um arquivo que tem algum destes nomes.
 # É feito das mesmas listas, e todo uso que depende de um texto tem o seu
@@ -459,8 +468,9 @@ _GATILHOS_R1 = re.compile(
     + "|".join(sorted(
         _NOMES_PROIBIDOS | _MODULOS_PROIBIDOS | _FUNCOES_OS_PROIBIDAS
         | _FUNCOES_ASYNCIO_PROIBIDAS | _FUNCOES_WINAPI_PROIBIDAS | _GATILHOS_DE_TEXTO
+        | _NOMES_EMPRESTADOS | {_CONEXAO}
     ))
-    + r")\b|\bimport\s*\*"
+    + r")\b|\bimport[\s\\]*\*"
 )
 
 # Nome usado no código -> módulo. Os nomes padrão já valem sem o import
@@ -500,12 +510,39 @@ def _texto_constante(no):
 
 
 def _eh_sys_modules(no, apelidos):
-    return (
-        isinstance(no, ast.Attribute)
-        and no.attr == "modules"
-        and isinstance(no.value, ast.Name)
-        and apelidos.get(no.value.id) == "sys"
-    )
+    return isinstance(no, ast.Attribute) and no.attr == "modules" and _modulo_de(no.value, apelidos) == "sys"
+
+
+def _modulo_emprestado(no):
+    """O `os`, `sys`, `builtins`... que OUTRO módulo importou: `main.os`, `getattr(main, "os")`, `vars(main)["os"]`."""
+    nome, argumentos = None, []
+    if isinstance(no, ast.Attribute):
+        nome = no.attr
+    elif isinstance(no, ast.Subscript) and _eh_espaco_de_nomes(no.value):
+        nome = _texto_constante(no.slice)
+    elif isinstance(no, ast.Call):
+        while isinstance(no.func, ast.Call):
+            no = no.func                                   # attrgetter("os")(main)
+        funcao = _nome_da_funcao(no)
+        if funcao in ("getattr", "getattr_static"):
+            argumentos = no.args[1:2]                      # o 3º é o valor padrão, não um nome
+        elif funcao in ("__getattribute__", "attrgetter"):
+            argumentos = no.args
+        elif (funcao in ("get", "pop", "setdefault", "__getitem__") and isinstance(no.func, ast.Attribute)
+              and _eh_espaco_de_nomes(no.func.value)):
+            argumentos = no.args[:1]
+        nome = next((t for t in map(_texto_constante, argumentos) if t in _APELIDOS_PADRAO), None)
+    return _APELIDOS_PADRAO.get(nome)
+
+
+def _nome_da_funcao(chamada):
+    """`f` em `f(...)` e em `x.f(...)`."""
+    funcao = chamada.func
+    return funcao.id if isinstance(funcao, ast.Name) else funcao.attr if isinstance(funcao, ast.Attribute) else ""
+
+
+# Chave de `apelidos` que desliga o módulo emprestado: é a leitura de antes, que roda junto com a nova.
+_SEM_EMPRESTIMO = ""
 
 
 def _modulo_de(no, apelidos):
@@ -522,11 +559,32 @@ def _modulo_de(no, apelidos):
         and no.args
     ):
         return _texto_constante(no.args[0])
+    return None if _SEM_EMPRESTIMO in apelidos else _modulo_emprestado(no)
+
+
+# A mesma forma que o Python procura nas duas primeiras linhas (PEP 263).
+_DECLARACAO_DE_CODIFICACAO = re.compile(r"^[ \t\f]*#.*?coding[:=][ \t]*([-_.a-zA-Z0-9]+)")
+
+
+def _codificacao_estranha(texto):
+    """(linha, nome) da codificação declarada que não é UTF-8, ou None.
+
+    A auditoria lê UTF-8 e o Python obedece a declaração: em `raw_unicode_escape` ou `utf-7`, um comentário vira
+    código. Olha as duas primeiras linhas (o `\\r` sozinho também quebra linha), mesmo quando a primeira é código:
+    na dúvida, recusa."""
+    for linha, conteudo in enumerate(re.split(r"\r\n|\r|\n", texto, maxsplit=2)[:2], 1):
+        declarada = _DECLARACAO_DE_CODIFICACAO.match(conteudo)
+        if declarada:
+            nome = declarada.group(1).lower().replace("_", "-")     # como o Python compara
+            if nome not in ("utf-8", "utf8") and not nome.startswith("utf-8-"):
+                return linha, declarada.group(1)[:30]
     return None
 
 
 def _arvore(texto):
     """A árvore do código (montar a árvore não executa nada). Levanta _NaoAnalisado."""
+    if _codificacao_estranha(texto):
+        raise _NaoAnalisado()      # a árvore do texto em UTF-8 não seria a do código que o Python roda
     try:
         with warnings.catch_warnings():
             # Avisos do analisador (ex.: escape inválido) não são assunto da R1
@@ -550,10 +608,12 @@ def _nos_da_arvore(texto, memoria=None):
     return memoria["nos"]
 
 
-def _apelidos_dos_nos(nos, modulos_vigiados=frozenset()):
+def _apelidos_dos_nos(nos, modulos_vigiados=frozenset(), emprestado=True):
     """Nome usado no código -> módulo (imports com `as`, atribuições como `x = os` e,
     para os `modulos_vigiados`, o próprio nome do módulo importado)."""
     apelidos = dict(_APELIDOS_PADRAO)
+    if not emprestado:
+        apelidos[_SEM_EMPRESTIMO] = True
     # Primeiro os imports (eles também criam os apelidos).
     for no in nos:
         if isinstance(no, ast.Import):
@@ -562,6 +622,12 @@ def _apelidos_dos_nos(nos, modulos_vigiados=frozenset()):
                     apelidos[alias.asname] = alias.name
                 elif alias.name.split(".")[0] in modulos_vigiados:
                     apelidos[alias.name.split(".")[0]] = alias.name.split(".")[0]
+    # `from main import os as o`: o `os` de outro módulo com outro nome.
+    for no in nos:
+        if emprestado and isinstance(no, ast.ImportFrom):     # `os` e `asyncio` também importam `sys`
+            for alias in no.names:
+                if alias.asname and alias.name in _APELIDOS_PADRAO:
+                    apelidos[alias.asname] = _APELIDOS_PADRAO[alias.name]
     # Depois os apelidos por atribuição (`x = os`, `m = sys.modules["os"]`).
     atribuicoes = [no for no in nos if isinstance(no, ast.Assign)]
     for _ in range(3):  # cadeias curtas: `y = x` depois de `x = os`
@@ -612,7 +678,7 @@ def _achados_de_uso(nos, apelidos, modulo_proibido, proibido_no_modulo, nomes_so
             modulo = _modulo_de(no.value, apelidos)
             if modulo is not None and proibido_no_modulo(modulo, no.attr):
                 achados.add((no.lineno, f"usa {modulo}.{no.attr}"))
-            elif modulo is None and no.attr == "startfile" and proibido_no_modulo("os", "startfile"):
+            elif no.attr == "startfile" and proibido_no_modulo("os", "startfile"):
                 achados.add((no.lineno, "usa startfile por outro nome"))     # abrir_estudar.os.startfile(...)
         elif isinstance(no, ast.Subscript):
             nome, alvo = _texto_constante(no.slice), no.value
@@ -736,6 +802,8 @@ def abrir():
 
 def _so_abre_o_estudar(texto):
     """True só se o código do arquivo é o de `_ABRIR_ESTUDAR`, sem uma vírgula a mais."""
+    if _codificacao_estranha(texto):
+        return False
     arvore = _arvore(texto)
     if ast.get_docstring(arvore) is not None:
         arvore.body = arvore.body[1:]
@@ -770,6 +838,8 @@ def pintar(janela, fundo, texto, escura):
 
 def _so_pinta_barra(texto):
     """True só se o código do arquivo é o de `_BARRA_JANELA`, sem uma vírgula a mais."""
+    if _codificacao_estranha(texto):
+        return False
     arvore = _arvore(texto)
     if ast.get_docstring(arvore) is not None:
         arvore.body = arvore.body[1:]
@@ -906,18 +976,101 @@ def _so_conexao_local(texto, memoria=None):
     return True
 
 
+def _eh_espaco_de_nomes(no):
+    """`m.__dict__`, `f.__globals__` ou `vars(m)`."""
+    if isinstance(no, ast.Attribute):
+        return no.attr in ("__dict__", "__globals__")
+    return isinstance(no, ast.Call) and isinstance(no.func, ast.Name) and no.func.id == "vars"
+
+
+def _achados_de_emprestimo(nos):
+    """(linha, descrição) de `ctypes`, `wintypes`, `_bibliotecas` ou `connection` alcançados por outro módulo."""
+    # Quem usa `ctypes` por exceção fechada: um `import *` dele pode trazer o nome sem escrevê-lo.
+    com_ctypes = {arquivo.rsplit("/", 1)[-1].removesuffix(".py") for arquivo in _CTYPES_PERMITIDO} | {"barra_janela"}
+    com_conexao = {arquivo.rsplit("/", 1)[-1].removesuffix(".py") for arquivo in _CONEXAO_LOCAL_PERMITIDA}
+    achados = set()
+
+    def por_texto(no, nomes):
+        for nome in map(_texto_constante, nomes):
+            if nome in _NOMES_EMPRESTADOS:
+                achados.add((no.lineno, f"usa {nome} por outro nome"))
+
+    for no in nos:
+        # `connection`: atributo, `from x import`, `import *`, `match` e o texto sobre um espaço de nomes.
+        texto = None
+        if isinstance(no, ast.Attribute) and no.attr == _CONEXAO:
+            achados.add((no.lineno, f"usa {_CONEXAO} por outro nome"))
+        elif isinstance(no, ast.MatchClass) and _CONEXAO in no.kwd_attrs:
+            achados.add((no.lineno, f"usa {_CONEXAO} por outro nome"))
+        elif isinstance(no, ast.ImportFrom) and not (no.level == 0 and no.module == "multiprocessing"):
+            modulo = (no.module or "").rsplit(".", 1)[-1]
+            for alias in no.names:
+                if alias.name == _CONEXAO:
+                    achados.add((no.lineno, f"importa {_CONEXAO} por outro nome"))
+                elif alias.name == "*" and modulo in com_conexao:
+                    achados.add((no.lineno, f"importa tudo de {modulo}"))
+        elif isinstance(no, ast.Subscript) and _eh_espaco_de_nomes(no.value):
+            texto = _texto_constante(no.slice)
+        elif isinstance(no, ast.Match) and _eh_espaco_de_nomes(no.subject):
+            chaves = [chave for caso in no.cases for parte in ast.walk(caso.pattern)
+                      if isinstance(parte, ast.MatchMapping) for chave in parte.keys]
+            texto = next((c for c in map(_texto_constante, chaves) if c == _CONEXAO), None)
+        elif isinstance(no, ast.Call):
+            funcao = no.func.id if isinstance(no.func, ast.Name) else (
+                no.func.attr if isinstance(no.func, ast.Attribute) else "")
+            if funcao in ("getattr", "__getattribute__", "attrgetter", "getattr_static"):
+                texto = next((t for t in map(_texto_constante, no.args) if t == _CONEXAO), None)
+            elif (funcao in ("get", "pop", "setdefault", "__getitem__") and no.args
+                  and isinstance(no.func, ast.Attribute) and _eh_espaco_de_nomes(no.func.value)):
+                texto = _texto_constante(no.args[0])
+        if texto == _CONEXAO:
+            achados.add((no.lineno, f"usa {_CONEXAO} por outro nome"))
+
+        if isinstance(no, ast.Attribute):
+            if no.attr in _NOMES_EMPRESTADOS:
+                achados.add((no.lineno, f"usa {no.attr} por outro nome"))
+        elif isinstance(no, ast.ImportFrom):
+            modulo = (no.module or "").rsplit(".", 1)[-1]
+            if no.level == 0 and (no.module or "").split(".")[0] == "ctypes":
+                continue      # o import do próprio `ctypes` já é achado (e é o que as exceções liberam)
+            for alias in no.names:
+                if alias.name in _NOMES_EMPRESTADOS:
+                    achados.add((no.lineno, f"importa {alias.name} por outro nome"))
+                elif alias.name == "*" and modulo in com_ctypes:
+                    achados.add((no.lineno, f"importa tudo de {modulo}"))
+        elif isinstance(no, ast.Subscript):
+            por_texto(no, [no.slice])          # __globals__["ctypes"], vars(m)["ctypes"], d["ctypes"]
+        elif isinstance(no, ast.MatchClass):
+            for nome in set(no.kwd_attrs) & _NOMES_EMPRESTADOS:
+                achados.add((no.lineno, f"usa {nome} por outro nome"))
+        elif isinstance(no, ast.Call):
+            funcao = no.func.id if isinstance(no.func, ast.Name) else no.func.attr if isinstance(no.func, ast.Attribute) else ""
+            # `_bibliotecas` só nas chamadas que devolvem o valor: os testes usam `patch.object(x, "_bibliotecas")`.
+            pega = funcao in ("getattr", "get", "__getattribute__")
+            por_texto(no, [a for a in no.args if pega or _texto_constante(a) != "_bibliotecas"])
+    return achados
+
+
+def _somar_leituras(nova, antiga):
+    """Os achados das duas leituras. A de módulo emprestado só pode ACRESCENTAR: um apelido novo não apaga o antigo, e
+    um `sys.modules` emprestado não faz um objeto passar por módulo. Na linha que a nova já acusa, a antiga não repete."""
+    acusadas = {linha for linha, descricao in nova if not descricao.startswith("importa ")}
+    return nova | {(linha, descricao) for linha, descricao in antiga if linha not in acusadas}
+
+
 def _achados_r1(texto, memoria=None):
     """(linha, descrição) dos usos proibidos. Levanta _NaoAnalisado se não der."""
     if not _GATILHOS_R1.search(unicodedata.normalize("NFKC", texto)):
         return []
     nos = _nos_da_arvore(texto, memoria)
-    apelidos = _apelidos_dos_nos(nos)
     achados = _achados_de_importacao(
         nos, _modulo_proibido, _proibido_no_modulo, _MODULOS_COM_FUNCOES_PROIBIDAS
     )
-    achados |= _achados_de_uso(
-        nos, apelidos, _modulo_proibido, _proibido_no_modulo, _NOMES_PROIBIDOS
-    )
+    nova, antiga = (_achados_de_uso(
+        nos, _apelidos_dos_nos(nos, emprestado=emprestado), _modulo_proibido, _proibido_no_modulo, _NOMES_PROIBIDOS
+    ) for emprestado in (True, False))
+    achados |= _somar_leituras(nova, antiga)
+    achados |= _achados_de_emprestimo(nos)
     return sorted(achados)
 
 
@@ -980,6 +1133,8 @@ _FUNCOES_DE_GRAVACAO = {
         "RotatingFileHandler", "TimedRotatingFileHandler", "WatchedFileHandler",
     }),
 }
+# No Windows o `os` é o `nt`; nos outros sistemas, o `posix`.
+_FUNCOES_DE_GRAVACAO["nt"] = _FUNCOES_DE_GRAVACAO["posix"] = _FUNCOES_DE_GRAVACAO["os"]
 # Módulos cujo `open` tem o modo como 2º argumento (como o `open` embutido).
 _MODULOS_COM_OPEN = frozenset({"io", "_io", "codecs", "gzip", "bz2", "lzma", "builtins"})
 # Métodos que gravam, apagam, movem ou criam, em qualquer objeto (`Path(...).write_text`).
@@ -1068,9 +1223,13 @@ def _achados_de_abertura_e_metodos(nos, apelidos):
                 modo = "leitura" if func.attr == "open" and modulo == "os" else (
                     _modo_de_abertura(no, 1)
                 )
-            elif func.attr == "open" and modulo is None:
+            # Um atributo chamado `sys`, `nt`... pode ser um objeto qualquer: o que a tabela não acusa
+            # continua valendo como método de objeto.
+            objeto = modulo is None or (
+                modulo in _APELIDOS_PADRAO.values() and not _gravacao_no_modulo(modulo, func.attr))
+            if func.attr == "open" and objeto and modulo not in _MODULOS_COM_OPEN | {"os"}:
                 modo = _modo_do_open_de_objeto(no)
-            elif modulo is None and (
+            elif objeto and (
                 func.attr in _METODOS_DE_GRAVACAO
                 or (func.attr in _METODOS_DE_GRAVACAO_COM_UM_ARGUMENTO
                     and len(no.args) == 1 and not no.keywords)
@@ -1123,16 +1282,18 @@ def _achados_r4(texto, memoria=None):
     if not _GATILHOS_R4.search(unicodedata.normalize("NFKC", texto)):
         return []
     nos = _nos_da_arvore(texto, memoria)
-    apelidos = _apelidos_dos_nos(nos, _MODULOS_VIGIADOS_R4)
     achados = _achados_de_importacao(
         nos, _nunca_proibido, _gravacao_no_modulo, frozenset(_FUNCOES_DE_GRAVACAO)
     )
-    achados |= _achados_de_uso(
-        nos, apelidos, _nunca_proibido, _gravacao_no_modulo, frozenset()
-    )
-    achados |= _achados_de_abertura_e_metodos(nos, apelidos)
     achados |= _achados_do_open_escondido(nos)
-    achados |= _achados_de_cadeia(nos, apelidos)
+    leituras = []
+    for emprestado in (True, False):
+        apelidos = _apelidos_dos_nos(nos, _MODULOS_VIGIADOS_R4, emprestado)
+        leituras.append(
+            _achados_de_uso(nos, apelidos, _nunca_proibido, _gravacao_no_modulo, frozenset())
+            | _achados_de_abertura_e_metodos(nos, apelidos)
+            | _achados_de_cadeia(nos, apelidos))
+    achados |= _somar_leituras(*leituras)
     return sorted(achados)
 
 
@@ -1609,7 +1770,19 @@ def auditar(raiz=None):
         memoria_da_arvore = {}  # a R1 e a R4 dividem a árvore do arquivo
         if python:
             lidos["py"] += 1
-            if not utf8:
+            estranha = _codificacao_estranha(texto)
+            if estranha:
+                # Antes do filtro rápido: o código escondido não aparece no texto que a auditoria lê.
+                if _eh_da_teia(relativo):
+                    teia["arquivos"].append(_limpo(relativo))
+                    teia["usos"] += 1
+                else:
+                    achados.append(("R1", relativo, estranha[0],
+                                    f"declara a codificação {estranha[1]}, que não é UTF-8"))
+                avisar(f"{_limpo(relativo)}: codificação que não é UTF-8 (R1 não verificada)", ("R1",))
+                if _no_escopo_r4(relativo):
+                    avisar(f"{_limpo(relativo)}: codificação que não é UTF-8 (R4 não verificada)", ("R4",))
+            elif not utf8:
                 avisar(
                     f"{_limpo(relativo)}: não é UTF-8 (R1 não verificada)", ("R1",)
                 )
@@ -1638,7 +1811,7 @@ def auditar(raiz=None):
                             texto, modulos_teia, lambda atual=relativo: _modulos_proprios(atual, arquivos),
                             memoria_da_arvore)
                     achados.extend(("R1", relativo, linha, descricao) for linha, descricao in achados_r1)
-                except _NaoAnalisado:
+                except (_NaoAnalisado, RecursionError):
                     avisar(
                         f"{_limpo(relativo)}: não consegui montar a árvore do código "
                         "(R1 não verificada)",
@@ -1652,7 +1825,7 @@ def auditar(raiz=None):
                                 relativo, texto, memoria_da_arvore
                             )
                         )
-                    except _NaoAnalisado:
+                    except (_NaoAnalisado, RecursionError):
                         avisar(
                             f"{_limpo(relativo)}: não consegui montar a árvore do código "
                             "(R4 não verificada)",

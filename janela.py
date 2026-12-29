@@ -626,7 +626,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         # `por_voz`: o último pedido foi falado. `resposta`: o que o núcleo escreveu desde ele. `fala`: número do que está sendo dito.
         "falante": None, "fala": None, "fala_ligada": True, "por_voz": False, "resposta": [], "resto": "", "envio_falado": False, "repeti": None,
         # A12.1: num chamado de longe só se fala `publico`, o que o núcleo declarou de origem pública.
-        "publico": [], "de_longe": False, "resto_publico": False,
+        "publico": [], "de_longe": False, "resto_publico": False, "anunciar": False,
         "ditado": False, "falados": set(), "envio_ate": 0.0, "chamada_ate": 0.0,
         "montando": None, "salvar_nota": False, "pedido": None,
         "pedidos": [], "volta": 0, "ultimo_pedido": "", "sugeridos": (),
@@ -1339,11 +1339,9 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             mostrar("🎤 Ainda estou desligando a escuta anterior. Clique de novo daqui a pouco.\n")
             return
         vigia = criar_vigia(lambda *aviso: controlador.saida.put(("vigia", *aviso)))
-        estado["vigia"] = vigia
+        estado["vigia"], estado["anunciar"] = vigia, True
         botao_chamar.config(text=CHAMAR_LIGADO)
-        inicio = "Pronto"
-        mostrar(f"🎤 {inicio}: pode {'fechar' if estado['sempre'] else 'minimizar'} esta janela e me chamar dizendo “{chamada_voz.PALAVRA}”. A placa no canto da "
-                "tela mostra quando estou ouvindo, e nela mesma você desliga.\n")
+        mostrar("🎤 Preparando a escuta da chamada…\n")
         vigia.permitir(pode_esperar())
         vigia.ligar()
 
@@ -1390,6 +1388,10 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             return
         if tipo == "estado":
             estado["estado_vigia"] = valor
+            if valor == chamada_voz.ESPERANDO and estado["anunciar"]:  # só com as peças carregadas e o microfone aberto
+                estado["anunciar"] = False
+                mostrar(f"🎤 Pronto: pode {'fechar' if estado['sempre'] else 'minimizar'} esta janela e me chamar dizendo "
+                        f"“{chamada_voz.PALAVRA}”. A placa no canto da tela mostra quando estou ouvindo, e nela mesma você desliga.\n")
             if not estado["chamado"]:  # durante o pedido, a placa é da escuta do pedido
                 mostrar_placa(valor)
         elif tipo == "fim":

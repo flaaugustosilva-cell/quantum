@@ -9,6 +9,7 @@ import unittest
 from datetime import datetime
 from unittest.mock import patch
 
+import chamada_voz
 import fila_celular
 import main
 import pedido_comum
@@ -212,6 +213,40 @@ class TestSaidaAudivelNaJanela(unittest.TestCase):
             self.nada_privado_foi_dito()
             w.parar.invoke()
         self.rodar(roteiro)
+
+
+@unittest.skipUnless(chamada.tela_disponivel(), "sem tela ou sem Tk utilizável")
+class TestAvisoDePronto(unittest.TestCase):
+    rodar = TestSaidaAudivelNaJanela.rodar
+    ligar = chamada.TestBotaoChamar.ligar
+
+    def test_sem_as_pecas_da_voz_nao_diz_pronto(self):
+        def roteiro(w):
+            v = self.ligar(w)
+            yield lambda: True
+            self.assertNotIn("Pronto", w.tela.get("1.0", "end"))
+            v.avisar(v, "fim", voz.MSG_FALTA)
+            yield lambda: w.estado["vigia"] is None
+            self.assertNotIn("Pronto", w.tela.get("1.0", "end"))
+            self.assertIn("instalar-voz.ps1", w.tela.get("1.0", "end"))
+        self.rodar(roteiro)
+
+    def test_pronto_aparece_uma_vez_quando_a_escuta_abre(self):
+        def roteiro(w):
+            v = self.ligar(w)
+            for _ in range(2):
+                v.avisar(v, "estado", chamada_voz.ESPERANDO)
+            yield lambda: "Pronto" in w.tela.get("1.0", "end")
+            self.assertEqual(w.tela.get("1.0", "end").count("Pronto"), 1)
+        self.rodar(roteiro)
+
+
+class TestPecasDaChamada(unittest.TestCase):
+    def test_detector_nao_abre_sem_o_reconhecedor_de_fala(self):
+        with patch.object(voz, "conferir_arquivos"), patch.object(chamada_voz.os.path, "isfile", return_value=False):
+            with self.assertRaises(voz.ErroVoz) as achado:
+                chamada_voz.Detector("pasta-que-nao-existe")
+        self.assertEqual(str(achado.exception), voz.MSG_FALTA)
 
 
 AGORA = datetime(2026, 12, 29, 10, 0)

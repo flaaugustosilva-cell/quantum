@@ -73,6 +73,9 @@ class Detector:
     def __init__(self, pasta=None):
         pasta = pasta or voz.pasta_dos_modelos()
         voz.conferir_arquivos(pasta, ARQUIVOS)
+        # Sem o reconhecedor de fala a chamada seria ouvida e o pedido não: não anunciar "Pronto" à toa.
+        if not all(os.path.isfile(os.path.join(pasta, nome)) for nome in voz.ARQUIVOS):
+            raise voz.ErroVoz(voz.MSG_FALTA)
         try:
             import numpy
             import onnxruntime

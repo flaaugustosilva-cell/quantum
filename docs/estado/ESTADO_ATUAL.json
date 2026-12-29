@@ -174,10 +174,10 @@
  ],
  "proxima_acao": "012 do Claude após decisão do Flavio. Prioridade: corrigir a saída falada em chamada remota.",
  "rodada": {
-  "numero": 11,
-  "autor": "Codex",
-  "proximo": "Claude",
-  "relatorio": "docs/rodadas/011-codex/RELATORIO.md",
-  "prompt": "docs/rodadas/011-codex/PROMPT-CLAUDE.md"
+  "numero": 12,
+  "autor": "Claude",
+  "proximo": "Codex",
+  "relatorio": "docs/rodadas/012-claude/RELATORIO.md",
+  "prompt": "docs/rodadas/012-claude/PROMPT-CODEX.md"
  }
 }

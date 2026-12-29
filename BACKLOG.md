@@ -2,7 +2,9 @@
 
 **[Plano Mestre 7.0](docs/evolucao.md#plano-mestre-70--evolução-e-independência)** · Rubrica I0–I8 com provas próprias para oito competências. Prepare a linha de base e leve as seis respostas à passagem. Níveis não medidos. A base técnica 6.0 permanece como referência.
 
-**011 em revisão** · Universidade 1.7 e Android 0.30 em código. Falta a revisão do conteúdo, conferir no aparelho e validar a migração antes da publicação. No PC, corrigir primeiro o risco alto de leitura de dados por voz em chamada. [Relatório](docs/rodadas/011-codex/RELATORIO.md) · [Claude 012](docs/rodadas/011-codex/PROMPT-CLAUDE.md).
+**012 no ramo local** · QUANTUM 1.9 corrige a voz em chamada (A12.1) e a frase de aula (A12.2). Falta publicar o ramo, decidir a faixa branca e instalar. [Relatório](docs/rodadas/012-claude/RELATORIO.md) · [Codex 013](docs/rodadas/012-claude/PROMPT-CODEX.md).
+
+**011 em revisão** · Universidade 1.7 e Android 0.30 em código. Falta a revisão do conteúdo, conferir no aparelho e validar a migração antes da publicação. [Relatório](docs/rodadas/011-codex/RELATORIO.md) · [Claude 012](docs/rodadas/011-codex/PROMPT-CLAUDE.md).
 
 Este arquivo é o **resumo**: a ordem de trabalho e quem faz o quê. É lido inteiro a
 cada chat, por isso fica curto (**cada célula da tabela: no máximo 2 linhas**). Os detalhes de

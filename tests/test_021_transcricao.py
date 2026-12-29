@@ -30,7 +30,8 @@ REVISADA_V1_4 = transcricao.PASTA_FIXTURES / "transcricao_v1.4.txt"
 REVISADA_V1_5 = transcricao.PASTA_FIXTURES / "transcricao_v1.5.txt"
 REVISADA_V1_6 = transcricao.PASTA_FIXTURES / "transcricao_v1.6.txt"
 REVISADA_V1_7 = transcricao.PASTA_FIXTURES / "transcricao_v1.7.txt"
-REVISADA = transcricao.PASTA_FIXTURES / "transcricao_v1.8.txt"
+REVISADA_V1_8 = transcricao.PASTA_FIXTURES / "transcricao_v1.8.txt"
+REVISADA = transcricao.PASTA_FIXTURES / "transcricao_v1.9.txt"
 
 # cenário -> por que o comportamento mudou de propósito (preenchido só no 02.1, com a
 # classificação do relatório; nada entra aqui para "fazer passar").
@@ -122,7 +123,10 @@ class TestTranscricaoDeReferencia(unittest.TestCase):
         pergunta = "'Pergunta sobre a fonte (até 300 caracteres; Enter para resumo): '"
         self.assertEqual(esperado.count(pergunta), 2)  # a da nuvem (a primeira) e a do analisar local, que não muda
         esperado = esperado.replace(pergunta, pergunta.replace("Pergunta sobre", "Pergunta à nuvem sobre"), 1)
-        self.assertEqual(_ler(REVISADA), esperado)
+        self.assertEqual(_ler(REVISADA_V1_8), esperado)
+
+    def test_v1_9_so_muda_versao(self):
+        self.assertEqual(_ler(REVISADA), _ler(REVISADA_V1_8).replace("QUANTUM v1.8", "QUANTUM v1.9", 1))
 
     def test_v1_6_so_muda_a_versao_e_acrescenta_um_comando(self):
         esperado = _ler(REVISADA_V1_5).replace("QUANTUM v1.5", "QUANTUM v1.6", 1)

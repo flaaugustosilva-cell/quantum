@@ -19,7 +19,7 @@
  "componentes": {
   "quantum": {
    "pasta": ".",
-   "versao": "1.8"
+   "versao": "1.9"
   },
   "teia": {
    "pasta": "teia/",

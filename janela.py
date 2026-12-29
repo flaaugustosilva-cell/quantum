@@ -48,6 +48,7 @@ from types import SimpleNamespace
 
 import abrir_estudar
 import aparencia
+import barra_janela
 import botoes_janela
 import chamada_voz
 import fala
@@ -852,8 +853,16 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         campo.selection_range(0, "end")
         return "break"
 
+    def pintar_barra(uma):
+        uma.update_idletasks()  # antes disso o Windows ainda não criou a moldura
+        barra_janela.pintar(uma, tema.cores["fundo"], tema.cores["texto"], tema.nome == "escuro")
+
     def trocar_tema():
         tema.alternar()
+        pintar_barra(raiz)
+        for uma in raiz.winfo_children():
+            if isinstance(uma, tk.Toplevel) and not uma.overrideredirect():
+                pintar_barra(uma)
         botao_tema.config(text="Tema claro" if tema.nome == "escuro" else "Tema escuro")
 
     for n in range(botoes_janela.MAX_SUGESTOES):
@@ -1056,6 +1065,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         topo.minsize(min(px(480), raiz.winfo_screenwidth() - px(40)), min(px(330), raiz.winfo_screenheight() - px(100)))
         topo.transient(raiz)
         tema.registrar(topo, "fundo")
+        pintar_barra(topo)
         aviso_ap = aparencia.quebrar(ttk.Label(topo, text=AVISO_AUTORIZACAO, style="Forte.TLabel"))
         aviso_ap.pack(fill="x", padx=margem, pady=(px(12), 0))
         quadro_ap = ttk.Frame(topo)
@@ -1723,6 +1733,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         botao_menu.pack(side="left")
         menus.append(botao_menu)
     botao_tema.config(text="Tema claro" if tema.nome == "escuro" else "Tema escuro", command=trocar_tema)
+    pintar_barra(raiz)
     def mostrar_como_entendi():
         texto = escrito_no_campo.get()
         frase = ""

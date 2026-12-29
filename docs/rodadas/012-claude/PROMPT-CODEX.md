@@ -4,7 +4,7 @@ privacidade e migração do progresso. Revisão independente só de leitura no q
 # Codex · Rodada 013 · Universidade e apps
 
 Leia este arquivo inteiro antes de editar. Repositório **flaaugustosilva-cell/quantum**. A rodada 012 está no ramo
-**claude/rodada-012** (árvore `Q012` no PC), sobre `codex/plano-7-independencia` (`6968717`), PR #56 → #55 → #54.
+**claude/rodada-012** (árvore `Q012fim` no PC), sobre `codex/plano-7-independencia` (`6968717`), PR #56 → #55 → #54.
 Confira se o ramo já foi enviado: o repositório estava público e nada foi publicado. Se não houver PR, leia o ramo
 local. Comece conferindo o estado, a ponta do ramo, a visibilidade, os PRs e o CI. Leia AGENTS.md, CLAUDE.md,
 PROJETO.md, BACKLOG.md, docs/regras/rodadas.md, docs/evolucao.md, docs/estado/ e

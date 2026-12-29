@@ -717,6 +717,26 @@ class TestModuloPorOutroModulo(BaseProjeto):
         relatorio, _ = self.auditar_com_espiao()
         self.assertEqual({a for a, _, _ in self.achados(relatorio, "R4")}, {f"extra{n}.py" for n in range(len(linhas))})
 
+    def test_sys_modules_emprestado_nao_esconde_gravacao(self):
+        for codigo, linha in (("import main\nmain.sys.modules['agenda'].write_text('a')\n", 2),
+                              ("def f():\n    p = main.sys.modules['x']\n"
+                               "def g():\n    p = Path('a')\n    p.write_text('b')\n", 5)):
+            with self.subTest(codigo=codigo):
+                self.assertIn(linha, [n for n, _ in auditoria_codigo._achados_r4(codigo)])
+
+    def test_apelido_novo_nao_apaga_o_antigo(self):
+        for codigo, r1, r4 in (
+                ("import os\ndef f():\n    from main import sys as os\nos.system('x')\n", 4, None),
+                ("import os\ndef f():\n    from main import sys as os\nos.remove('x')\n", None, 4),
+                ("import os as o\no = main.sys\no.system('x')\n", 3, None),
+                ("import os as o\no = main.sys\no.remove('x')\n", None, 3),
+                ("import shutil as s\nfrom main import sys as s\ns.rmtree('x')\n", None, 3)):
+            with self.subTest(codigo=codigo):
+                if r1:
+                    self.assertIn((r1, "usa os.system"), _achados_r1(codigo))
+                if r4:
+                    self.assertIn(r4, [n for n, _ in auditoria_codigo._achados_r4(codigo)])
+
     def test_arvore_funda_demais_nao_derruba_a_auditoria(self):
         self.criar({".gitignore": GITIGNORE_BOM, "fundo.py": "eval\nx" + ".modules['a']" * 3000 + "\n"})
         relatorio, _ = self.auditar_com_espiao()

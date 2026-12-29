@@ -541,6 +541,10 @@ def _nome_da_funcao(chamada):
     return funcao.id if isinstance(funcao, ast.Name) else funcao.attr if isinstance(funcao, ast.Attribute) else ""
 
 
+# Chave de `apelidos` que desliga o módulo emprestado: é a leitura de antes, que roda junto com a nova.
+_SEM_EMPRESTIMO = ""
+
+
 def _modulo_de(no, apelidos):
     """O módulo que a expressão representa (`os`, `sys.modules["os"]`...) ou None."""
     if isinstance(no, ast.Name):
@@ -555,7 +559,7 @@ def _modulo_de(no, apelidos):
         and no.args
     ):
         return _texto_constante(no.args[0])
-    return _modulo_emprestado(no)
+    return None if _SEM_EMPRESTIMO in apelidos else _modulo_emprestado(no)
 
 
 # A mesma forma que o Python procura nas duas primeiras linhas (PEP 263).
@@ -604,10 +608,12 @@ def _nos_da_arvore(texto, memoria=None):
     return memoria["nos"]
 
 
-def _apelidos_dos_nos(nos, modulos_vigiados=frozenset()):
+def _apelidos_dos_nos(nos, modulos_vigiados=frozenset(), emprestado=True):
     """Nome usado no código -> módulo (imports com `as`, atribuições como `x = os` e,
     para os `modulos_vigiados`, o próprio nome do módulo importado)."""
     apelidos = dict(_APELIDOS_PADRAO)
+    if not emprestado:
+        apelidos[_SEM_EMPRESTIMO] = True
     # Primeiro os imports (eles também criam os apelidos).
     for no in nos:
         if isinstance(no, ast.Import):
@@ -618,7 +624,7 @@ def _apelidos_dos_nos(nos, modulos_vigiados=frozenset()):
                     apelidos[alias.name.split(".")[0]] = alias.name.split(".")[0]
     # `from main import os as o`: o `os` de outro módulo com outro nome.
     for no in nos:
-        if isinstance(no, ast.ImportFrom):     # `os` e `asyncio` também importam `sys`
+        if emprestado and isinstance(no, ast.ImportFrom):     # `os` e `asyncio` também importam `sys`
             for alias in no.names:
                 if alias.asname and alias.name in _APELIDOS_PADRAO:
                     apelidos[alias.asname] = _APELIDOS_PADRAO[alias.name]
@@ -1045,18 +1051,25 @@ def _achados_de_emprestimo(nos):
     return achados
 
 
+def _somar_leituras(nova, antiga):
+    """Os achados das duas leituras. A de módulo emprestado só pode ACRESCENTAR: um apelido novo não apaga o antigo, e
+    um `sys.modules` emprestado não faz um objeto passar por módulo. Na linha que a nova já acusa, a antiga não repete."""
+    acusadas = {linha for linha, descricao in nova if not descricao.startswith("importa ")}
+    return nova | {(linha, descricao) for linha, descricao in antiga if linha not in acusadas}
+
+
 def _achados_r1(texto, memoria=None):
     """(linha, descrição) dos usos proibidos. Levanta _NaoAnalisado se não der."""
     if not _GATILHOS_R1.search(unicodedata.normalize("NFKC", texto)):
         return []
     nos = _nos_da_arvore(texto, memoria)
-    apelidos = _apelidos_dos_nos(nos)
     achados = _achados_de_importacao(
         nos, _modulo_proibido, _proibido_no_modulo, _MODULOS_COM_FUNCOES_PROIBIDAS
     )
-    achados |= _achados_de_uso(
-        nos, apelidos, _modulo_proibido, _proibido_no_modulo, _NOMES_PROIBIDOS
-    )
+    nova, antiga = (_achados_de_uso(
+        nos, _apelidos_dos_nos(nos, emprestado=emprestado), _modulo_proibido, _proibido_no_modulo, _NOMES_PROIBIDOS
+    ) for emprestado in (True, False))
+    achados |= _somar_leituras(nova, antiga)
     achados |= _achados_de_emprestimo(nos)
     return sorted(achados)
 
@@ -1269,16 +1282,18 @@ def _achados_r4(texto, memoria=None):
     if not _GATILHOS_R4.search(unicodedata.normalize("NFKC", texto)):
         return []
     nos = _nos_da_arvore(texto, memoria)
-    apelidos = _apelidos_dos_nos(nos, _MODULOS_VIGIADOS_R4)
     achados = _achados_de_importacao(
         nos, _nunca_proibido, _gravacao_no_modulo, frozenset(_FUNCOES_DE_GRAVACAO)
     )
-    achados |= _achados_de_uso(
-        nos, apelidos, _nunca_proibido, _gravacao_no_modulo, frozenset()
-    )
-    achados |= _achados_de_abertura_e_metodos(nos, apelidos)
     achados |= _achados_do_open_escondido(nos)
-    achados |= _achados_de_cadeia(nos, apelidos)
+    leituras = []
+    for emprestado in (True, False):
+        apelidos = _apelidos_dos_nos(nos, _MODULOS_VIGIADOS_R4, emprestado)
+        leituras.append(
+            _achados_de_uso(nos, apelidos, _nunca_proibido, _gravacao_no_modulo, frozenset())
+            | _achados_de_abertura_e_metodos(nos, apelidos)
+            | _achados_de_cadeia(nos, apelidos))
+    achados |= _somar_leituras(*leituras)
     return sorted(achados)
 
 

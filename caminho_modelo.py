@@ -550,6 +550,9 @@ class CaminhoModelo:
     uso, nunca copiados, para que `parar` ou uma troca de provedor valham imediatamente.
     """
 
+    # A12.1: True só num chamado de longe em que o modelo não recebe nada do Flavio.
+    publica = False
+
     def __init__(self, sessao):
         self.sessao = sessao
         self.percurso = Percurso()  # só metadados, para `status`

@@ -23,7 +23,9 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Preparar SDK
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platforms;android-35 build-tools;35.0.0'
       - name: Compilar e testar em JVM
         working-directory: android
         run: gradle --no-daemon testDebugUnitTest --tests '*TelaTest' --tests '*AtualizadorTest'

@@ -20,7 +20,7 @@ Leia este arquivo inteiro antes de mudar código. Repositório **flaaugustosilva
 
 ## B · Auditoria das atualizações da 011
 
-Compare **b2a4d2e27a0126c740afaf0dd696678ccf898e0e** com **aef0edeea2f7c97fd3d483722c471d8f29aa818e**. Use a ponta de codex/rodada-011 para consultar a passagem e as imagens. Audite a exigência de toque, cancelamento, retorno do segundo plano, atualização do mesmo pacote, permissões e o CI Android. Na Universidade, verifique a sessão 2027, teclado, referência da M01.U03, cache e progresso por origem. Só aponte. Universidade 1.7 e Android 0.30 (30) estão em código. QUANTUM 1.8 e TEIA 1.0.
+Compare **b2a4d2e27a0126c740afaf0dd696678ccf898e0e** com **aef0edeea2f7c97fd3d483722c471d8f29aa818e**. Use a ponta de codex/rodada-011 para consultar a passagem e as imagens. Inclua a preparação explícita do SDK no workflow na ponta da 011. Audite a exigência de toque, cancelamento, retorno do segundo plano, atualização do mesmo pacote, permissões e o CI Android. Na Universidade, verifique a sessão 2027, teclado, referência da M01.U03, cache e progresso por origem. Só aponte. Universidade 1.7 e Android 0.30 (30) estão em código. QUANTUM 1.8 e TEIA 1.0.
 
 ## C · Grande atualização e decisões
 

@@ -104,6 +104,12 @@ são achado como atributo, em `from x import`, como texto em `[...]`, em `getatt
 `match`; `import *` de um módulo com exceção também. Limite: passa o nome escrito em f-string ou dentro de um texto
 maior (`operator.attrgetter("m.ctypes")`, `pkgutil.resolve_name`, `mock.patch("m.ctypes")`).
 
+O mesmo vale para o `connection` do canal do guardião (`recv` desserializa pickle): atributo, `from x import`,
+`import *` de um módulo com a exceção, `match` e o texto em `getattr`, `__dict__`, `__globals__` ou `vars`. Qualquer
+`x.connection` é recusado, mesmo o de outra biblioteca (hoje nenhum é usado). Limites: passam uma conexão já aberta,
+devolvida por uma função desses módulos, o espaço de nomes guardado ou copiado antes (`d = vars(m); d["connection"]`)
+e um apelido de `getattr`.
+
 Codificação (29/12/2026): um `.py` que declara nas duas primeiras linhas algo que não é UTF-8 é achado da R1 e fica
 com R1 e R4 não verificadas, porque o Python leria um código diferente do que a auditoria lê.
 

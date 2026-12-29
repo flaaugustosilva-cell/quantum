@@ -633,6 +633,41 @@ class TestCtypesPorOutroModulo(unittest.TestCase):
                          [("outro.py", 2)])
 
 
+class TestConexaoPorOutroModulo(unittest.TestCase):
+    """`multiprocessing.connection` das exceções fechadas também não se empresta (`recv` desserializa pickle)."""
+
+    def test_cada_caminho_e_acusado(self):
+        usa, importa = "usa connection por outro nome", "importa connection por outro nome"
+        for codigo, esperado in {
+            "import porta_guardiao\nporta_guardiao.connection.Client(1).recv()\n": usa,
+            "from guardiao import servidor as s\ns.connection.Listener('x')\n": usa,
+            "from porta_guardiao import connection as c\nc.Client(1)\n": importa,
+            "from . import connection\n": importa,
+            "from porta_guardiao import *\nconnection.Client(1)\n": "importa tudo de porta_guardiao",
+            "import porta_guardiao\ngetattr(porta_guardiao, 'connection')\n": usa,
+            "import porta_guardiao\nporta_guardiao.__dict__['connec' 'tion']\n": usa,
+            "import porta_guardiao\nvars(porta_guardiao).get('connection')\n": usa,
+            "import porta_guardiao\nmatch porta_guardiao:\n    case object(connection=c): pass\n": usa,
+            "import porta_guardiao\nmatch vars(porta_guardiao):\n    case {'connection': c}: pass\n": usa,
+            "import porta_guardiao\nobject.__getattribute__(porta_guardiao, 'connection')\n": usa,
+            "import porta_guardiao\nporta_guardiao.__getattribute__('connec' 'tion')\n": usa,
+            "import operator, porta_guardiao\noperator.attrgetter('connec' 'tion')(porta_guardiao)\n": usa,
+            "import inspect, porta_guardiao\ninspect.getattr_static(porta_guardiao, 'connec' 'tion')\n": usa,
+            "import builtins, porta_guardiao\nbuiltins.getattr(porta_guardiao, 'connection')\n": usa,
+            "import porta_guardiao\nvars(porta_guardiao).pop('connection')\n": usa,
+            "import porta_guardiao\nvars(porta_guardiao).__getitem__('connection')\n": usa,
+            "from porta_guardiao import abrir\nabrir.__globals__['connection']\n": usa,
+        }.items():
+            with self.subTest(codigo=codigo):
+                self.assertIn(esperado, [descricao for _, descricao in _achados_r1(codigo)])
+
+    def test_usos_legitimos_nao_contam(self):
+        for codigo in ("cabecalhos.get('connection')\n", "d['connection'] = 'close'\n", "connection = abrir()\n"):
+            with self.subTest(codigo=codigo):
+                self.assertEqual(_achados_r1(codigo), [])
+        self.assertEqual(_achados_r1("from multiprocessing import connection\n"), [(1, "importa multiprocessing")])
+
+
 class TestCodificacaoDeclarada(BaseProjeto):
     """O Python obedece a declaração de codificação; a auditoria lê UTF-8. Só UTF-8 passa."""
 

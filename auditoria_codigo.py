@@ -447,11 +447,16 @@ _MODULOS_COM_FUNCOES_PROIBIDAS = _MODULOS_OS | {"asyncio", "builtins", "_winapi"
 # vars(os)["system"], os.__dict__["system"] e sys.modules["subprocess"].
 _GATILHOS_DE_TEXTO = frozenset({
     "getattr", "builtins", "__builtins__", "vars", "__dict__", "__globals__", "modules",
+    "__getattribute__", "attrgetter", "getattr_static",
 })
 
 # Nomes que, pegos de OUTRO módulo, entregam o `ctypes` de uma exceção fechada sem import nenhum:
 # `barra_janela.ctypes`, `barra_janela.wintypes` e `botoes_tela._bibliotecas()`.
 _NOMES_EMPRESTADOS = frozenset({"ctypes", "wintypes", "_bibliotecas"})
+
+# O mesmo vale para o `multiprocessing.connection` do canal do guardião. O nome é comum ("Connection" de HTTP), então
+# como texto só conta em `getattr` e sobre `__dict__`, `__globals__` ou `vars(...)`.
+_CONEXAO = "connection"
 
 # Filtro rápido: só monta a árvore de um arquivo que tem algum destes nomes.
 # É feito das mesmas listas, e todo uso que depende de um texto tem o seu
@@ -463,7 +468,7 @@ _GATILHOS_R1 = re.compile(
     + "|".join(sorted(
         _NOMES_PROIBIDOS | _MODULOS_PROIBIDOS | _FUNCOES_OS_PROIBIDAS
         | _FUNCOES_ASYNCIO_PROIBIDAS | _FUNCOES_WINAPI_PROIBIDAS | _GATILHOS_DE_TEXTO
-        | _NOMES_EMPRESTADOS
+        | _NOMES_EMPRESTADOS | {_CONEXAO}
     ))
     + r")\b|\bimport[\s\\]*\*"
 )
@@ -936,10 +941,18 @@ def _so_conexao_local(texto, memoria=None):
     return True
 
 
+def _eh_espaco_de_nomes(no):
+    """`m.__dict__`, `f.__globals__` ou `vars(m)`."""
+    if isinstance(no, ast.Attribute):
+        return no.attr in ("__dict__", "__globals__")
+    return isinstance(no, ast.Call) and isinstance(no.func, ast.Name) and no.func.id == "vars"
+
+
 def _achados_de_emprestimo(nos):
-    """(linha, descrição) de `ctypes`, `wintypes` ou `_bibliotecas` alcançados por outro módulo."""
+    """(linha, descrição) de `ctypes`, `wintypes`, `_bibliotecas` ou `connection` alcançados por outro módulo."""
     # Quem usa `ctypes` por exceção fechada: um `import *` dele pode trazer o nome sem escrevê-lo.
     com_ctypes = {arquivo.rsplit("/", 1)[-1].removesuffix(".py") for arquivo in _CTYPES_PERMITIDO} | {"barra_janela"}
+    com_conexao = {arquivo.rsplit("/", 1)[-1].removesuffix(".py") for arquivo in _CONEXAO_LOCAL_PERMITIDA}
     achados = set()
 
     def por_texto(no, nomes):
@@ -948,6 +961,36 @@ def _achados_de_emprestimo(nos):
                 achados.add((no.lineno, f"usa {nome} por outro nome"))
 
     for no in nos:
+        # `connection`: atributo, `from x import`, `import *`, `match` e o texto sobre um espaço de nomes.
+        texto = None
+        if isinstance(no, ast.Attribute) and no.attr == _CONEXAO:
+            achados.add((no.lineno, f"usa {_CONEXAO} por outro nome"))
+        elif isinstance(no, ast.MatchClass) and _CONEXAO in no.kwd_attrs:
+            achados.add((no.lineno, f"usa {_CONEXAO} por outro nome"))
+        elif isinstance(no, ast.ImportFrom) and not (no.level == 0 and no.module == "multiprocessing"):
+            modulo = (no.module or "").rsplit(".", 1)[-1]
+            for alias in no.names:
+                if alias.name == _CONEXAO:
+                    achados.add((no.lineno, f"importa {_CONEXAO} por outro nome"))
+                elif alias.name == "*" and modulo in com_conexao:
+                    achados.add((no.lineno, f"importa tudo de {modulo}"))
+        elif isinstance(no, ast.Subscript) and _eh_espaco_de_nomes(no.value):
+            texto = _texto_constante(no.slice)
+        elif isinstance(no, ast.Match) and _eh_espaco_de_nomes(no.subject):
+            chaves = [chave for caso in no.cases for parte in ast.walk(caso.pattern)
+                      if isinstance(parte, ast.MatchMapping) for chave in parte.keys]
+            texto = next((c for c in map(_texto_constante, chaves) if c == _CONEXAO), None)
+        elif isinstance(no, ast.Call):
+            funcao = no.func.id if isinstance(no.func, ast.Name) else (
+                no.func.attr if isinstance(no.func, ast.Attribute) else "")
+            if funcao in ("getattr", "__getattribute__", "attrgetter", "getattr_static"):
+                texto = next((t for t in map(_texto_constante, no.args) if t == _CONEXAO), None)
+            elif (funcao in ("get", "pop", "setdefault", "__getitem__") and no.args
+                  and isinstance(no.func, ast.Attribute) and _eh_espaco_de_nomes(no.func.value)):
+                texto = _texto_constante(no.args[0])
+        if texto == _CONEXAO:
+            achados.add((no.lineno, f"usa {_CONEXAO} por outro nome"))
+
         if isinstance(no, ast.Attribute):
             if no.attr in _NOMES_EMPRESTADOS:
                 achados.add((no.lineno, f"usa {no.attr} por outro nome"))

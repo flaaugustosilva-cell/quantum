@@ -1,0 +1,70 @@
+# QUANTUM · Rodada 011 · Codex · 28–29/12/2026
+
+**Entrega:** Universidade 1.7 e Android 0.30 (30) em código. QUANTUM 1.8 e TEIA 1.0. Base b2a4d2e, PR 54 em rascunho, CI [508 aprovado](https://github.com/flaaugustosilva-cell/quantum/actions/runs/52403952201). O escopo e a estimativa estão no [plano](PLANO.md). O chat não expôs o seletor de modelo/esforço. A configuração GPT-6.2 Sol médio, com alto nos trechos indicados, ficou sem confirmação.
+
+## Evolução e correções
+
+- **A1.** Android continua com o mesmo pacote. Toque em **Atualizar** e confirme na tela do Android. Fechar o app ou cancelar não inicia instalação. O instalador continua exigindo versão maior e assinatura compatível. A tela permite voltar a tentar depois de cancelar uma sessão respondida em segundo plano.
+- **A2.** [Guia das permissões](../../../android/LEIA-ME.md) com finalidade, momento e efeito de recusar. Agenda e microfone já pedem autorização na hora; o acesso de leitura de notificações e acessibilidade fica nas configurações. Saiu a permissão de atualização silenciosa.
+- **A3.** Workflow separado compila e roda AtualizadorTest e TelaTest em JVM, incluindo as provas do “sim” falado e do pedido local da 009. Ele é limitado a mudanças Android ou acionamento manual. Sem etapa de montar ou assinar APK. O CI é a primeira execução disponível, pois o PC desta sessão não tem SDK/Gradle.
+- **U1.** A atividade M01.U03 procura a afirmação por uma referência no bloco b1. O teste inverte os pontos e verifica que a frase continua presente na aula e no cartão.
+- **Universidade.** Em **Trilha → Primeira sessão**, percurso de 30 minutos para 4 de janeiro de 2027. Inclui três níveis do mesmo caso, correção sob demanda, acesso à M01.U03, teclado e português, inglês, mandarim e Libras. O [percurso de 2027](PERCURSO-2027.md) tem o primeiro mês, objetivos progressivos nos 12 módulos e uma rubrica de transferência. O catálogo tem muitas unidades sem aula redigida. A sessão e o plano permitem começar mesmo assim. Conteúdo novo segue para revisão do Flavio.
+- **App web.** Ao lado do envio para o PC, informa antes do toque que pedidos para abrir programas, clicar ou ver a tela são feitos no próprio computador. A fila e a ponte conservam o contrato.
+- **Imagens de navegador com perfil limpo, 390 × 850.** [Antes](imagens/antes.png), [depois](imagens/depois.png) e [sessão aberta](imagens/sessao.png). Para ler o roteiro de início, a 1.7 exige um toque a partir da Trilha. A 1.6 não trazia esse roteiro.
+
+## Auditoria da 010
+
+Escopo f8b9cc6f199725796a86e66d4931eb4247f70fc0 até 333bd73b5c121ae73070a3857934a83067400812 e impacto direto. A ponta b2a4d2e acrescenta a passagem. Houve leitura do diff e verificações puras com frases fictícias, sem modelo, captura, clique ou microfone.
+
+| Gravidade | Local e reprodução | Impacto e correção sugerida |
+|---|---|---|
+| **Alto · A12.1** | voz.py, pessoal, e janela.py, enviar_falado e resultado fim. Com “Quais detalhes você guardou?” o interpretador retorna None e pessoal retorna False. A regra de leitura usa essa marca, sem inspecionar a origem do conteúdo da resposta. | Uma resposta da conversa livre pode recuperar contexto pessoal e ser lida em chamada de longe. A classificação e a rota foram verificadas; reprodução com dados reais ficou de fora. Só fale respostas de origem pública reconhecida em modo chamado. Fixe teste de retorno de memória fictícia e repetição, inclusive sem pronome possessivo. Não recomendar instalar ou integrar a parte de voz aberta. |
+| **Médio · A12.2** | pedido_comum.py, entender/acao_de_tela, e fila_celular.py, pedido_valido. “Clique no gráfico para interpretar os dados” vira agir tarefa e é recusado na fila. “Abra o capítulo 3” e “Como se escreve exceção?” passaram como estudo. | Aula ou tutorial pode preparar um comando de tela no PC ou ser recusado no celular. Separe alvos de estudo e ordens dirigidas ao assistente. Preserve o segundo Enter e as aprovações e teste conjuntos de frases semelhantes. |
+
+No caminho auditado, o PC recusa “Abra o Chrome” e “O que tem na tela?” vindos da fila. Para pedidos válidos, a fila mostra o texto e solicita o sim local. “Procura no Google o preço do arroz” gera proposta pesquisar e “Procure fotossíntese na Wikipédia” gera wikipedia. O caminho fixo pede consentimento antes da consulta. A rota de tarefa de tela usa o portão para enviar à ponte o objetivo e os nomes aprovados. O filtro de saída falada lê a marca do pedido, por isso o risco acima é distinto do portão de envio para a rede.
+
+## Revisão independente
+
+Uma revisão de leitura pelo subagente Codex da 011. Achado médio: sair enquanto o instalador aguardava confirmação e depois cancelar deixava a mesma tela impedida de procurar atualizações. Corrigido ao marcar a instalação antes de enfileirar o trabalho e reconciliar o estado ao voltar à tela, com teste de regressão. A revisão ocorreu em sequência com a implementação. Sem revisão adicional no Opus. Nenhum item já listado no manifesto mudou.
+
+## Uma Universidade no mesmo endereço
+
+Mantenha como destino o endereço público atual da Universidade e o mesmo escopo da PWA. Antes de convergir, faça uma cópia pela interface em cada origem que tenha progresso, local e web. Escolha a origem web como destino, restaure usando **Juntar**, examine a prévia e os conflitos, confira as últimas aulas, o histórico e os idiomas. Preserve os backups e o atalho local até conferir estes dados. Só então, com autorização, a frente PC pode alinhar **Estudar** com o destino único e o Flavio pode aposentar o atalho local. O app instalado recebe o novo código no endereço habitual depois da publicação aprovada. No Android, a atualização exige compatibilidade com a assinatura do pacote que já está no aparelho.
+
+## Referências e metas
+
+- A próxima evolução deve comparar orientação em passos, qualidade do feedback e correção de concepções erradas no mesmo conjunto de casos. A 1.7 entrega feedback preparado em três níveis. Meta para a próxima prática: apontar a próxima pergunta capaz de distinguir a hipótese alternativa, mostrar por que o raciocínio falhou e oferecer retomada offline. Referência: [Study Mode do ChatGPT](https://help.openai.com/en/articles/11780217-using-study-mode-in-chatgpt).
+- Compare a proporção de afirmações que levam ao trecho certo da fonte e o que acontece quando a fonte é corrigida. Meta: todas as afirmações verificáveis do lote apontam para origem e versão, com a evidência anterior indicada no histórico do caso. Referência: [citações do NotebookLM](https://blog.google/innovation-and-ai/products/notebooklm-goes-global-support-for-websites-slides-fact-check/).
+- **Para Gemini:** buscar candidatos mais avançados que os modelos atuais e montar comparação pareada de raciocínio, idiomas, uso de ferramentas, recusas, memória RAM, latência e custo. Partir de [MODELOS.md](../009-codex/MODELOS.md), separar lotes de ajuste e reservados e usar casos novos. Um candidato só entra se melhorar a tarefa definida dentro do orçamento e sem regressão de privacidade. A 011 não comparou nem adicionou modelos.
+
+## Testes
+
+- Windows, Python 3.14.8 e Node 26.15.1. O conferidor da base aprovou build, espelho, vazamento, TEIA e ponte. O clone local e o navegador padrão ficaram bloqueados no primeiro ambiente. A execução final e o CI estão registrados no PR e na passagem enviada ao Flavio.
+- Chrome em perfil temporário: provas da M01.U03 e da primeira sessão passaram, inclusive 320/390/1280 px, teclado, modo offline e progresso fictício preservado. O novo aviso da fila usa o cenário P11 simulado. A captura é do app real em localhost.
+- Comparação com a previsão: a prática, abertura de aula e correção em modo offline foram verificadas em navegador. A identidade, confirmação de atualização e TalkBack permanecem por conferir em Android físico. A expansão para todas as unidades continua em planejamento.
+
+## Doze frentes
+
+| Frente | Antes → agora | Evidência e próximo avanço |
+|---|---|---|
+| Autonomia | Atualização na saída → confirmação explícita | Testes TelaTest preparados. Provar em aparelho. |
+| Velocidade | Sem medida | Medir tempo até a primeira atividade no celular. |
+| Inteligência | Uma prévia de evidências → três níveis de análise | Comparar acerto e revisão em exemplos inéditos. |
+| Armazenamento e RAM | App local → sem nova dependência | Medir tamanho e RAM em aparelho. |
+| Funções e ferramentas | Trilha → roteiro datado, exercício e correção | Teste do navegador. Ampliar as unidades. |
+| Teclado e mouse | Roteiro indisponível → uma abertura na Trilha | Teclado e dimensões verificados. Testar leitor de tela. |
+| Programação | Sem mudança | Fora desta entrega. |
+| Segurança | Atualização silenciosa possível → dois consentimentos | Manifesto, testes e revisão. A12.1 para a 012. |
+| TEIA | Frente Gemini | Sem mudança. Encaminhamento registrado. |
+| Universidade | Prévia pontual → sessão, primeiro mês e metas dos módulos | Primeiro caso revisável. Novas aulas dependem de expansão editorial. |
+| Interface | Sem cartão de início → sessão visível | Imagens em perfis limpos. Confirmar em celular. |
+| Integração entre aparelhos | Duas origens de estudo → plano com cópias e mescla | Fazer migração assistida com autorização e backups. |
+
+## O que ainda depende exclusivamente do Flavio
+
+- Revisar a primeira sessão e autorizar a publicação no endereço existente, depois de verificar as cópias de progresso das duas origens. Até lá, o [roteiro](PERCURSO-2027.md) permite começar em 4/1 com a Universidade atual.
+- Definir quem assina os APKs e autorizar o teste no aparelho. Preservar o app do celular até comprovar a compatibilidade da assinatura.
+- Autorizar eventual mudança do botão Estudar do PC após a migração. Dar início à rodada 012 para corrigir o risco na voz por chamada.
+- Voltar o repositório para privado por volta de 1 de janeiro de 2027. Até lá, mantenha dados pessoais e credenciais fora dele.
+
+**Voltar atrás:** conservar os atalhos e backups atuais. O código anterior está na base b2a4d2e. Nenhum aparelho ou site foi alterado nesta rodada.

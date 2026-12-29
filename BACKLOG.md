@@ -1,6 +1,6 @@
 # QUANTUM — Backlog
 
-**010 em revisão** (QUANTUM 1.8). Falta testar no PC os pedidos comuns e a abertura de programas, colher exemplos reais do Flavio e a decisão sobre a frase comum agir na tela. Digital desligada. A tarefa 7 aguarda A e 8b H1 aguarda 003 e 004 na main. Frentes fixas: Claude o QUANTUM no PC, Codex a Universidade e os apps, Gemini a TEIA. [Relatório](docs/rodadas/010-claude/RELATORIO.md) · [Codex 011](docs/rodadas/010-claude/PROMPT-CODEX.md).
+**011 em revisão** · Universidade 1.7 e Android 0.30 em código. Falta a revisão do conteúdo, conferir no aparelho e validar a migração antes da publicação. No PC, corrigir primeiro o risco alto de leitura de dados por voz em chamada. [Relatório](docs/rodadas/011-codex/RELATORIO.md) · [Claude 012](docs/rodadas/011-codex/PROMPT-CLAUDE.md).
 
 Este arquivo é o **resumo**: a ordem de trabalho e quem faz o quê. É lido inteiro a
 cada chat, por isso fica curto (**cada célula da tabela: no máximo 2 linhas**). Os detalhes de

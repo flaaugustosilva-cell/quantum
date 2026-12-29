@@ -1,4 +1,7 @@
 ## 28/12/2026 · 010 · Claude
+
+- **011 · Universidade 1.7 e Android 0.30** · Sessão de 4/1 com três níveis, quatro idiomas e retomada na Trilha.
+  Atualização do mesmo pacote por toque. [Relatório](docs/rodadas/011-codex/RELATORIO.md).
 QUANTUM 1.8: entende o pedido do dia a dia, abre programas (PR 32) e pede menos trabalho manual; auditoria da 009 corrigida no PC.
 Previsto 85–95% (regras no critério): passaram, a revisão ainda achou 1 alto e enganos fora dele, corrigidos. Reconhecer pedidos reais (40–70%) e abrir programas no PC (45–65%): não medidos. [Relatório](docs/rodadas/010-claude/RELATORIO.md) · [Codex 011](docs/rodadas/010-claude/PROMPT-CODEX.md).
 

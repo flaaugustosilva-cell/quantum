@@ -141,3 +141,14 @@ freio e auditoria não mudaram.
 
 Nada foi instalado: a QUANTUM-1.5 segue na 1.8, **com o risco da voz por chamada**. Até instalar a 1.9, não use
 "Chamar pela voz" com pessoas por perto. Para voltar, a base é `6968717`; apagar o ramo local não é necessário.
+
+## Validação final
+
+Conferidor no Windows, commit `5f9fbfe`, Python 3.14.8: QUANTUM 4280 testes (10 pulados), TEIA 506 (6 pulados) e
+ponte 82 (1 pulado), sem falhas. Build, espelho, vazamento e auditoria R1–R5 passaram. A vazamento foi conferida sem
+`-Publico`, ou seja, sem comparar com uma cópia do App público.
+
+**Não rodou:** os testes do App, porque exigem baixar dependências (`-PrepararApp`) e a `universidade/` não mudou
+nesta rodada. **Sem CI:** o ramo não foi enviado. Depois deste commit, só este relatório mudou.
+
+Na primeira execução completa, uma falha: o resumo de estado não citava o commit de referência. Corrigida.

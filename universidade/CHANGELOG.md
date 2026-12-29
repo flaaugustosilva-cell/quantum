@@ -1,5 +1,11 @@
 # Histórico de mudanças
 
+## 1.7 · 29/12/2026
+
+Primeira sessão de 2027 na Trilha, com prática de raciocínio crítico em três níveis,
+correções explicadas e exercícios em português, inglês, mandarim e Libras. A afirmação
+ligada à atividade da M01.U03 tem referência estável.
+
 ## 1.6 · 28/12/2026
 
 M01.U03 liga uma afirmação da aula a um exercício de revisão da fonte.

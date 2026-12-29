@@ -317,6 +317,16 @@ test('M01.U03: evidência da aula, duração e correção sem gravar progresso',
   const srv = await servidor(), nav = await chromium.launch();
   try {
     const { p, erros } = await abrir(nav, srv, '#estudar');
+    await p.evaluate(() => {
+      const bloco = window.UP_UNIDADES_LISTA.find(u => u.codigo === 'M01.U03').etapas.find(e => e.id === 'b1');
+      assertPontoRegistrado(bloco);
+      bloco.pontos.reverse();
+      function assertPontoRegistrado(b) {
+        if (!b.pontos.includes(b.afirmacoes.confirmacaoProvisoria)) {
+          throw new Error('A afirmação usada na prática precisa constar também no texto da aula.');
+        }
+      }
+    });
     await p.locator('[data-es="abrir-un"][data-v="M01.U03"]').first().evaluate(b => b.click());
     const aula = p.locator('.up-evidencia'), antes = await guardado(p);
     assert.match(await aula.innerText(), /Confirmação favorece/);
@@ -332,5 +342,34 @@ test('M01.U03: evidência da aula, duração e correção sem gravar progresso',
     }
     assert.deepEqual(erros, []);
     assert.equal(await guardado(p), antes);
+  } finally { await nav.close(); await srv.fechar(); }
+});
+
+
+test('primeira sessão de 2027 tem prática acessível e funciona offline sem gravar domínio', async () => {
+  const srv = await servidor(), nav = await chromium.launch();
+  try {
+    const { p, erros } = await abrir(nav, srv, '#estudar');
+    const sessao = p.getByRole('region', { name: 'Raciocínio crítico na prática' });
+    const antes = await guardado(p);
+    await p.context().setOffline(true);
+    assert.equal(await sessao.locator('time').getAttribute('datetime'), '2027-01-04');
+    const resumo = sessao.getByText('Primeira sessão', { exact: true });
+    await resumo.focus();
+    await p.keyboard.press('Enter');
+    const avancado = sessao.getByText('Avançado · Como estimar um efeito causal?');
+    await avancado.focus();
+    await p.keyboard.press('Enter');
+    assert.match(await sessao.innerText(), /intervalo de incerteza/);
+    await sessao.getByText('Português, inglês, mandarim e Libras', { exact: true }).click();
+    assert.equal(await sessao.locator('[lang="zh-Hans"]').count(), 2);
+    for (const width of [320, 390, 1280]) {
+      await p.setViewportSize({ width, height: 800 });
+      assert.ok(await sessao.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+    }
+    assert.equal(await guardado(p), antes);
+    await sessao.getByRole('button', { name: /Abrir M01.U03/ }).click();
+    assert.match(await p.locator('.up-evidencia').innerText(), /Confirmação favorece/);
+    assert.deepEqual(erros, []);
   } finally { await nav.close(); await srv.fechar(); }
 });

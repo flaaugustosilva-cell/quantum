@@ -22,3 +22,29 @@ Gerar e testar (precisa do Android SDK 35 e do Java 17 ou mais novo):
     gradle testDebugUnitTest lintDebug assembleRelease
 
 A chave de assinatura do instalador nunca vai para o Git.
+
+## Permissões antes de testar a versão 0.30
+
+Você pode usar Estudar e os recursos locais básicos sem liberar microfone, agenda,
+acessibilidade ou leitura de notificações. O app solicita os acessos conforme a função usada.
+
+| Permissão ou acesso | Por que existe e quando usar |
+|---|---|
+| Internet | O Android concede ao instalar. A Universidade busca a versão web, o atualizador consulta a página e os recursos de IA e autorização usam a ponte quando configurados. |
+| Alarme do sistema | O Android concede SET_ALARM ao instalar. Só entra em uso ao criar um alarme pelo app de relógio. |
+| Notificações próprias | Opcional. Pedido ao usar lembretes, chamada por voz ou vigia do PC. Sem ele, os avisos e os recursos que exigem aviso fixo ficam indisponíveis. |
+| Alarme exato | Lembretes na hora marcada. Android 12/12L usa acesso especial SCHEDULE_EXACT_ALARM. A partir do 13, o manifesto declara USE_EXACT_ALARM, concedido pelo sistema. |
+| Reinicialização do aparelho | Concedido pelo Android. Remarca lembretes existentes e religa a vigia do PC se ela tiver sido habilitada. |
+| Agenda | Opcional e só de leitura. O pedido aparece ao consultar a agenda. |
+| Microfone | Opcional. Pedido ao iniciar conversa por voz ou ativar a chamada por voz. O reconhecedor do aparelho pode processar o som fora do celular. |
+| Serviço em primeiro plano, microfone e uso especial | Permissões técnicas do Android para a chamada por voz e a vigia do PC, com aviso fixo. Dependem de você ligar o recurso correspondente. |
+| Biometria | Permissão técnica. Usa a tela do sistema ao aprovar pedido do PC. O app recebe o resultado, sem receber a digital. |
+| Acesso às notificações de outros apps | Opcional, nas configurações. Permite ler notificações e oferecer resposta, conforme a função que você usar. É diferente de receber avisos próprios. |
+| Acessibilidade | Opcional, nas configurações. Permite ler telas e agir nos apps que você liberar. Use apenas se precisar desse recurso. |
+| Assistente digital padrão | Opcional nas configurações. Permite chamar o QUANTUM como assistente do aparelho. |
+| Permitir desta fonte | Opcional, para instalar atualização pelo próprio app. Abra Mais → Ajustes → Procurar atualização, toque em Atualizar e confirme na tela do Android. |
+
+A atualização substitui o mesmo pacote e preserva os dados do app quando o APK tem a
+mesma assinatura e um código de versão maior. Adiar ou sair mantém a versão instalada.
+Uma assinatura diferente exige uma decisão de migração. Preserve a instalação atual até
+a confirmação de quem vai assinar as próximas versões.

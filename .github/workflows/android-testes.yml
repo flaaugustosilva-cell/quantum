@@ -1,0 +1,29 @@
+name: Android sem assinatura
+on:
+  pull_request:
+    paths:
+      - 'android/**'
+      - '.github/workflows/android-testes.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Preparar SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Compilar e testar em JVM
+        working-directory: android
+        run: gradle --no-daemon testDebugUnitTest --tests '*TelaTest' --tests '*AtualizadorTest'

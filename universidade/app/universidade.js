@@ -694,10 +694,12 @@
   }
   function praticaEvidencia(cont) {
     const v = fonteVersao, f = FONTE_ENSAIO[v];
+    const bloco = cont.etapas.find(e => e.id === 'b1');
+    const afirmacao = bloco?.pontos.find(ponto => ponto === bloco.afirmacoes?.confirmacaoProvisoria);
     return `<section class="es-card up-evidencia">
       <small>M01.U03 · Bloco 1 · Aula v${esc(String(cont.versao))}</small>
       <h2 class="es-h2">O que mudou com a correção?</h2>
-      <p>${esc(cont.etapas[0].pontos[3])}</p>
+      <p>${esc(afirmacao || '')}</p>
       <div class="up-fonte-corpo">
         <div class="up-medidas"><span>Distância<b>${f.d} m</b></span><span>Tempo<b>${f.t} s</b></span></div>
         ${viewFonteCorpo()}
@@ -708,8 +710,38 @@
       <small>Exemplo fictício em linha reta, sem retorno. Sem nota ou mudança no progresso.</small>
     </section>`;
   }
+  function viewInicio2027() {
+    return `<section class="es-card up-inicio2027" aria-labelledby="up-inicio-titulo">
+      <p class="up-inicio-data"><time datetime="2027-01-04">Segunda-feira, 4 de janeiro de 2027</time> · 30 min</p>
+      <h2 id="up-inicio-titulo">Raciocínio crítico na prática</h2>
+      <p>Aprenda a separar o que os dados mostram da explicação que damos para eles.</p>
+      <details>
+        <summary>Primeira sessão</summary>
+        <ol class="up-inicio-passos">
+          <li>Em 5 min, escreva o que faria você acreditar que estudar em dupla melhora a nota.</li>
+          <li>Em 10 min, leia M01.U03 e compare as duas versões da fonte da atividade.</li>
+          <li>Em 10 min, resolva os três níveis abaixo. Escreva sua resposta antes de abrir a correção.</li>
+          <li>Em 5 min, pratique a síntese em outro idioma.</li>
+        </ol>
+        <button type="button" class="es-btn es-ghost" data-es="abrir-un" data-v="M01.U03">Abrir M01.U03 · Conhecimento confiável</button>
+        <p>Exemplo fictício. A turma pôde escolher como estudar. Quem estudou em dupla teve média 8. Quem estudou só teve média 6.</p>
+        <details><summary>Básico · O que foi observado?</summary>
+          <p>A diferença entre as médias foi de 2 pontos. Quem escolheu cada grupo pode ter chegado com preparo diferente.</p></details>
+        <details><summary>Intermediário · Qual hipótese alternativa explica a diferença?</summary>
+          <p>Alunos com notas anteriores mais altas podem ter preferido duplas. Compare as notas anteriores, o tempo de estudo e o acesso a materiais nos dois grupos. Essas comparações investigam fatores de confusão.</p></details>
+        <details><summary>Avançado · Como estimar um efeito causal?</summary>
+          <p>Sorteie os participantes entre as condições, mantenha o mesmo tempo e material e compare as médias de acordo com o grupo sorteado. Registre desistências e apresente a diferença estimada com um intervalo de incerteza. Explique para quais estudantes o resultado pode valer.</p></details>
+        <details><summary>Português, inglês, mandarim e Libras</summary>
+          <p>Em português, separe observação e conclusão. Em inglês, complete: <span lang="en">“The scores differ by two points. Another explanation is …”</span></p>
+          <p>Em mandarim, leia <span lang="zh-Hans">证据</span> (<span lang="zh-Latn">zhèngjù</span>, evidência) e use <span lang="zh-Hans">证据是什么？</span> (<span lang="zh-Latn">Zhèngjù shì shénme?</span>, “Qual é a evidência?”).</p>
+          <p>Em Libras, compare dois sinais em vídeo na área Idiomas e use seu repertório para apresentar a observação e uma explicação possível.</p></details>
+        <p class="es-muted">Em janeiro, avance de observação e hipótese (M01.U01–U03) para evidências (M01.U04), argumentação (M01.U05–U06) e um caso inédito na última semana.</p>
+      </details>
+    </section>`;
+  }
   function viewTrilha() {
-    return `${viewRetomada(true)}
+    return `${viewInicio2027()}
+      ${viewRetomada(true)}
       <details class="es-card up-previa">
         <summary><small>M01.U04 · Prévia para revisão</small>
           <strong>Evidências e justificação</strong></summary>
@@ -997,7 +1029,7 @@
       ${tudo ? `<p class="es-text"><b>Dia concluído.</b> ${av.length ? esc(av.join(' · ')) + '.' : ''} Amanhã o plano recomeça do zero, sem atraso acumulado.</p>` : ''}
       ${avisoCopia()}</section>`;
   }
-  const VERSAO = '1.6'; // versão do App mostrada ao estudante; muda junto com docs/estado/ESTADO_ATUAL.json
+  const VERSAO = '1.7'; // versão do App mostrada ao estudante; muda junto com docs/estado/ESTADO_ATUAL.json
   let copiaAberta = false;
   const viewBackup = () => `<details class="es-card es-details up-copia-conta" ${copiaAberta ? 'open' : ''}><summary>Cópia e Conta QUANTUM</summary><p class="es-muted">Seu progresso fica neste aparelho. Salve uma cópia antes de trocar de celular.</p>
     <div class="es-row"><button class="es-btn es-primary" data-es="backup">Salvar cópia</button><button class="es-btn es-ghost" data-es="restaurar">Recuperar de uma cópia</button></div>

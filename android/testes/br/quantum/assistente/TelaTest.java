@@ -638,7 +638,7 @@ public class TelaTest {
         assertNull(Atualizador.verConfirmacao());
     }
 
-    @Test public void cartaoDeAtualizarNaoSeguraATroca() throws Exception {
+    @Test public void sairComCartaoDeAtualizacaoNaoInstala() throws Exception {
         java.io.File f = java.io.File.createTempFile("atualizacao", ".apk", RuntimeEnvironment.getApplication().getCacheDir());
         java.nio.file.Files.write(f.toPath(), new byte[] {1, 2, 3});
         abrir(new Intent());
@@ -646,7 +646,7 @@ public class TelaTest {
         tela.oferecerTroca();
         tela.onStop();
         Atualizador.FILA.submit(() -> {}).get();
-        assertFalse(f.exists());
+        assertTrue("sair do app não entrega o APK ao Android", f.exists());
     }
 
     @Test public void estudarRespeitaAppInstaladoPorOutroNavegador() {
@@ -1367,14 +1367,28 @@ public class TelaTest {
         assertNull(saiu());
     }
 
-    @Test public void naoInstalaSeOAppVoltouASerUsado() throws Exception {
-        android.content.Context c = RuntimeEnvironment.getApplication();
-        java.io.File f = java.io.File.createTempFile("atualizacao", ".apk", c.getCacheDir());
+    @Test public void cancelarConfirmacaoRecebidaEmSegundoPlanoPermiteTentarDeNovo() throws Exception {
+        java.io.File f = java.io.File.createTempFile("atualizacao", ".apk", RuntimeEnvironment.getApplication().getCacheDir());
         java.nio.file.Files.write(f.toPath(), new byte[] {1, 2, 3});
-        assertFalse(new Atualizador(c).instalar(f, 4, () -> false));
-        assertTrue("guarda para depois", f.exists());
-        assertTrue(new Atualizador(c).instalar(f, 4, () -> true));
-        assertFalse(f.exists());
+        abrir(new Intent());
+        tela.guardarAtualizacao(f, 99);
+        tela.oferecerTroca();
+        tela.findViewById(R.id.fazer).performClick();
+        Atualizador.FILA.submit(() -> {}).get();
+        tela.onStop();
+        new Atualizador.Resultado().onReceive(tela, new Intent()
+                .putExtra(android.content.pm.PackageInstaller.EXTRA_STATUS, android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION)
+                .putExtra(Intent.EXTRA_INTENT, new Intent("confirmar.instalacao")));
+        tela.onStart();
+        assertTrue(cartao().contains("pede um toque"));
+        tela.findViewById(R.id.cancelar).performClick();
+        java.io.File outra = java.io.File.createTempFile("atualizacao", ".apk", RuntimeEnvironment.getApplication().getCacheDir());
+        tela.guardarAtualizacao(outra, 99);
+        tocar("Mais");
+        tocar("Ajustes");
+        tocar("Procurar atualização");
+        assertTrue(cartao().contains("Toque em Atualizar"));
+        assertTrue(outra.exists());
     }
 
     @Test public void voltaAProcurarVersaoEmDezMinutos() {
@@ -1383,20 +1397,16 @@ public class TelaTest {
         assertTrue(TelaAssistente.horaDeProcurar(1 + 10 * 60_000L, 1));
     }
 
-    @Test public void conversaNaoSeguraAAtualizacao() throws Exception {
+    @Test public void adiarAtualizacaoESairPreservaOApp() throws Exception {
         java.io.File f = java.io.File.createTempFile("atualizacao", ".apk", RuntimeEnvironment.getApplication().getCacheDir());
         java.nio.file.Files.write(f.toPath(), new byte[] {1, 2, 3});
         abrir(new Intent());
         tela.guardarAtualizacao(f, 99);
-        pedir("ligar para 190");
-        tela.onStop();
-        Atualizador.FILA.submit(() -> {}).get();
-        assertTrue("cartão aberto segura", f.exists());
-        tela.onStart();
+        tela.oferecerTroca();
         tela.findViewById(R.id.cancelar).performClick();
         tela.onStop();
         Atualizador.FILA.submit(() -> {}).get();
-        assertFalse("sem nada a perder, entrega ao Android", f.exists());
+        assertTrue("adiar e sair não entregam o APK ao Android", f.exists());
     }
 
     @Test public void respostaDaIaSemAsteriscos() {

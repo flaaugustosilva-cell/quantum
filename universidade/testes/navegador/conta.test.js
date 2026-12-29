@@ -131,6 +131,7 @@ test('P11: com a conta, o 💻 deixa um pedido cifrado na fila do PC; sem conta,
     // Sem conta: o botão fica escondido.
     await abrirQ(cel.p);
     assert.equal(await q.locator('#paraPC').isHidden(), true);
+    assert.equal(await q.locator('#avisoPC').isHidden(), true);
     await cel.p.evaluate(() => { const f = document.querySelector('#up-q').shadowRoot.getElementById('fechar'); f.click(); });
     await cel.p.evaluate(() => window.__universidade.irPara('trilha'));
     await botao(cel.p, 'criar');
@@ -138,6 +139,8 @@ test('P11: com a conta, o 💻 deixa um pedido cifrado na fila do PC; sem conta,
     await botao(cel.p, 'anotei');
     await esperarMeta(cel.p, 'm.versao && m.enviado');
     await abrirQ(cel.p);
+    assert.match(await q.locator('#avisoPC').innerText(), /faça o pedido no computador/);
+    assert.equal(await q.locator('#paraPC').getAttribute('aria-describedby'), 'avisoPC');
     await q.locator('#paraPC').click();  // campo vazio: só avisa
     assert.match(await q.locator('#log').innerText(), /Escreva o pedido para o PC/);
     await q.locator('#campo').fill('criar nota resumo_u03');

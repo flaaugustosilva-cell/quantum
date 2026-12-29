@@ -26,7 +26,6 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.function.BooleanSupplier;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -69,7 +68,7 @@ final class Atualizador {
     /** Fila própria: baixar não atrasa a IA, e fechar a tela não corta uma instalação no meio. */
     static final ExecutorService FILA = Executors.newSingleThreadExecutor();
 
-    // Tela de confirmação do Android, quando ele não deixa instalar sem toque.
+    // Tela de confirmação do Android, depois que o estudante pede a atualização.
     private static Intent confirmacao;
     private static final String VERSAO = "versao";
 
@@ -160,11 +159,8 @@ final class Atualizador {
         return s == null ? new Signature[0] : s;
     }
 
-    /**
-     * Entrega ao Android. No 12 ou mais novo pede para não exigir toque; quem decide é o sistema.
-     * Devolve false, sem instalar e sem apagar o arquivo, se {@code livre} disser no último instante que o app voltou a ser usado.
-     */
-    boolean instalar(File f, long versao, BooleanSupplier livre) throws IOException {
+    /** Entrega ao Android depois do toque em Atualizar. */
+    void instalar(File f, long versao) throws IOException {
         PackageInstaller pi = contexto.getPackageManager().getPackageInstaller();
         pedirToque(null);
         for (PackageInstaller.SessionInfo velha : pi.getMySessions()) {
@@ -177,19 +173,13 @@ final class Atualizador {
         PackageInstaller.SessionParams p = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
         p.setAppPackageName(contexto.getPackageName());
         p.setSize(f.length());
-        if (Build.VERSION.SDK_INT >= 31) p.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
+        if (Build.VERSION.SDK_INT >= 31) p.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_REQUIRED);
         int id = pi.createSession(p);
         try (PackageInstaller.Session s = pi.openSession(id)) {
             try (InputStream e = new FileInputStream(f); OutputStream o = s.openWrite("quantum", 0, f.length())) {
                 byte[] b = new byte[65536];
                 for (int n; (n = e.read(b)) > 0; ) o.write(b, 0, n);
                 s.fsync(o);
-            }
-            instalando = true;
-            if (!livre.getAsBoolean()) {
-                instalando = false;
-                s.abandon();
-                return false;
             }
             // O Android escreve o resultado neste pedido; por isso ele é mutável, e aponta só para o nosso receptor interno.
             int tipo = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
@@ -205,7 +195,6 @@ final class Atualizador {
             throw e;
         }
         apagar(f);
-        return true;
     }
 
     static void apagar(File f) {

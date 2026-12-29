@@ -15,7 +15,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.os.PowerManager;
 import android.os.SystemClock;
 import android.provider.ContactsContract;
 import android.provider.Settings;
@@ -56,15 +55,12 @@ public final class TelaAssistente extends Activity {
     private Atualizador atualizador;
     private File atualizacao;
     private long versaoPronta;
-    /** O cartão "atualizar agora". Ele não segura a troca que acontece ao sair do app. */
-    private Runnable trocar;
     private boolean trocando;
     private static boolean ofereceuRemover;
     private boolean procurando;
     /** Curto, porque o Android mantém o assistente vivo mesmo com o app fechado, e a consulta é de poucos bytes. */
     private static final long INTERVALO_MS = 10 * 60_000L;
     private static long ultimaBusca;
-    private static volatile boolean emUso;
     private Runnable aoCancelar;
     private static final int PEDIR_PERMISSAO = 7;
     private Runnable permitido;
@@ -1376,7 +1372,6 @@ public final class TelaAssistente extends Activity {
         confirmar = null;
         simFalado = false;
         if (soResposta) ouvido.desligar(null);
-        trocar = null;
         aoCancelar = null;
         cartao.setVisibility(View.GONE);
     }
@@ -1686,6 +1681,7 @@ public final class TelaAssistente extends Activity {
 
     /** Ao abrir, procura em silêncio, no máximo a cada {@link #INTERVALO_MS}. Pelos Ajustes, conta o que achou. */
     private void procurarAtualizacao(boolean pedida) {
+        if (trocando || Atualizador.instalando) return;
         if (atualizacao != null) {
             if (pedida) oferecerTroca();
             return;
@@ -1704,7 +1700,7 @@ public final class TelaAssistente extends Activity {
                 if (v == null) aviso = "Você já tem a versão mais nova.";
                 else if (!pedida && atualizador.falhas(v.numero) >= Atualizador.MAX_FALHAS) aviso = "";
                 else if (!atualizador.podeInstalar()) {
-                    aviso = "Saiu a versão " + v.nome + ". Para eu me atualizar sozinho, libere \"Permitir desta fonte\" para o QUANTUM na tela que vou abrir. É uma vez só.";
+                    aviso = "Saiu a versão " + v.nome + ". Para atualizar este mesmo app, libere \"Permitir desta fonte\" para o QUANTUM na tela que vou abrir. É uma vez só.";
                     liberar = true;
                 } else {
                     arquivo = atualizador.preparar(v);
@@ -1722,17 +1718,20 @@ public final class TelaAssistente extends Activity {
             long versao = numero;
             principal.post(() -> {
                 procurando = false;
-                if (isDestroyed()) return;
+                if (isDestroyed()) {
+                    if (pronto != null) Atualizador.apagar(pronto);
+                    return;
+                }
                 if (pronto != null) {
                     guardarAtualizacao(pronto, versao);
                     if (pedida) quantum(texto);
                     // Não interrompe o que ele estiver fazendo: nesse caso, só avisa.
                     if (!janelaAberta() && confirmar == null && anexo == null && !ocupado && !ouvido.ligado() && entrada.getText().length() == 0) oferecerTroca();
-                    else linha("QUANTUM", "Tem versão nova pronta. Ela entra quando você sair do app, e a conversa desta tela é apagada nessa hora.");
+                    else linha("QUANTUM", "Tem versão nova pronta. Quando quiser atualizar, vá a Mais, Ajustes, Procurar atualização.");
                     return;
                 }
                 // Não atropela um cartão aberto nem o texto que ele trouxe da tela.
-                if (precisaLiberar && !janelaAberta() && confirmar == null && anexo == null) {
+                if (pedida && precisaLiberar && !janelaAberta() && confirmar == null && anexo == null) {
                     propor(texto, () -> {
                         ultimaBusca = 0; // ao voltar com a permissão, procura de novo
                         abrirOuAvisar(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.fromParts("package", getPackageName(), null)));
@@ -1742,26 +1741,27 @@ public final class TelaAssistente extends Activity {
         });
     }
 
-    /** Com o toque dele, troca na hora, sem precisar sair do app. */
+    /** Só o botão de atualização entrega a versão preparada ao instalador do Android. */
     void oferecerTroca() {
-        propor("Tem versão nova pronta. Atualizar agora? O app fecha por alguns segundos e a conversa desta tela é apagada; depois é só abrir de novo.\n\nSe preferir depois, ela entra quando você sair do app.", () -> {
+        propor("Tem versão nova pronta. Toque em Atualizar e confirme no Android. O mesmo app será atualizado e a conversa desta tela será encerrada. Se preferir esperar, use Mais, Ajustes, Procurar atualização depois.", () -> {
             File f = atualizacao;
-            if (f == null) return;
+            if (f == null || trocando || Atualizador.instalando) return;
             long versao = versaoPronta;
             atualizacao = null;
             trocando = true;
+            Atualizador.instalando = true;
             quantum("Atualizando. Se o app fechar, abra de novo.");
             Atualizador.FILA.execute(() -> {
                 try {
-                    atualizador.instalar(f, versao, () -> true);
+                    atualizador.instalar(f, versao);
                 } catch (java.io.IOException | RuntimeException e) {
+                    Atualizador.instalando = false;
                     Atualizador.anotarFalha(getApplicationContext(), versao);
                     principal.post(() -> respostaDaTroca(false));
                 }
             });
         });
         verbo("Atualizar");
-        trocar = confirmar;
     }
 
     /** Resposta do Android com o app aberto. Fora de uma troca pedida, fica para a próxima vez que ele abrir o app. */
@@ -1775,7 +1775,6 @@ public final class TelaAssistente extends Activity {
         } else quantum("O Android não aceitou a versão nova agora. Tente de novo em Mais, Ajustes, Procurar atualização.");
     }
 
-    /** Ele foi avisado de que a conversa se apaga; por isso ela não segura mais a troca. */
     void guardarAtualizacao(File pronto, long versao) {
         atualizacao = pronto;
         versaoPronta = versao;
@@ -1787,28 +1786,6 @@ public final class TelaAssistente extends Activity {
         } catch (ActivityNotFoundException | SecurityException e) {
             quantum("O Android não abriu essa tela.");
         }
-    }
-
-    /**
-     * Instala só quando ele sai do app, porque a troca fecha o QUANTUM e apaga a conversa. Espera se há algo a perder:
-     * texto digitado, cartão aberto ou tela só apagada. A conversa não segura: o aviso já disse que ela se apaga.
-     */
-    private void instalarSePronto() {
-        File f = atualizacao;
-        PowerManager energia = (PowerManager) getSystemService(POWER_SERVICE);
-        if (f == null || ocupado || Mao.ocupada() || esperandoRetorno || permitido != null || (confirmar != null && confirmar != trocar) || anexo != null || isChangingConfigurations()
-                || janelaAberta() || !energia.isInteractive() || entrada.getText().length() > 0) return;
-        long versao = versaoPronta;
-        atualizacao = null;
-        Atualizador.FILA.execute(() -> {
-            boolean entregue = true;
-            try {
-                entregue = atualizador.instalar(f, versao, () -> !emUso && !TelaVoz.emUso && !Mao.ocupada());
-            } catch (java.io.IOException | RuntimeException e) {
-                Atualizador.anotarFalha(getApplicationContext(), versao);
-            }
-            if (!entregue) principal.post(() -> { if (atualizacao == null) atualizacao = f; });
-        });
     }
 
     private void abrirAssistentePadrao() {
@@ -1894,8 +1871,8 @@ public final class TelaAssistente extends Activity {
         visivel = true;
         fora = false;
         esperandoRetorno = false;
-        emUso = true;
         Atualizador.aoResponder = this::respostaDaTroca;
+        if (!Atualizador.instalando) trocando = false; // o Android pode ter respondido enquanto a tela estava fechada
         VigiaGuardiao.conferir(this);
         if (VigiaVoz.ligada(this)) VigiaVoz.conferir(this);
         if (inicio.getVisibility() == View.VISIBLE) montarInicio();
@@ -1933,13 +1910,11 @@ public final class TelaAssistente extends Activity {
         visivel = false;
         fora = true;
         ouvido.desligar(null);
-        emUso = false;
         Atualizador.aoResponder = null;
         if (!falaAteOFim) voz.calar();
         falaAteOFim = false;
         porVoz = false;
         simFalado = false;
-        instalarSePronto();
     }
 
     @Override

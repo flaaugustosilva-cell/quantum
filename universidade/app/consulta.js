@@ -175,7 +175,7 @@
       <form><input id="campo" aria-label="Pergunta" placeholder="Pergunte sobre as aulas" maxlength="400" autocomplete="off" required>
         <div class="ferramentas"><button id="foto" class="so-icone" type="button" aria-label="Anexar imagem à próxima pergunta">${ICONE.mais}</button><input type="file" id="fotoArq" accept="image/*" hidden>
         <button id="modo" type="button">${ICONE.troca}<span></span></button>
-        <button id="falar" class="so-icone" type="button" aria-label="Falar a pergunta" aria-pressed="false" hidden>${ICONE.mic}</button><button id="paraPC" class="so-icone" type="button" aria-label="Mandar para o PC" title="Mandar para o PC" hidden>${ICONE.pc}</button><button id="parar" type="button" hidden>Parar</button><button id="buscar" class="so-icone" aria-label="Enviar">${ICONE.enviar}</button></div></form>
+        <button id="falar" class="so-icone" type="button" aria-label="Falar a pergunta" aria-pressed="false" hidden>${ICONE.mic}</button><button id="paraPC" aria-describedby="avisoPC" class="so-icone" type="button" aria-label="Mandar para o PC" title="Mandar para o PC" hidden>${ICONE.pc}</button><button id="parar" type="button" hidden>Parar</button><button id="buscar" class="so-icone" aria-label="Enviar">${ICONE.enviar}</button></div><small id="avisoPC" hidden>Para abrir programas, clicar ou ver a tela, faça o pedido no computador.</small></form>
       </div>
     </dialog>
     <section id="casa" aria-label="QUANTUM" hidden>
@@ -887,7 +887,11 @@
   // P11 (21/12/2026, aprovado pelo Flavio): deixa um pedido curto para o QUANTUM do PC. Vai cifrado com a chave da
   // conta; no PC, o comando "fila" mostra o pedido e nada é feito sem o "sim" do Flavio lá (porta única + guardião).
   const contaAtiva = () => !!(window.UPConta && window.UPConta.lerMeta().ativa && window.UPPonte.configurada());
-  atualizarParaPC = () => { get('#paraPC').hidden = !contaAtiva(); };
+  atualizarParaPC = () => {
+    const disponivel = contaAtiva();
+    get('#paraPC').hidden = !disponivel;
+    get('#avisoPC').hidden = !disponivel;
+  };
   atualizarParaPC();
   get('#paraPC').onclick = async () => {
     const texto = campo.value.trim().replace(/\s+/g, ' ');

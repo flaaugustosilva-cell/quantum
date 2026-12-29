@@ -1671,6 +1671,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
                     elif fala.resposta_para_falar(estado["publico"]):
                         dizer_resposta(fala.resposta_para_falar(estado["publico"]), publico=True)
                     else:
+                        mostrar("🔒 Só na tela: você chamou de longe, e esta resposta não foi lida em voz alta.\n", "aviso")
                         dizer("Está na tela. Chamado de longe, isso eu não leio em voz alta.")
                 if not item[1]:
                     if estado["sempre"] and controlador.falha_ao_iniciar:

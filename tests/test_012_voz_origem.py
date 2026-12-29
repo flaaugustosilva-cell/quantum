@@ -145,6 +145,7 @@ class TestSaidaAudivelNaJanela(unittest.TestCase):
             yield lambda: FalanteFalso.ditos and o.pode
             self.assertEqual(FalanteFalso.ditos, [SO_NA_TELA])
             self.assertIn(SEGREDO, w.tela.get("1.0", "end"))
+            self.assertIn("🔒 Só na tela", w.tela.get("1.0", "end"))
             for frase in ("repita", "leia de novo", "Quantum, leia a resposta", "fale de novo"):
                 antes = len(FalanteFalso.ditos)
                 o.disse(frase)

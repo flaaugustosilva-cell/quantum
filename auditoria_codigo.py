@@ -426,7 +426,7 @@ _NOMES_PROIBIDOS = frozenset({"eval", "exec", "compile", "__import__"})
 # timeit, cProfile, profile, pdb, trace e doctest rodam texto como código.
 _MODULOS_PROIBIDOS = frozenset({
     "subprocess", "_posixsubprocess", "pty", "runpy", "importlib", "code", "codeop",
-    "ctypes", "multiprocessing", "pickle", "marshal", "shelve", "webbrowser",
+    "ctypes", "_ctypes", "multiprocessing", "pickle", "marshal", "shelve", "webbrowser",
     "timeit", "cProfile", "profile", "pdb", "trace", "doctest",
 })
 _MODULOS_PROIBIDOS_PONTILHADOS = frozenset({"asyncio.subprocess"})
@@ -446,8 +446,12 @@ _MODULOS_COM_FUNCOES_PROIBIDAS = _MODULOS_OS | {"asyncio", "builtins", "_winapi"
 # escape ou juntado: getattr(os, "system"), __builtins__["eval"],
 # vars(os)["system"], os.__dict__["system"] e sys.modules["subprocess"].
 _GATILHOS_DE_TEXTO = frozenset({
-    "getattr", "builtins", "__builtins__", "vars", "__dict__", "modules",
+    "getattr", "builtins", "__builtins__", "vars", "__dict__", "__globals__", "modules",
 })
+
+# Nomes que, pegos de OUTRO módulo, entregam o `ctypes` de uma exceção fechada sem import nenhum:
+# `barra_janela.ctypes`, `barra_janela.wintypes` e `botoes_tela._bibliotecas()`.
+_NOMES_EMPRESTADOS = frozenset({"ctypes", "wintypes", "_bibliotecas"})
 
 # Filtro rápido: só monta a árvore de um arquivo que tem algum destes nomes.
 # É feito das mesmas listas, e todo uso que depende de um texto tem o seu
@@ -459,8 +463,9 @@ _GATILHOS_R1 = re.compile(
     + "|".join(sorted(
         _NOMES_PROIBIDOS | _MODULOS_PROIBIDOS | _FUNCOES_OS_PROIBIDAS
         | _FUNCOES_ASYNCIO_PROIBIDAS | _FUNCOES_WINAPI_PROIBIDAS | _GATILHOS_DE_TEXTO
+        | _NOMES_EMPRESTADOS
     ))
-    + r")\b|\bimport\s*\*"
+    + r")\b|\bimport[\s\\]*\*"
 )
 
 # Nome usado no código -> módulo. Os nomes padrão já valem sem o import
@@ -525,8 +530,29 @@ def _modulo_de(no, apelidos):
     return None
 
 
+# A mesma forma que o Python procura nas duas primeiras linhas (PEP 263).
+_DECLARACAO_DE_CODIFICACAO = re.compile(r"^[ \t\f]*#.*?coding[:=][ \t]*([-_.a-zA-Z0-9]+)")
+
+
+def _codificacao_estranha(texto):
+    """(linha, nome) da codificação declarada que não é UTF-8, ou None.
+
+    A auditoria lê UTF-8 e o Python obedece a declaração: em `raw_unicode_escape` ou `utf-7`, um comentário vira
+    código. Olha as duas primeiras linhas (o `\\r` sozinho também quebra linha), mesmo quando a primeira é código:
+    na dúvida, recusa."""
+    for linha, conteudo in enumerate(re.split(r"\r\n|\r|\n", texto, maxsplit=2)[:2], 1):
+        declarada = _DECLARACAO_DE_CODIFICACAO.match(conteudo)
+        if declarada:
+            nome = declarada.group(1).lower().replace("_", "-")     # como o Python compara
+            if nome not in ("utf-8", "utf8") and not nome.startswith("utf-8-"):
+                return linha, declarada.group(1)[:30]
+    return None
+
+
 def _arvore(texto):
     """A árvore do código (montar a árvore não executa nada). Levanta _NaoAnalisado."""
+    if _codificacao_estranha(texto):
+        raise _NaoAnalisado()      # a árvore do texto em UTF-8 não seria a do código que o Python roda
     try:
         with warnings.catch_warnings():
             # Avisos do analisador (ex.: escape inválido) não são assunto da R1
@@ -736,6 +762,8 @@ def abrir():
 
 def _so_abre_o_estudar(texto):
     """True só se o código do arquivo é o de `_ABRIR_ESTUDAR`, sem uma vírgula a mais."""
+    if _codificacao_estranha(texto):
+        return False
     arvore = _arvore(texto)
     if ast.get_docstring(arvore) is not None:
         arvore.body = arvore.body[1:]
@@ -770,6 +798,8 @@ def pintar(janela, fundo, texto, escura):
 
 def _so_pinta_barra(texto):
     """True só se o código do arquivo é o de `_BARRA_JANELA`, sem uma vírgula a mais."""
+    if _codificacao_estranha(texto):
+        return False
     arvore = _arvore(texto)
     if ast.get_docstring(arvore) is not None:
         arvore.body = arvore.body[1:]
@@ -906,6 +936,43 @@ def _so_conexao_local(texto, memoria=None):
     return True
 
 
+def _achados_de_emprestimo(nos):
+    """(linha, descrição) de `ctypes`, `wintypes` ou `_bibliotecas` alcançados por outro módulo."""
+    # Quem usa `ctypes` por exceção fechada: um `import *` dele pode trazer o nome sem escrevê-lo.
+    com_ctypes = {arquivo.rsplit("/", 1)[-1].removesuffix(".py") for arquivo in _CTYPES_PERMITIDO} | {"barra_janela"}
+    achados = set()
+
+    def por_texto(no, nomes):
+        for nome in map(_texto_constante, nomes):
+            if nome in _NOMES_EMPRESTADOS:
+                achados.add((no.lineno, f"usa {nome} por outro nome"))
+
+    for no in nos:
+        if isinstance(no, ast.Attribute):
+            if no.attr in _NOMES_EMPRESTADOS:
+                achados.add((no.lineno, f"usa {no.attr} por outro nome"))
+        elif isinstance(no, ast.ImportFrom):
+            modulo = (no.module or "").rsplit(".", 1)[-1]
+            if no.level == 0 and (no.module or "").split(".")[0] == "ctypes":
+                continue      # o import do próprio `ctypes` já é achado (e é o que as exceções liberam)
+            for alias in no.names:
+                if alias.name in _NOMES_EMPRESTADOS:
+                    achados.add((no.lineno, f"importa {alias.name} por outro nome"))
+                elif alias.name == "*" and modulo in com_ctypes:
+                    achados.add((no.lineno, f"importa tudo de {modulo}"))
+        elif isinstance(no, ast.Subscript):
+            por_texto(no, [no.slice])          # __globals__["ctypes"], vars(m)["ctypes"], d["ctypes"]
+        elif isinstance(no, ast.MatchClass):
+            for nome in set(no.kwd_attrs) & _NOMES_EMPRESTADOS:
+                achados.add((no.lineno, f"usa {nome} por outro nome"))
+        elif isinstance(no, ast.Call):
+            funcao = no.func.id if isinstance(no.func, ast.Name) else no.func.attr if isinstance(no.func, ast.Attribute) else ""
+            # `_bibliotecas` só nas chamadas que devolvem o valor: os testes usam `patch.object(x, "_bibliotecas")`.
+            pega = funcao in ("getattr", "get", "__getattribute__")
+            por_texto(no, [a for a in no.args if pega or _texto_constante(a) != "_bibliotecas"])
+    return achados
+
+
 def _achados_r1(texto, memoria=None):
     """(linha, descrição) dos usos proibidos. Levanta _NaoAnalisado se não der."""
     if not _GATILHOS_R1.search(unicodedata.normalize("NFKC", texto)):
@@ -918,6 +985,7 @@ def _achados_r1(texto, memoria=None):
     achados |= _achados_de_uso(
         nos, apelidos, _modulo_proibido, _proibido_no_modulo, _NOMES_PROIBIDOS
     )
+    achados |= _achados_de_emprestimo(nos)
     return sorted(achados)
 
 
@@ -1609,7 +1677,19 @@ def auditar(raiz=None):
         memoria_da_arvore = {}  # a R1 e a R4 dividem a árvore do arquivo
         if python:
             lidos["py"] += 1
-            if not utf8:
+            estranha = _codificacao_estranha(texto)
+            if estranha:
+                # Antes do filtro rápido: o código escondido não aparece no texto que a auditoria lê.
+                if _eh_da_teia(relativo):
+                    teia["arquivos"].append(_limpo(relativo))
+                    teia["usos"] += 1
+                else:
+                    achados.append(("R1", relativo, estranha[0],
+                                    f"declara a codificação {estranha[1]}, que não é UTF-8"))
+                avisar(f"{_limpo(relativo)}: codificação que não é UTF-8 (R1 não verificada)", ("R1",))
+                if _no_escopo_r4(relativo):
+                    avisar(f"{_limpo(relativo)}: codificação que não é UTF-8 (R4 não verificada)", ("R4",))
+            elif not utf8:
                 avisar(
                     f"{_limpo(relativo)}: não é UTF-8 (R1 não verificada)", ("R1",)
                 )

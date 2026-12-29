@@ -99,6 +99,14 @@ de teste não é achado.
   módulo dela). O nome só é dispensado se existir na raiz ou na pasta de quem importa. Em `teia/`, os usos da R1 saem
   numa contagem própria: são experimentos rodados à mão ou no CI.
 
+`ctypes` por outro módulo (29/12/2026): as exceções fechadas não se emprestam. `ctypes`, `wintypes` e `_bibliotecas`
+são achado como atributo, em `from x import`, como texto em `[...]`, em `getattr`, `get` ou `__getattribute__` e em
+`match`; `import *` de um módulo com exceção também. Limite: passa o nome escrito em f-string ou dentro de um texto
+maior (`operator.attrgetter("m.ctypes")`, `pkgutil.resolve_name`, `mock.patch("m.ctypes")`).
+
+Codificação (29/12/2026): um `.py` que declara nas duas primeiras linhas algo que não é UTF-8 é achado da R1 e fica
+com R1 e R4 não verificadas, porque o Python leria um código diferente do que a auditoria lê.
+
 **R2 — formato de chave de API** (todos os arquivos lidos, como texto).
 
 - R2a: prefixos conhecidos, com o comprimento de uma chave real: Groq `gsk_…`, Tavily `tvly-…`, Jina

@@ -138,6 +138,8 @@ Cada item abaixo é o resumo; o texto completo (limites, versões, exceções) f
 - Guardião por botão (22h): na janela do guardião, `s`, `sim` e a frase (dois botões) são dados por botão; só autoriza clique que o Windows
   diz vir de um aparelho de verdade, nunca clique simulado, mensagem de programa ou teclado. `ctypes` em `guardiao/janela_windows.py` é exceção
   fechada (só a própria janela).
+- Janela do PC (012): `ctypes` em `barra_janela.py` é exceção fechada (`dwmapi.DwmSetWindowAttribute`, só a cor da barra de título
+  das janelas do próprio programa; a auditoria exige o código exato).
 - Celular (22i): com celular cadastrado por administrador, a pergunta do guardião também vai cifrada ao app; só a assinatura da digital autoriza,
   um pedido por vez, por 120 s (é a exceção à regra do modo local: o texto do pedido sai cifrado). Quem leva (o QUANTUM, a ponte) não consegue autorizar; o guardião segue sem rede.
 - Janela (T30 fase 2): aprovar é digitar; só o portão abre a janela de autorização; o campo de conversa

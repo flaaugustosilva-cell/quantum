@@ -854,8 +854,11 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         return "break"
 
     def pintar_barra(uma):
-        uma.update_idletasks()  # antes disso o Windows ainda não criou a moldura
-        barra_janela.pintar(uma, tema.cores["fundo"], tema.cores["texto"], tema.nome == "escuro")
+        try:  # é enfeite: não pode interromper a autorização nem a abertura
+            uma.update_idletasks()  # antes disso o Windows ainda não criou a moldura
+            barra_janela.pintar(uma, tema.cores["fundo"], tema.cores["texto"], tema.nome == "escuro")
+        except tk.TclError:
+            pass
 
     def trocar_tema():
         tema.alternar()
@@ -1733,7 +1736,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         botao_menu.pack(side="left")
         menus.append(botao_menu)
     botao_tema.config(text="Tema claro" if tema.nome == "escuro" else "Tema escuro", command=trocar_tema)
-    pintar_barra(raiz)
+    raiz.after_idle(pintar_barra, raiz)  # depois de minimizar, no modo --sempre: a janela não pisca
     def mostrar_como_entendi():
         texto = escrito_no_campo.get()
         frase = ""

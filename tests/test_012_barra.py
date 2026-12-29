@@ -1,5 +1,6 @@
 """A barra de título na cor do tema: só a própria janela, só cor, e a exceção da auditoria não se alarga."""
 
+import ast
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -55,9 +56,15 @@ class TestExcecaoFechada(unittest.TestCase):
                 self.assertFalse(AC._so_pinta_barra(ruim))
 
     def test_so_a_janela_usa_o_modulo(self):
-        usam = [p.name for p in RAIZ.glob("*.py")
-                if p.name != "barra_janela.py" and "import barra_janela" in p.read_text(encoding="utf-8-sig")]
-        self.assertEqual(usam, ["janela.py"])
+        usam = set()
+        for pasta in (".", "guardiao", "ferramentas"):
+            for caminho in (RAIZ / pasta).glob("*.py"):
+                for no in ast.walk(ast.parse(caminho.read_text(encoding="utf-8-sig"))):
+                    nomes = [a.name for a in no.names] if isinstance(no, ast.Import) else \
+                        [no.module] if isinstance(no, ast.ImportFrom) else []
+                    if "barra_janela" in nomes:
+                        usam.add(caminho.name)
+        self.assertEqual(usam, {"janela.py"})
 
 
 if __name__ == "__main__":

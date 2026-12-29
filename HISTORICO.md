@@ -1,6 +1,6 @@
 ## 29/12/2026 · 012 · Claude
 
-- **QUANTUM 1.9 (só no ramo)** · Chamado "Quantum" só fala o que o núcleo declara público (A12.1); frase de aula não vira comando de tela (A12.2); "Pronto" só com a escuta aberta; aviso "Só na tela". Previsto 80–90%: feito, com um vazamento menor achado pela revisão Opus e corrigido. Faixa branca e permissão de publicar aguardam o Flavio. [Relatório](docs/rodadas/012-claude/RELATORIO.md).
+- **QUANTUM 1.9 (só no ramo)** · Chamado "Quantum" só fala o que o núcleo declara público (A12.1); frase de aula não vira comando de tela (A12.2); "Pronto" só com a escuta aberta; aviso "Só na tela". Previsto 80–90%: feito, com um vazamento menor achado pela revisão Opus e corrigido. Com o sim do Flavio: barra de título na cor do tema (exceção fechada de `ctypes`) e condições para publicar e instalar. [Relatório](docs/rodadas/012-claude/RELATORIO.md).
 
 ## 29/12/2026 · Plano Mestre 7.0
 

@@ -34,7 +34,7 @@ registre os níveis como não medidos. Responda às seis perguntas do plano com 
 
 ## Pendências do Flavio
 
-Faixa branca da janela (exceção nova de `ctypes` na auditoria); repositório privado; frase do verificador para
+Repositório privado; frase do verificador para
 integrar. Em 29/12 o Flavio confirmou publicar e instalar versões prontas sem nova pergunta, **desde que não haja achado
 crítico ou alto em aberto**, revogável por “volte a pedir autorização” (`docs/evolucao.md`). A 1.9 não está instalada: a voz por chamada da 1.8 instalada continua com o risco.
 

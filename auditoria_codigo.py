@@ -751,7 +751,7 @@ from ctypes import wintypes
 
 
 def pintar(janela, fundo, texto, escura):
-    \"\"\"Pinta a barra de título de uma janela do Tk. Devolve False se o Windows não deixar, e nada muda.\"\"\"
+    \"\"\"Pinta a barra de título de uma janela do Tk. Devolve False se o Windows recusar algum dos três ajustes.\"\"\"
     try:
         dwmapi = ctypes.WinDLL("dwmapi")
         alca = wintypes.HWND(int(janela.wm_frame(), 16))

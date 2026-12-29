@@ -15,7 +15,7 @@ copiado sem alteração no commit `6c27781`. **Ramo:** `claude/rodada-012`, só 
 | A12.2 (médio): "Clique no gráfico para interpretar os dados" | Virava comando de tela e era recusado na fila do celular. | Segue para a conversa. |
 | "Pronto: pode me chamar" | Aparecia antes de saber se a voz estava instalada. | Só com a escuta aberta e os arquivos de fala presentes. |
 | Aviso na conversa | Nenhum. | "🔒 Só na tela" quando a resposta não é lida de longe. |
-| Faixa branca no topo | Barra de título do Windows. | **Não mudou.** Depende de uma decisão sua (abaixo). |
+| Faixa branca no topo | Barra de título do Windows. | Barra na cor do tema, claro e escuro, na janela principal e na de autorização (autorizado em 29/12). |
 
 Imagens, com dados fictícios: [antes](antes.png) e [depois](depois.png). No "antes" a tela é igual à de hoje, e o
 roteiro registrou que a senha fictícia **seria dita**. No "depois", só "Está na tela".
@@ -130,11 +130,20 @@ freio e auditoria não mudaram.
 3. Fila com cancelamento, perda de conexão e retorno: sem duplicar e sem autorizar sozinho.
 4. Os três achados baixos da auditoria.
 
-## Decisões suas
+## Barra de título (depois do "sim" do Flavio)
 
-1. **Faixa branca:** permitir uma chamada nova do Windows (`dwmapi.DwmSetWindowAttribute`, só na própria janela, só
-   cor da barra), com a exceção fechada correspondente na auditoria do código. Recomendo sim.
-2. **Repositório:** está público. Volte-o a privado; só então envio o ramo e abro o PR.
+Exceção fechada nova: `barra_janela.py` chama só `dwmapi.DwmSetWindowAttribute`, com três atributos de cor, e a
+auditoria exige o código exato. O aviso pequeno de "já está aberto" segue com a barra padrão.
+
+Segunda revisão independente (Opus, alto, só leitura): sem crítico nem alto. Corrigidos: erro do Tk ao pintar não
+interrompe mais a autorização; a pintura da abertura espera a janela minimizar; o teste de quem usa o módulo ficou
+mais forte. **Abertos (médios, anteriores a esta mudança, valem para toda a auditoria):** (M1) `ctypes` alcançável por
+outro módulo, como `barra_janela.ctypes`; (M2) uma linha de codificação no topo do arquivo engana a comparação
+exata. Os dois pedem tarefa própria. Não conferido no PC: piscada ao abrir com `--sempre`.
+
+## Decisão sua
+
+**Repositório:** está público. Volte-o a privado; só então envio o ramo e abro o PR.
 
 ## Como testar e voltar atrás
 

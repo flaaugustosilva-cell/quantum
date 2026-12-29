@@ -980,7 +980,7 @@ class TestTarefa4gEscolhaLocalSempreAtiva(BaseModoAutomatico):
 
         # Força decidir_rota a simular retorno de PORTA_NUVEM mesmo com automático desligado
         # (se tirar a trava 'and self.estado_automatico.ligado' de main.py, este teste falha)
-        with patch("main.decidir_rota", return_value=(PORTA_NUVEM, "profundidade científica")):
+        with patch("caminho_modelo.decidir_rota", return_value=(PORTA_NUVEM, "profundidade científica")):
             canal.saida.clear()
             canal.perguntas.clear()
             nucleo.processar("Explique em detalhes por que o céu é azul?")

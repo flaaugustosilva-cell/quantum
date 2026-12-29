@@ -252,7 +252,7 @@
       <div class="es-terms">${DOCS.map(d => `<div class="es-term"><b>${d.numero} — ${esc(d.titulo)}</b><small>${esc(d.versao)} · ${fmtDate(d.data)} · ${esc(d.estado)}</small><span>${esc(d.resumo)}</span></div>`).join('')}</div>
       <p class="es-muted">Documentos em versão proposta não são normas aprovadas. Quando houver aprovação formal, o estado muda aqui.</p></details></div>`;
   }
-  function viewRetomada() {
+  function viewRetomada(comEtapa = false) {
     // Etapa 03: com a trilha, "Continuar" leva à próxima etapa do percurso (o estudo recomeça em M01.U01).
     const cont = PC && PC.lista().length ? PC.continuar() : null;
     if (!cont && (!SIT || !SIT.retomada)) return '';
@@ -260,6 +260,14 @@
     const cod = r.unidade || 'M01.U03';
     const doc = unidadeDoc(cod);
     if (!doc) return '';
+    const info = comEtapa && cont && PC.retomada(cod), aula = aulasDe(cod)[0];
+    const faixa = info && info.total ? `<div class="up-retomar">
+      <div class="up-ritmo" aria-hidden="true">${info.etapas.map(e =>
+        `<i class="${e.estado === 'concluida' ? 'feita' : e.estado === 'disponivel' ? 'atual' : ''}"></i>`).join('')}</div>
+      <strong>${info.proximo ? `Etapa ${info.etapa} de ${info.total} · ${esc(info.proximo.duracao)} min` : 'Percurso concluído'}${info.piloto ? ' · Piloto' : ''}</strong>
+      ${info.proximo ? `<div>${esc(info.proximo.titulo)}</div>` : ''}
+      ${aula ? `<button class="up-aula" data-es="aula-abrir" data-v="${esc(aula.id)}">Ver aula</button>` : ''}
+    </div>` : '';
     return `<section class="up-hero">
       <svg aria-hidden="true" viewBox="0 0 360 210" preserveAspectRatio="xMaxYMax slice">
         <defs>
@@ -282,6 +290,7 @@
       <span class="up-label">Em estudo · ${esc(cod)}</span>
       <h2>${esc(doc.titulo)}</h2>
       <button data-es="${cont ? 'pc-continuar' : 'abrir-un'}" data-v="${cod}">Continuar <span aria-hidden="true">→</span></button>
+      ${faixa}
     </section>
     ${r.estado === 'divergente' ? `<div class="es-card"><b>Há uma divergência a confirmar.</b><ul><li>${esc(r.documentos)}</li><li>${esc(r.caderno)}</li></ul></div>` : ''}`;
   }
@@ -661,9 +670,97 @@
         ${i === 0 ? `<details class="es-details up-mod-cad"><summary>Caderno do módulo (resumo, mapa, autores, glossário)</summary>${ferramentasModulo()}</details>` : ''}
       </div></details>`;
   }
+  // Prévia da rodada 008: uma resposta vale para a fonte e a versão de onde saiu. Fica só na memória da tela:
+  // não grava progresso, nota nem estado de estudo.
+  const FONTE_ENSAIO = [null, { d: 120, t: 20 }, { d: 100, t: 20 }];
+  let fonteVersao = 1;
+  const fonteFrase = v => `Fonte F1, versão ${v}: “O carrinho percorreu ${FONTE_ENSAIO[v].d} metros em ${FONTE_ENSAIO[v].t} segundos.”`;
+  const fonteConta = v => `v = Δs/Δt = ${FONTE_ENSAIO[v].d}/${FONTE_ENSAIO[v].t} = ${FONTE_ENSAIO[v].d / FONTE_ENSAIO[v].t} m/s`;
+  const viewFonteCorpo = () => `<p class="up-fonte-texto" id="up-fonte-atual">${fonteFrase(fonteVersao)}</p>
+    ${fonteVersao === 2 ? `<div class="up-fonte-velha"><b>Superada</b> <s>${fonteConta(1)}</s><br>Saiu da versão 1. A fonte foi corrigida de 120 para 100 metros, então a conta mudou. A conta com 120 metros estava certa para a versão 1.</div>` : ''}
+    <label for="up-fonte-palpite">Qual foi a velocidade média, em m/s?</label>
+    <div class="up-fonte-linha"><input id="up-fonte-palpite" aria-describedby="up-fonte-atual" class="es-input" inputmode="decimal" autocomplete="off">
+      <button type="button" class="es-btn es-primary" data-es="fonte-conferir">Conferir</button></div>
+    <p class="up-fonte-retorno" role="status"></p>
+    <button type="button" class="es-btn es-ghost es-full" data-es="fonte-trocar">${fonteVersao === 1 ? 'Chegou uma correção da fonte' : 'Voltar à versão 1'}</button>`;
+  function conferirFonte(main) {
+    const campo = main.querySelector('#up-fonte-palpite'), saida = main.querySelector('.up-fonte-retorno');
+    const lido = /^\s*(\d{1,9}(?:,\d{1,6}|\.\d{1,2})?)\s*(?:m\s*\/\s*s)?\s*$/.exec(campo.value);
+    const certo = FONTE_ENSAIO[fonteVersao].d / FONTE_ENSAIO[fonteVersao].t;
+    saida.textContent = !lido ? 'Escreva só o número, em m/s, como 6 ou 5,5.'
+      : Number(lido[1].replace(',', '.')) === certo
+        ? `Confere: ${fonteConta(fonteVersao)} (F1, versão ${fonteVersao}). É a média do trecho, não a velocidade em cada instante.`
+        : 'Ainda não. Divida a distância percorrida pelo tempo gasto, conforme a versão atual da fonte.';
+  }
+  function praticaEvidencia(cont) {
+    const v = fonteVersao, f = FONTE_ENSAIO[v];
+    const bloco = cont.etapas.find(e => e.id === 'b1');
+    const afirmacao = bloco?.pontos.find(ponto => ponto === bloco.afirmacoes?.confirmacaoProvisoria);
+    return `<section class="es-card up-evidencia">
+      <small>M01.U03 · Bloco 1 · Aula v${esc(String(cont.versao))}</small>
+      <h2 class="es-h2">O que mudou com a correção?</h2>
+      <p>${esc(afirmacao || '')}</p>
+      <div class="up-fonte-corpo">
+        <div class="up-medidas"><span>Distância<b>${f.d} m</b></span><span>Tempo<b>${f.t} s</b></span></div>
+        ${viewFonteCorpo()}
+        <details class="es-details"><summary>A duração também mudou?</summary>
+          <p>Não. F1 informa ${f.t} s nas duas versões. A correção muda a distância e a velocidade média. Ela não mostra se a velocidade foi constante.</p>
+        </details>
+      </div>
+      <small>Exemplo fictício em linha reta, sem retorno. Sem nota ou mudança no progresso.</small>
+    </section>`;
+  }
+  function viewInicio2027() {
+    return `<section class="es-card up-inicio2027" aria-labelledby="up-inicio-titulo">
+      <p class="up-inicio-data"><time datetime="2027-01-04">Segunda-feira, 4 de janeiro de 2027</time> · 30 min</p>
+      <h2 id="up-inicio-titulo">Raciocínio crítico na prática</h2>
+      <p>Aprenda a separar o que os dados mostram da explicação que damos para eles.</p>
+      <details>
+        <summary>Primeira sessão</summary>
+        <ol class="up-inicio-passos">
+          <li>Em 5 min, escreva o que faria você acreditar que estudar em dupla melhora a nota.</li>
+          <li>Em 10 min, leia M01.U03 e compare as duas versões da fonte da atividade.</li>
+          <li>Em 10 min, resolva os três níveis abaixo. Escreva sua resposta antes de abrir a correção.</li>
+          <li>Em 5 min, pratique a síntese em outro idioma.</li>
+        </ol>
+        <button type="button" class="es-btn es-ghost" data-es="abrir-un" data-v="M01.U03">Abrir M01.U03 · Conhecimento confiável</button>
+        <p>Exemplo fictício. A turma pôde escolher como estudar. Quem estudou em dupla teve média 8. Quem estudou só teve média 6.</p>
+        <details><summary>Básico · O que foi observado?</summary>
+          <p>A diferença entre as médias foi de 2 pontos. Quem escolheu cada grupo pode ter chegado com preparo diferente.</p></details>
+        <details><summary>Intermediário · Qual hipótese alternativa explica a diferença?</summary>
+          <p>Alunos com notas anteriores mais altas podem ter preferido duplas. Compare as notas anteriores, o tempo de estudo e o acesso a materiais nos dois grupos. Essas comparações investigam fatores de confusão.</p></details>
+        <details><summary>Avançado · Como estimar um efeito causal?</summary>
+          <p>Sorteie os participantes entre as condições, mantenha o mesmo tempo e material e compare as médias de acordo com o grupo sorteado. Registre desistências e apresente a diferença estimada com um intervalo de incerteza. Explique para quais estudantes o resultado pode valer.</p></details>
+        <details><summary>Português, inglês, mandarim e Libras</summary>
+          <p>Em português, separe observação e conclusão. Em inglês, complete: <span lang="en">“The scores differ by two points. Another explanation is …”</span></p>
+          <p>Em mandarim, leia <span lang="zh-Hans">证据</span> (<span lang="zh-Latn">zhèngjù</span>, evidência) e use <span lang="zh-Hans">证据是什么？</span> (<span lang="zh-Latn">Zhèngjù shì shénme?</span>, “Qual é a evidência?”).</p>
+          <p>Em Libras, compare dois sinais em vídeo na área Idiomas e use seu repertório para apresentar a observação e uma explicação possível.</p></details>
+        <p class="es-muted">Em janeiro, avance de observação e hipótese (M01.U01–U03) para evidências (M01.U04), argumentação (M01.U05–U06) e um caso inédito na última semana.</p>
+      </details>
+    </section>`;
+  }
   function viewTrilha() {
-    return `${viewRetomada()}
+    return `${viewInicio2027()}
+      ${viewRetomada(true)}
+      <details class="es-card up-previa">
+        <summary><small>M01.U04 · Prévia para revisão</small>
+          <strong>Evidências e justificação</strong></summary>
+        <p>Uma turma que escolheu revisar em dupla teve média 8. Quem estudou sozinho teve média 6. A dupla causou a diferença?</p>
+        <p><b>O que sabemos?</b> As médias diferem em dois pontos. A lista de notas permite conferir a conta. Um relato de um colega, sozinho, não mostra como os grupos foram formados.</p>
+        <p><b>O que falta?</b> Talvez os alunos que já tinham notas maiores tenham preferido duplas. Compare as notas anteriores e o tempo de estudo antes de atribuir a diferença ao método.</p>
+        <details><summary>Pratique · E se as médias anteriores já fossem 8 e 6?</summary>
+          <p>A diferença já existia. Esses dados não isolam o efeito das duplas. Para testar a ideia, sorteie os grupos e use o mesmo tempo, material e prova.</p>
+        </details>
+        <p>Retome M01.U03 e procure uma observação que mudaria sua conclusão. Exemplo fictício, sem nota nem registro de progresso.</p>
+        <small>Fontes para estudo<br>OpenStax, Introductory Statistics 2e, §1.4, Experimental Design and Ethics.<br>Hernán e Robins, Causal Inference: What If (2020), cap. 3, Observational Studies.</small>
+      </details>
       ${viewPlanoHoje()}
+      <details class="es-card up-previa up-fonte">
+        <summary><small>Laboratório · Prévia para revisão</small>
+          <strong>Quando a fonte é corrigida</strong></summary>
+        <div class="up-fonte-corpo">${viewFonteCorpo()}</div>
+        <p><small>Dados fictícios, sem nota nem registro de progresso. Velocidade média: OpenStax, University Physics, vol. 1, §3.1 e §3.2.</small></p>
+      </details>
       ${C.modulos.map(viewModuloTrilha).join('')}
       <button class="es-btn es-ghost es-full" data-es="mat-unidade" data-v="">Todos os materiais</button>
       ${viewBackup()}`;
@@ -679,6 +776,7 @@
     return `<div class="es-card"><div class="es-row es-between"><span class="es-tag">${cod}</span><span class="es-badge ${cls}">${st}</span></div>
         <h2 class="es-h3">${esc(doc.titulo)}</h2><p class="es-muted">${esc(doc.modulo.codigo)} · ${esc(doc.modulo.titulo)}${aulas[0] ? ' · ' + esc(aulas[0].area) : ''}</p>
         <div class="es-row"><button class="es-btn es-ghost es-sm" data-es="fechar-un">← Trilha</button>${aulas[0] ? `<button class="es-btn es-primary es-sm" data-es="ir-aulas">Ver a aula</button>` : ''}${(unidadeConteudo(cod) || {}).idiomasAula ? `<button class="es-btn es-ghost es-sm" data-es="ir-idiomas" data-v="${esc(unidadeConteudo(cod).idiomasAula)}">Idiomas</button>` : ''}${botaoPerguntar('Perguntar sobre a unidade')}</div></div>
+      ${cod === 'M01.U03' ? praticaEvidencia(unidadeConteudo(cod)) : ''}
       <div class="es-card"><h2 class="es-h2">O mais importante</h2><ol class="es-ol">${(cu.essencial || []).map(t => `<li>${esc(t)}</li>`).join('')}</ol></div>
       ${(cu.conceitos || []).length ? `<div class="es-card"><h2 class="es-h2">Conceitos</h2><div class="es-terms">${cu.conceitos.map(([t, d]) => `<div class="es-term"><b>${esc(t)}</b><span>${esc(d)}</span></div>`).join('')}</div></div>` : ''}
       ${cu.mapa ? `<div class="es-card"><h2 class="es-h2">Mapa conceitual e relacional</h2><p class="es-muted">Proposto pelo Claude a partir da aula e das obras. Inclui autores e a ligação com outras unidades.</p>${svgMapa(cu.mapa, 'Mapa de ' + cod)}${viewMeuMapa(cod)}</div>` : ''}
@@ -931,11 +1029,13 @@
       ${tudo ? `<p class="es-text"><b>Dia concluído.</b> ${av.length ? esc(av.join(' · ')) + '.' : ''} Amanhã o plano recomeça do zero, sem atraso acumulado.</p>` : ''}
       ${avisoCopia()}</section>`;
   }
+  const VERSAO = '1.7'; // versão do App mostrada ao estudante; muda junto com docs/estado/ESTADO_ATUAL.json
   let copiaAberta = false;
   const viewBackup = () => `<details class="es-card es-details up-copia-conta" ${copiaAberta ? 'open' : ''}><summary>Cópia e Conta QUANTUM</summary><p class="es-muted">Seu progresso fica neste aparelho. Salve uma cópia antes de trocar de celular.</p>
     <div class="es-row"><button class="es-btn es-primary" data-es="backup">Salvar cópia</button><button class="es-btn es-ghost" data-es="restaurar">Recuperar de uma cópia</button></div>
     <p class="es-muted" style="font-size:.8rem;margin-top:.5rem">A cópia tem suas anotações pessoais. Guarde em lugar seguro.</p>
-    ${window.UPConta ? window.UPConta.html() : ''}</details>`;
+    ${window.UPConta ? window.UPConta.html() : ''}
+    <p class="es-muted" data-versao-app>Universidade ${VERSAO}</p></details>`;
 
   // ---------------------------------------------------------------- IDIOMAS: cartões extras nas Aulas de Idiomas
   function minutosSemana(lang) {
@@ -1074,6 +1174,9 @@
   // Tela inicial do QUANTUM: onde o estudo parou (só código e título, sem respostas nem progresso) e o atalho para abrir.
   window.UPContinuar = Object.freeze({
     atual: () => { const c = PC && PC.lista().length ? PC.continuar().cod : null, d = c && unidadeDoc(c); return d ? Object.freeze({ codigo: c, titulo: d.titulo }) : null; },
+    // Só para o desenho do cartão: posição na unidade, sem respostas. Não vai a nenhuma conversa.
+    etapa: () => { const c = PC && PC.lista().length ? PC.continuar().cod : null, r = c && PC.retomada(c);
+      return r && r.total ? Object.freeze({ etapa: r.etapa, total: r.total, estados: r.etapas.map(e => e.estado), minutos: r.proximo ? r.proximo.duracao : 0, titulo: r.proximo ? r.proximo.titulo : '' }) : null; },
     abrir: () => { if (!PC || !PC.lista().length) return; const c = PC.continuar(); S.pcUn = c.cod; S.pcPasso = c.passo; irPara('percurso'); }
   });
 
@@ -1099,6 +1202,14 @@
     else if (a === 'abrir-un') { S.unAberta = el.dataset.v; S.tab = 'caderno'; save(); render(); window.scrollTo(0, 0); }
     else if (a === 'fechar-un' || a === 'ir-trilha') { S.unAberta = ''; irPara('trilha'); }
     else if (a === 'perguntar') window.UPQ.abrir();
+    else if (a === 'fonte-conferir') conferirFonte(main);
+    else if (a === 'fonte-trocar') { // troca só o miolo: o cartão continua aberto e o foco não se perde
+      fonteVersao = fonteVersao === 1 ? 2 : 1;
+      const aula = el.closest('.up-evidencia');
+      if (aula) aula.outerHTML = praticaEvidencia(unidadeConteudo('M01.U03'));
+      else main.querySelector('.up-fonte-corpo').innerHTML = viewFonteCorpo();
+      main.querySelector('#up-fonte-palpite').focus();
+    }
     else if (a === 'todas-aulas') irPara('aulas');
     else if (a === 'aula-abrir') { const i = D.aulas.slice().reverse().findIndex(x => x.id === el.dataset.v); irPara('aulas'); mostrarAula(Math.max(0, i)); }
     else if (a === 'mat-unidade') { S.matUn = el.dataset.v; irPara('materiais'); }
@@ -1207,6 +1318,7 @@
     if (campo && campo.value.trim() !== (S.diario[diaNaTela] || '')) return;
     diaNaTela = today(); render();
   });
+  main.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'up-fonte-palpite') conferirFonte(main); });
   main.addEventListener('change', e => {
     const ei = e.target.closest('[data-esi="voz"]');
     if (ei) { S.vozVariada = ei.checked; window.__esVozVariada = S.vozVariada; save(); toastSalvo(S.vozVariada ? 'Vozes variadas ligadas.' : 'Vozes variadas desligadas.'); return; }
@@ -1258,5 +1370,13 @@
   if (S.mode === 'estudos' && S.tab === 'exercicios' && S.exSub === 'revisar') buildQueue();
   save();
   render(); injetarIdiomas();
-  window.__universidade = { S, D, C, UNIDADES, allCards, situacao, buildQueue, grade: g => grade(g), irPara: (t, s) => irPara(t, s) };
+  window.__universidade = { S, D, C, UNIDADES, allCards, situacao, buildQueue, grade: g => grade(g), irPara: (t, s) => irPara(t, s), VERSAO,
+    // Atalhos do ícone (app/consulta.js): o mesmo caminho dos botões Continuar e Revisar. Não marca nada como feito.
+    atalho: qual => {
+      if (S.mode !== 'estudos') setMode('estudos');
+      if (qual === 'revisar') { S.filtro = 'all'; irPara('exercicios', 'revisar'); return; }
+      if (PC && PC.lista().length) window.UPContinuar.abrir(); else irPara('trilha');
+    },
+    // Sinal do cabeçalho (app/conta.js): leva ao bloco da Conta, já aberto.
+    abrirConta: () => { copiaAberta = true; S.unAberta = ''; if (S.mode !== 'estudos') setMode('estudos'); irPara('trilha'); const d = document.querySelector('.up-copia-conta'); if (d) { d.scrollIntoView({ block: 'center' }); d.querySelector('summary').focus({ preventScroll: true }); } } };
 })();

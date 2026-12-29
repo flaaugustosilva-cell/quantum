@@ -163,7 +163,8 @@ class TestNucleo(unittest.TestCase):
         self.nucleo.processar('teia ligado')
         ctx, falso = self.modelo()
         with ctx, patch.object(teia_sugestao.Sugestor, 'sugerir', side_effect=RuntimeError('x')):
-            self.assertTrue(self.nucleo.processar('Mostra o seu status.'))
+            # uma frase de conversa (desde a rodada 010, "mostra o seu status" já é o comando `status`)
+            self.assertTrue(self.nucleo.processar('Como anda a sua disposição hoje?'))
         falso.assert_called_once()
 
     def test_conversa_nao_mostra_nada(self):

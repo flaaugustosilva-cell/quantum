@@ -368,7 +368,7 @@ class TestPrivacidadePorProvider(BaseMemoriaReal):
             [
                 "Meu nome é Joana Prado",
                 "usar nuvem",
-                "O que você sabe sobre mim?",
+                "Você se lembra do meu nome?",  # "o que você sabe sobre mim?" agora nem vai ao modelo
             ],
             provedor="local",
         )
@@ -383,9 +383,17 @@ class TestPrivacidadePorProvider(BaseMemoriaReal):
             "local",
         )
 
+    def test_o_que_voce_sabe_sobre_mim_responde_no_pc_sem_modelo(self):
+        engine, _ = self.executar_main(
+            ["O que você sabe sobre mim?"],
+            fatos={"usuario": {"nome": "Nome legado privado"}, "quantum": {"nome": "QUANTUM"}},
+        )
+
+        self.assertEqual(engine.contextos, [])  # os fatos saem só na tela: nada vai à nuvem nem ao modelo
+
     def test_fato_ollama_nuvem_pode_ser_usado_no_contexto_ollama_nuvem(self):
         engine, _ = self.executar_main(
-            ["Meu nome é Joana Prado", "O que você sabe sobre mim?"],
+            ["Meu nome é Joana Prado", "Você se lembra do meu nome?"],
         )
 
         contexto = engine.contextos[-1][1]
@@ -393,7 +401,7 @@ class TestPrivacidadePorProvider(BaseMemoriaReal):
 
     def test_fato_legado_sem_origem_nao_chega_ao_ollama_nuvem(self):
         engine, _ = self.executar_main(
-            ["O que você sabe sobre mim?"],
+            ["Você se lembra do meu nome?"],
             fatos={
                 "usuario": {"nome": "Nome legado privado"},
                 "quantum": {"nome": "QUANTUM"},

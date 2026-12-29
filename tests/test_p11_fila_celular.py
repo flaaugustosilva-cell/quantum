@@ -54,6 +54,11 @@ class TestBloqueio(unittest.TestCase):
                      "sintetizar nuvem 1 2", "Sair", "sair.", "fila.", "FILA", "tela agora", "propor melhorias"):
             self.assertIsNone(F.pedido_valido(ruim, PROIBIDOS), ruim)
 
+    def test_pedido_comum_de_tela_e_barrado(self):
+        for ruim in ("clique em Arquivo", "abra o Chrome", "Por favor, abra o Bloco de Notas e escreva oi",
+                     "digite Olá no campo Nome"):
+            self.assertIsNone(F.pedido_valido(ruim, PROIBIDOS), ruim)
+
     def test_permitidos(self):
         for bom in ("criar nota resumo_u03", "Criar nota x", "wikipedia Popper", "o que é falseabilidade?",
                     "pesquisar Kuhn paradigmas"):

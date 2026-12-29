@@ -76,10 +76,11 @@ PROIBIDOS = frozenset({
     "teia guardar ligado", "teia guardar desligado", "teia pedidos", "teia pedidos apagar tudo", "usar local", "usar nuvem",
     "usar groq", "usar automatico", "usar modelo", NOME_DO_COMANDO, "sugerir frase",
     "biblioteca buscar", "biblioteca busca",  # item 18: fora do prompt medido; só leitura, digitado pelo Flavio
+    "ensaio fontes",  # rodada 008: roteiro fictício, fora do prompt medido
     "fila",  # P11: lê pedidos do celular (só digitado pelo Flavio)
     "tela",  # P10: envia uma captura da tela para fora do PC (só digitada pelo Flavio)
     "conferir auditoria",  # 22c: fora do prompt medido; só leitura, digitado pelo Flavio
-    "agir", "agir janela", "agir botoes", "agir tarefa", "agir ensaio", "agir liberar",
+    "agir", "agir janela", "agir botoes", "agir programas", "agir programa", "agir tarefa", "agir ensaio", "agir liberar",
     "agir fim",  # P12: age na tela (só digitado pelo Flavio)
 })
 

@@ -95,7 +95,7 @@ PROGRAMAS_PROIBIDOS = frozenset({
     "keepass", "keepassxc", "bitwarden", "1password", "lastpass", "dashlane", "enpass", "nordpass", "proton pass",
     "protonpass", "roboform",
 })
-_PREFIXOS_PROIBIDOS = ("python", "ubuntu", "conemu", "mobaxterm", "pycharm", "idea64", "idea32", "powershell")
+PREFIXOS_PROIBIDOS = ("python", "ubuntu", "conemu", "mobaxterm", "pycharm", "idea64", "idea32", "powershell")
 
 INSTRUCOES = (
     "Esta imagem é uma captura da tela do meu computador (Windows), feita agora a meu pedido. "
@@ -155,7 +155,7 @@ def programa_proibido(dono):
     programa = str(dono["programa"])
     nome = programa.casefold().strip()
     nome = nome[:-4] if nome.endswith(".exe") else nome
-    if nome in PROGRAMAS_PROIBIDOS or nome.startswith(_PREFIXOS_PROIBIDOS) or bloqueado(nome):
+    if nome in PROGRAMAS_PROIBIDOS or nome.startswith(PREFIXOS_PROIBIDOS) or bloqueado(nome):
         return f"é do programa {programa}, onde o QUANTUM não age"
     return None
 
@@ -484,6 +484,13 @@ class AgenteTela:
         if not resposta.get("executada"):
             return f"Nenhuma janela escolhida. ({resposta.get('erro') or 'recusada'})"
         janela = resposta.get("resultado") or {}
+        aviso = self.aceitar_janela(janela)
+        if aviso:
+            return aviso
+        return f"Janela escolhida: «{self.janela['titulo']}» ({self.janela['programa']}). Agora use: agir <o que você quer fazer>."
+
+    def aceitar_janela(self, janela):
+        """Guarda a janela {"id", "titulo", "dono"} como escolhida, ou devolve por que não. As mesmas recusas para `agir janela` e `agir programa`."""
         titulo = str(janela.get("titulo", ""))
         if not janela.get("id") or not titulo.strip():
             return "A janela em frente não tem título: escolha outra."
@@ -502,7 +509,7 @@ class AgenteTela:
             return f"Janela recusada: {motivo}. Escolha outra com agir janela."
         self.janela = {"id": int(janela["id"]), "titulo": titulo, "programa": str(dono["programa"]),
                        "processo": int(dono["processo"])}
-        return f"Janela escolhida: «{titulo}» ({dono['programa']}). Agora use: agir <o que você quer fazer>."
+        return ""
 
     def ler_nomes(self, portao, abertas=False):
         """(resultado, "") ou (None, aviso), pela porta."""

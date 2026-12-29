@@ -197,6 +197,11 @@ _PADRAO_BUSCAR_EXP = re.compile(
 # Padrões de Nível 2 (Sai da máquina - rede)
 # ------------------------------------------------------------
 
+# Sem "pesquisar": `pesquisar <consulta>` é o comando exato (Tavily) e não muda de destino.
+_PADRAO_WIKIPEDIA_NO_FIM = re.compile(
+    r"^(?:pesquis(?:e|a)|procur(?:ar|e|a)|busc(?:ar|a)|busque|vej(?:ar|a)|consult(?:ar|e))\s+(?P<termo>.+?)\s+na\s+wikip[eê]dia$"
+)
+
 _PADROES_WIKIPEDIA = (
     # "o que a wikipédia diz sobre X?", "o que diz a wikipedia sobre X?"
     re.compile(
@@ -227,9 +232,75 @@ _PADRAO_LER = re.compile(
     r"^(?:leia|ler|acesse|acessar)\s+(?:a\s+p[aá]gina|o\s+link|o\s+artigo|o\s+site)?\s*(?:em\s+)?(?P<link>https?://\S+)$"
 )
 
+# "pesquise na internet X" e "procure X no google": as duas ordens, com o verbo do jeito que se fala.
+_VERBO_PESQUISAR = r"(?:pesquis(?:ar|e|a)|procur(?:ar|e|a)|busc(?:ar|a)|busque)"
+# "no Google Drive/Agenda/Chrome..." é um programa ou serviço, não uma busca na web.
+_ONDE_PESQUISAR = r"(?:na\s+internet|na\s+web|na\s+rede|no\s+google(?!\s+(?:drive|agenda|docs|fotos|maps|chrome|keep|meet|planilhas)\b))"
 _PADRAO_PESQUISAR = re.compile(
-    r"^(?:pesquis(?:ar|e)|procur(?:ar|e)|busc(?:ar|a))\s+(?:na\s+internet|na\s+web|na\s+rede)\s*(?:sobre|de|por)?\s+(?P<consulta>.+)$"
+    rf"^{_VERBO_PESQUISAR}\s+{_ONDE_PESQUISAR}\s*(?:sobre|de|por)?\s+(?P<consulta>.+)$"
 )
+# "pesquisa científica na internet" e "busca por privacidade na internet" são assunto, não pedido.
+_NOME_NAO_VERBO = r"(?!(?:pesquisa|busca)\s+(?:cientifica|academica|bibliografica|escolar|quantitativa|qualitativa|operacional|por)\b)"
+_PADRAO_PESQUISAR_NO_FIM = re.compile(rf"^{_NOME_NAO_VERBO}{_VERBO_PESQUISAR}\s+(?P<consulta>.+?)\s+{_ONDE_PESQUISAR}$")
+
+
+# ------------------------------------------------------------
+# Fato atual (tarefa 8, rodada 004): a resposta muda com o tempo
+# ------------------------------------------------------------
+
+_FATO_ATUAL_FORA = re.compile(
+    # quem pediu para não pesquisar; assunto pessoal (não é da internet); relógio; ano já passado
+    r"\b(?:sem\s+(?:pesquis\w+|internet|buscar)|offline|eu|meus?|minhas?|noss[oa]s?|voces?|seus?|suas?"
+    r"|que\s+(?:dia|horas?)|data\s+de\s+hoje|me|mim|comigo|nos|a\s+gente|mae|pai|filh[oa]s?|irma[os]?|espos[oa]|marido|namorad[oa]"
+    r"|senhas?|remedios?|dose|medic[oa]s?|exames?|consulta|valor\s+atual\s+de\s+um\w*|1\d{3}|200\d|201\d)\b"
+)
+_PERGUNTA = r"(?:e\s+)?(?:quem|qual|quais|quanto|quantos|quantas|quando|onde(?!\s+esta\b)|como\s+(?:esta|estao|anda|ficou)|o\s+que\s+(?:aconteceu|esta\s+acontecendo)|vai|houve|saiu|sai|tem|havera)\b"
+_DIA = r"(?:hoje|ontem|amanha|agora|neste\s+momento)"
+# "última" e "próxima" sozinhas não bastam: a última letra do alfabeto não muda.
+_NOVIDADE = (
+    r"(?:noticias?|vers(?:ao|oes)|jogos?|partidas?|corridas?|eleic(?:ao|oes)|eclipses?|premios?|copa|olimpiadas?|miss(?:ao|oes)"
+    r"|lancamentos?|filmes?|series?|episodios?|atualizac(?:ao|oes)|feriados?|resultados?|pesquisas?|descobertas?|enem|vestibular)"
+)
+_MOMENTO = (
+    rf"\b(?:{_DIA}|atual|atuais|atualmente|est[ea]\s+(?:semana|mes|ano)|mais\s+nov[oa]s?|(?:mais\s+)?recentes?"
+    rf"|(?:ultim|proxim)[oa]s?\s+{_NOVIDADE}|202[5-9]|203\d"
+    r"|n?[oad]e?\s+(?:domingo|segunda-feira|terca-feira|quarta-feira|quinta-feira|sexta-feira|sabado))\b"
+)
+_CARGO = (
+    r"(?:e|sao)\s+(?:[oa]s?\s+)?(?:presidente|vice-presidente|governador\w*|prefeit[oa]|ministr[oa]|papa|(?:rei|rainha)\s+d[aoe]"
+    r"|ceo|tecnico|treinador\w*|campea|campeao|recordista|primeir[oa]-ministr[oa])\b"
+)
+_ASSUNTO = (
+    r"(?:cotacao|taxa\s+(?:selic|de\s+juros|de\s+desemprego)|salario\s+minimo|previsao\s+d(?:o\s+tempo|e\s+chuva)|placar"
+    r"|preco\s+d[aoe]s?\s+(?:gasolina|etanol|diesel|dolar|euro|ouro|petroleo|bitcoin|gas|carne|arroz|cafe))"
+)
+_PADROES_FATO_ATUAL = (
+    re.compile(rf"^{_PERGUNTA}.*{_MOMENTO}"),
+    re.compile(rf"^quem\s+{_CARGO}"),
+    re.compile(rf"^(?:qual|quais|quanto|como\s+esta|tem)\b.*\b{_ASSUNTO}"),
+    re.compile(r"^quanto\s+(?:custa|esta|vale)\s+(?:[oa]s?\s+|um[a]?\s+)?(?:dolar|euro|libra|bitcoin|ouro|gasolina|etanol)\b"),
+    re.compile(r"^vai\s+(?:chover|fazer\s+(?:frio|calor|sol)|nevar)\b"),
+    re.compile(r"^(?:ultimas\s+)?noticias\s+(?:sobre|de|do|da)\b"),
+)
+
+
+def pergunta_de_fato_atual(entrada) -> bool:
+    """True se a pergunta parece pedir algo que muda com o tempo (cargo, preço, clima, notícia, versão).
+
+    Só reconhece; não pesquisa, não envia e não decide. Na dúvida é False: a pergunta segue ao modelo.
+    """
+    if not isinstance(entrada, str):
+        return False
+    texto = _limpar_pontuacao_borda(unicodedata.normalize("NFC", entrada))
+    if not texto or len(texto) > MAX_TERMO_PROPOSTA or not texto.isprintable():
+        return False
+    normalizado = " ".join(sem_acentos(texto).split())
+    if _FATO_ATUAL_FORA.search(normalizado):
+        return False
+    # Pergunta sem palavra de pergunta ("o dólar subiu hoje?"): só com o ponto de interrogação e o dia.
+    if entrada.rstrip().endswith("?") and re.search(rf"\b{_DIA}$", normalizado):
+        return True
+    return any(padrao.search(normalizado) for padrao in _PADROES_FATO_ATUAL)
 
 
 def identificar_proposta(
@@ -331,11 +402,11 @@ def identificar_proposta(
             )
 
     # 2. Sai da máquina (Nível 2)
-    for padrao in _PADROES_WIKIPEDIA:
+    for padrao in (*_PADROES_WIKIPEDIA, _PADRAO_WIKIPEDIA_NO_FIM):
         m = padrao.fullmatch(normalizado)
         if m:
-            inicio = m.start("termo")
-            termo = _limpar_pontuacao_borda(limpo[inicio:])
+            inicio, final = m.span("termo")
+            termo = _limpar_pontuacao_borda(limpo[inicio:final])
             if termo and len(termo) > MAX_TERMO_PROPOSTA:
                 return None  # longo demais: não pergunta s/n para depois recusar
             if termo:
@@ -376,10 +447,10 @@ def identificar_proposta(
                 comando_completo=f"ler {link}",
             )
 
-    m_pesq = _PADRAO_PESQUISAR.fullmatch(normalizado)
+    m_pesq = _PADRAO_PESQUISAR.fullmatch(normalizado) or _PADRAO_PESQUISAR_NO_FIM.fullmatch(normalizado)
     if m_pesq:
-        inicio = m_pesq.start("consulta")
-        consulta = _limpar_pontuacao_borda(limpo[inicio:])
+        inicio, final = m_pesq.span("consulta")
+        consulta = _limpar_pontuacao_borda(limpo[inicio:final])
         if consulta:
             return PropostaComando(
                 comando="pesquisar",

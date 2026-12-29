@@ -29,7 +29,8 @@ class TestMainUsaOGuardiao(unittest.TestCase):
 
     def montar(self, conectado):
         with patch.object(PG.PortaGuardiao, "conectar", lambda self: conectado):
-            return main._montar_porta({}, ler_terminal=lambda p: "s", arquivo_auditoria=self.auditoria)
+            return main._montar_porta({}, ler_terminal=lambda p: "s", arquivo_auditoria=self.auditoria,
+                                      riscos_esperados=None)
 
     def test_sem_a_troca_dos_testes_a_porta_e_a_do_guardiao(self):
         porta = self.montar(True)
@@ -50,7 +51,8 @@ class TestMainUsaOGuardiao(unittest.TestCase):
             nome="consultar_teste", risco="leitura_externa", executar=lambda termo: lidas.append(termo),
             simular=lambda termo: "enviaria", destino="Teste")}
         with patch.object(PG.PortaGuardiao, "conectar", lambda self: False):
-            porta = main._montar_porta(registro, ler_terminal=lambda p: "s", arquivo_auditoria=self.auditoria)
+            porta = main._montar_porta(registro, ler_terminal=lambda p: "s", arquivo_auditoria=self.auditoria,
+                                      riscos_esperados=None)
         porta._pasta = self._tmp.name                       # nenhum guardião (sem chave) nesta pasta
         self.assertEqual(porta.propor("consultar_teste", {"termo": "x"})["decisao"], "negada")
         self.assertEqual(lidas, [])
@@ -110,7 +112,7 @@ class TestTrocaSoNosTestes(unittest.TestCase):
         with patch.object(PG, "PORTA_DOS_TESTES", None), \
                 patch.object(PG.PortaGuardiao, "conectar", lambda self: False), \
                 patch.object(main, "escrever", lambda *a, **k: None):
-            porta = main._montar_porta({}, ler_terminal=None, arquivo_auditoria="x",
+            porta = main._montar_porta({}, ler_terminal=None, arquivo_auditoria="x", riscos_esperados=None,
                                        escrever_portao=saida.append, ao_interromper=lambda: avisos.append(1))
         porta._ao_interromper()
         porta._mostrar("oi")

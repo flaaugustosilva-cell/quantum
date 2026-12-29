@@ -1,5 +1,11 @@
 # QUANTUM — Backlog
 
+**[Plano Mestre 7.0](docs/evolucao.md#plano-mestre-70--evolução-e-independência)** · Rubrica I0–I8 com provas próprias para oito competências. Prepare a linha de base e leve as seis respostas à passagem. Níveis não medidos. A base técnica 6.0 permanece como referência.
+
+**012 no ramo local** · QUANTUM 1.9 corrige a voz em chamada (A12.1) e a frase de aula (A12.2). Tira a faixa branca. Falta publicar o ramo e instalar. Auditoria: fechar `ctypes` por outro módulo e a linha de codificação (médios). [Relatório](docs/rodadas/012-claude/RELATORIO.md) · [Codex 013](docs/rodadas/012-claude/PROMPT-CODEX.md).
+
+**011 em revisão** · Universidade 1.7 e Android 0.30 em código. Falta a revisão do conteúdo, conferir no aparelho e validar a migração antes da publicação. [Relatório](docs/rodadas/011-codex/RELATORIO.md) · [Claude 012](docs/rodadas/011-codex/PROMPT-CLAUDE.md).
+
 Este arquivo é o **resumo**: a ordem de trabalho e quem faz o quê. É lido inteiro a
 cada chat, por isso fica curto (**cada célula da tabela: no máximo 2 linhas**). Os detalhes de
 cada tarefa, as ideias e as trilhas de longo prazo estão em
@@ -10,6 +16,20 @@ não sejam falha crítica entram em **Depois**, lá, e não bloqueiam a tarefa a
 
 **Estado do projeto** (commits, testes, pendências e próxima ação): [`docs/estado/ESTADO_ATUAL.json`](docs/estado/ESTADO_ATUAL.json);
 resumo em [`docs/estado/CONTEXTO_ATIVO.md`](docs/estado/CONTEXTO_ATIVO.md). Leia o resumo ao retomar.
+
+## Rodadas de atualização
+
+Siga [o fluxo de rodadas](docs/regras/rodadas.md). A [rodada 001 do Codex](docs/rodadas/001-codex/RELATORIO.md)
+entregou 5a e 5b. A [rodada 002 do Claude](docs/rodadas/002-claude/RELATORIO.md) entregou a 5c e a versão 1.1, sobre o
+ramo da 001. A [003 do Codex](docs/rodadas/003-codex/RELATORIO.md) entregou a 6 sobre a 002. A [004 do Claude](docs/rodadas/004-claude/RELATORIO.md)
+entregou a janela nova, a parte simulada da 8, as Skills e a continuidade. Integrar na ordem 001, 002, 003 e 004.
+A [005](docs/rodadas/005-codex/RELATORIO.md) parte da junção (PR 47). Abertura sob demanda e retomada da aula. [Passagem para Claude](docs/rodadas/005-codex/PROMPT-CLAUDE.md).
+A [006](docs/rodadas/006-claude/RELATORIO.md) entregou a 12, a conta segura no App e os atalhos do celular. [Passagem para Codex](docs/rodadas/006-claude/PROMPT-CODEX.md).
+As indicações antigas de modelo e esforço nas tabelas são históricas. Vale o modelo e o esforço que o prompt da rodada indicar.
+
+**Prioridades permanentes do Flavio.** Em cada atualização, busque ganhos cumulativos e mensuráveis em autonomia,
+velocidade, inteligência, disco e RAM, ferramentas, redução de digitação e cliques, programação, segurança, TEIA,
+Universidade, interface e integração entre aparelhos. São doze frentes, com uma melhoria visual por rodada. Use o [guia de evolução](docs/evolucao.md) no planejamento, relatório e passagem.
 
 ## Ordem única de trabalho (nova, 14/11/2026; origem: revisão geral de 11/11/2026, seção 8)
 
@@ -50,21 +70,13 @@ pedidas pela auditoria de marco nº 2 (resta a 22g, Fase 7; as outras esperam o 
 | 1 | **Medições no PC do Flavio:** `python avaliar_verificador.py local:gemma4:e2b`; foco da janela de autorização; apagar cópias antigas da raiz (T24b); AUD2; leveza (`docs/leveza_linha_de_base.md`) | verificar / observação | 16 | sem código; decide a 15 | Flavio mede; análise: Sonnet baixo |
 | 4 | **Base do Project:** decidir o que fica nela (decisão E) | nenhuma | — | —; baixo | Feito no chat, sem código |
 
-### Fase 1 — Núcleo modular (não muda o que o QUANTUM faz)
-
-| # | Tarefa | Etapa / autonomia | Hab. | Chance / impacto | Modelo e esforço |
-|---|---|---|---|---|---|
-| 5a | **Tabela de comandos, fatia 1:** comandos simples (`status`, `ajuda`, `fatos`, `sistema`…) saem dos `if` para uma lista | todas / sem mudança | — | 70%–85%; alto, indireto | Sonnet alto; revisão Opus alto |
-| 5b | **Fatia 2:** os comandos que passam pelo portão (adiada na 02.1 com o aceite do Flavio, 11/12/2026) | todas / sem mudança | 10 | 60%–80%; alto, indireto | Sonnet alto; revisão Opus alto |
-| 5c | **Fatia 3:** o caminho do modelo (rota, plano B, verificação) vai para módulo próprio | todas / sem mudança | — | 55%–75%; alto, indireto | Sonnet alto; revisão Opus alto |
-| 6 | **Ficha única de ferramenta:** um só lugar com nome, risco, comando, ajuda e entrada do planejador; teste de hash prova que o prompt medido não mudou | decidir / sem mudança | 3, 10 | 55%–75%; alto, indireto | Sonnet alto; revisão Opus alto |
-
 ### Fase 2 — Responder com fonte
 
 | # | Tarefa | Etapa / autonomia | Hab. | Chance / impacto | Modelo e esforço |
 |---|---|---|---|---|---|
 | 7 | **Planejador ligado por padrão** e medir o tempo que soma por frase. **Parada** (decisão A) | compreender→decidir / proposta | 3 | 75%–90%; alto | Sonnet médio; revisão Opus alto |
-| 8 | **Fato atual vira proposta de pesquisa:** caso novo no roteiro; meta 90% em 2 rodadas | investigar / proposta | 6 → nível 2 | 55%–75%; alto | Sonnet médio; Flavio mede |
+| 8 | **Fato atual vira proposta de pesquisa:** código e casos feitos na 004 (simulado). Falta medir o Bloco G do roteiro; meta 90% em 2 rodadas | investigar / proposta | 6 → nível 2 | 55%–75%; alto | Sonnet médio; Flavio mede |
+| 8b | **Habilidades do QUANTUM, etapa H1** (`docs/skills/habilidades-do-quantum.md`): grupos de fichas, sem comando novo. Só depois de integrar 003 e 004 | compreender / proposta | 3 | 75%–90%; médio | Modelo mais capaz |
 | 9 | **`analisar` local com saída estruturada** (T21l; desenho em `docs/t21l_desenho_saida_estruturada.md`). Se reprovar 3 vezes, a via passa a ser a 10 | compreender / observação | 4 local → nível 2 | 40%–60%; alto | Sonnet alto; revisão Opus alto |
 | 10 | **`analisar nuvem` com s/n** no lugar da frase longa, só texto público. **Parada** (decisão B) | agir / execução autorizada | 6, 8 | 70%–85%; alto | Desenho Opus alto; código Sonnet médio |
 | 11 | **`ler` como fonte do `analisar` local** (parte B de `docs/item11_ler_no_analisar.md`; a parte A, limpeza do PDF, está feita). Espera a medição da 9 | compreender / observação | 7 → nível 2 | 50%–70%; médio a alto | Desenho Opus alto; código Sonnet alto |
@@ -73,9 +85,8 @@ pedidas pela auditoria de marco nº 2 (resta a 22g, Fase 7; as outras esperam o 
 
 | # | Tarefa | Etapa / autonomia | Hab. | Chance / impacto | Modelo e esforço |
 |---|---|---|---|---|---|
-| 12 | **Limite de tamanho por mensagem no contexto**, com aviso ao cortar | compreender / observação | 17 | 85%–95%; baixo a médio | Sonnet médio |
 | 13 | **Fatos e preferências além do nome:** `lembre que …`, `esqueça …`; origem e data; só no contexto local. **Parada** (decisão D) | aprender / execução autorizada | 17 | 65%–80%; alto | Desenho Opus alto; código Sonnet alto |
-| 14 | **Memória relevante:** buscar perguntas antigas parecidas com resposta verificada, no contexto local, marcadas "não é fato" (`docs/item14_memoria_relevante.md`). Antes: contar no PC, 12 e 16; com menos de 20 pares, a 15 vem antes | aprender / proposta | 17, 18 | 45%–65%; médio a alto | Desenho Opus alto; código Sonnet alto |
+| 14 | **Memória relevante:** buscar perguntas antigas parecidas com resposta verificada, no contexto local, marcadas "não é fato" (`docs/item14_memoria_relevante.md`). Antes: contar no PC (12 e 16 feitas); com menos de 20 pares, a 15 vem antes | aprender / proposta | 17, 18 | 45%–65%; médio a alto | Desenho Opus alto; código Sonnet alto |
 
 ### Fase 4 — Verificar o modo local
 
@@ -105,7 +116,6 @@ Chances são julgamento, com poucos casos parecidos no histórico.
 | 21 | **Auditoria encadeada no portão** (o guardião já tem): cada linha leva o hash da anterior; comando `conferir auditoria`; evento "aprovada" (desenho em `docs/item21_auditoria_encadeada.md`; inclui a origem "delegação" nas respostas, achado B5; a fase 2 muda o guardião e pede preparar a conta isolada de novo). **Parada** (muda `autorizacao.py`) | verificar / observação | 10 | 75%–85%; médio | Desenho e revisão Opus alto; código Sonnet médio |
 | 22g | **Aprovação fora do alcance do teclado** (A1, M9; desenho em `docs/item22g_aprovacao_fora_do_teclado.md`). **Parada** | decidir / execução autorizada | 10 | 40%–65%; alto | Código e revisão Opus alto |
 
-**Sequência sugerida:** `1 → 2 → 3 → 5a → 5b → 7 → 8 → 5c → 13` (uma tarefa de núcleo, depois uma de capacidade).
 
 **Decisões do Flavio pendentes (recomendação entre parênteses):** A planejador ligado por padrão (sim; tarefa 7).
 B `analisar nuvem` com s/n (sim, com desenho Opus e regra nova; tarefa 10). C conferir na nuvem a resposta do modo
@@ -113,7 +123,7 @@ local quando a pergunta passa no porteiro (sim, só com `usar automatico` ligado
 preferências além do nome (sim, só por comando explícito e só no modo local; tarefa 13). E o que fica na base do
 Project (só visão; tirar código e testes; tarefa 4). F experiências influenciarem propostas (depois da 13).
 
-**Não fazer agora:** comandos novos antes da 5a; execução de código, multiagente, voz, servidor remoto e ajuste
+**Não fazer agora:** comandos novos antes de integrar a 5a; execução de código, multiagente, voz, servidor remoto e ajuste
 fino; renda automática (depende das tarefas 9 a 11).
 
 **Referência para a T32/T30 (26/10):** ler `referencias/agentes-autonomos-abertos-seguranca.md` antes do desenho. Itens a conferir: serviço local só em 127.0.0.1 com autenticação; entrada de estranhos sempre como dado; origem e validade na memória; permissões dos arquivos em `dados/`; extensões do VS Code só do publicador oficial; autonomia sempre ligada = só leitura local. Desenho: Opus, esforço máximo se o limite sobrar (alto se não).
@@ -132,30 +142,9 @@ Trilhas e ideias de longo prazo (econômica, automação, conhecimento amplo, id
 
 ## Quem faz o quê
 
-Desde 09/10/2026 o Copilot está aposentado e o Flavio decide o merge. **Desde 13/10/2026 o Gemini
-programa em teste** (`GEMINI.md`, `docs/teste_gemini.md`); o Claude Code revisa as tarefas de risco, só
-leitura. Onde o texto antigo diz "Copilot" ou "Claude Code", leia o agente que programa; "Sonnet" e "Opus"
-nos campos de modelo valem como nível: o Gemini usa o mais forte do plano nas tarefas de risco e o rápido
-nas simples, e "Opus alto" para revisão fica com o Claude.
-
-| Responsável | Tipo de tarefa |
-|---|---|
-| **Flavio** | Medições reais no PC, "pode juntar" |
-| **Claude Code** | Planejar, implementar, testar, revisar, documentar e fazer o Git |
-| **GPT** | Opcional: conteúdo e casos de teste em português; não escreve código |
-
-| Modelo e esforço | Para quê |
-|---|---|
-| **Sonnet, médio** (padrão) | Implementar e testar a maioria das tarefas; analisar medições |
-| **Sonnet, baixo** | Documentação, scripts simples, ajustes mecânicos |
-| **Sonnet, alto** | Mudança grande em vários módulos |
-| **Opus, alto, uma rodada** | Só desenho de segurança e privacidade (portão, T11, T20, T23) e auditoria de marco |
-
-**Onde economizar:** ver "Economia do limite" no `PROJETO.md`.
-
-Ao pedir algo ao GPT, comece com: *"Leia o PROJETO.md e o BACKLOG.md do
-repositório flaaugustosilva-cell/quantum antes de responder. Sua tarefa é a
-[código da tarefa] do BACKLOG.md (detalhes em BACKLOG-REFERENCIA.md)."*
+O Flavio escolhe o agente da vez, mede no PC e decide o que requer autorização. Codex e Claude
+alternam auditoria das atualizações, implementação, validação e passagem. Uma revisão de risco é independente e
+só de leitura. O agente seguinte recebe o relatório completo e o prompt da próxima rodada no repositório.
 
 ## Feito
 

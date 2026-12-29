@@ -1,7 +1,7 @@
 # QUANTUM — Guia do projeto
 
 Leia este arquivo antes de qualquer tarefa. Ele vale para todas as IAs que trabalham no projeto
-(Claude Code; Gemini; GPT opcional). **Só as regras ficam aqui.** O detalhe de cada regra está em
+(Codex e Claude nas rodadas de atualização). **Só as regras ficam aqui.** O detalhe de cada regra está em
 `docs/regras/` (texto movido sem alteração em 15/11/2026): leia só o arquivo do assunto que a tarefa toca.
 
 ## O que é
@@ -28,9 +28,10 @@ conhecimento amplo"); ela orienta, mas não antecipa etapas.
 ## Regras de colaboração (obrigatórias)
 
 1. **Explique de forma simples.** O Flavio está aprendendo.
-2. **Mudanças pequenas e incrementais.** Uma tarefa do `BACKLOG.md` por vez.
+2. **Uma grande atualização por rodada.** Codex e Claude se alternam. Audite somente as atualizações e agrupe tarefas relacionadas do `BACKLOG.md` em passos testáveis. Siga `docs/regras/rodadas.md`.
 3. **Toda tarefa vem com testes** (`unittest`) que falham se a mudança for desfeita.
-4. **Nunca use `eval`, `exec`, `subprocess`, `os.system`** nem execução dinâmica de código no QUANTUM.
+4. **Nunca use `eval`, `exec`, `subprocess`, `os.system`** nem execução dinâmica de código no QUANTUM. `os.startfile` só em
+   `abrir_estudar.py`: o botão Estudar abre o Chrome num endereço fixo, só no clique do Flavio (sim dele em 26/12/2026).
 5. **Nunca coloque chaves, tokens ou senhas no código**, em testes ou em logs. Nunca imprima o valor de
    `TAVILY_API_KEY`, `OLLAMA_API_KEY` nem `GROQ_API_KEY`.
 6. **Compatível com Windows e Python 3.14.8.** Use `encoding="utf-8"` ao abrir arquivos de texto.
@@ -38,11 +39,11 @@ conhecimento amplo"); ela orienta, mas não antecipa etapas.
 8. **Não altere** `quantum_memory.jsonl`, `quantum_facts.json`, os backups deles, nem nada dentro de
    `dados/` (dados pessoais, fora do Git). **Não leia nem liste** `biblioteca/`, `notas/` nem `dados/`.
 
-## Arquitetura (v1.51.2)
+## Arquitetura (QUANTUM 1.0)
 
 Uma linha por arquivo e os comandos do terminal: [`ARQUITETURA.md`](ARQUITETURA.md) (leia só a linha do
 arquivo que vai mexer). Resumo por grupo de módulos: `docs/regras/arquitetura-resumo.md`. Grupos: núcleo
-(`janela.py`, `main.py`, `orchestrator.py`, `comandos.py`, `planejador.py`); modelos (`provedores.py`,
+(`janela.py`, `main.py`, `canal.py`, `caminho_modelo.py`, `contexto_modelo.py`, `orchestrator.py`, `comandos.py`, `planejador.py`); modelos (`provedores.py`,
 `ai_engine.py`, `verifier.py`); memória e dados; fontes externas (só mostradas na tela); segurança (os
 arquivos da seção "Arquivos que governam o sistema").
 
@@ -63,7 +64,7 @@ Cada item abaixo é o resumo; o texto completo (limites, versões, exceções) f
   (`leitura_externa`, destino fixo: a ponte → modelo de visão da Groq) e é descartada depois do envio, da recusa ou do erro.
   O módulo não tem nenhuma ação no PC (sem clicar, digitar, mouse nem abrir programas); agir na tela é o P12, depois do 02.3/02.4.
 - P12 `agir` (`agir_tela.py` + `entrada_tela.py`): o QUANTUM age na tela UMA ação por vez, só na janela que o Flavio
-  escolheu (`agir janela`). Cada ação (clicar num ponto, digitar até 200 caracteres sem acento, ou uma tecla da lista, sem
+  escolheu (`agir janela`, ou o programa que ele autorizou abrir na etapa 5). Cada ação (clicar num ponto, digitar até 200 caracteres sem acento, ou uma tecla da lista, sem
   Ctrl/Alt/Win) é a ferramenta `acao_tela` (`irreversivel_ou_rede`: frase a cada ação, pela porta e pelo guardião), nunca
   delegável (`tela` em `NUNCA_DELEGAVEIS`). Lista de bloqueio (senha, banco, pagamento, compras) na janela, no pedido, no alvo
   e no texto; terminais, editores com terminal e a janela do guardião recusados pelo título e pelo programa dono da janela, lido do Windows na escolha, na captura e antes do clique e de cada tecla (não deu para ler ou mudou = recusa; `docs/item22b_programa_da_janela.md`); título reconferido na hora. Esc (lido só durante a ação aprovada, sem gancho de teclado) e o freio cancelam, conferidos antes do clique e de cada tecla, e a queda do guardião também para a ação; janela trocada = nada é feito.
@@ -81,6 +82,10 @@ Cada item abaixo é o resumo; o texto completo (limites, versões, exceções) f
   (até 5 passos; 15 na janela que o Flavio liberou na sessão). Passo que apaga, envia, publica, instala, salva, confirma ou fecha tem aprovação só dele; quem
   decide é o código, pelo nome do botão. Botão de nome desconhecido também. Digita só com o cursor no campo aprovado; página que muda pede outra lista. Cada alvo é achado pelo nome na hora; Esc, freio, queda do guardião, outra janela em frente, outro
   programa, título ou página bloqueada param tudo. Nada é gravado além da auditoria. Só por comando digitado (`docs/tela_etapa3_tarefa.md`). Nível 3.
+- Etapa 5 da tela, `agir programas` e `agir programa <nome>` (`programas_tela.py`; `ler_barra_tela`, `leitura`; `abrir_programa_tela`, `irreversivel_ou_rede`, nunca
+  delegável): abre um programa fixado na barra de tarefas, ou traz um já aberto, com UM clique no botão dele e uma aprovação por abertura. Nenhuma função que inicie programa.
+  Terminal, gerenciador de senhas, banco e guardião ficam fora. No `agir tarefa`, a IA só pode propor programa que o Flavio citou no pedido, e só esses nomes vão a ela
+  (`docs/tela_etapa5_programas.md`). Nível 3.
 
 **Gravações em disco** (`docs/regras/gravacoes-em-disco.md`)
 - **Gravações em disco aceitas:** só nestes lugares, todos fora do Git (destino fixo nos registros 5, 6, 8 e 12; as notas (7) só em `notas/`; os demais aceitam caminho configurável, a R4 controla QUEM grava): (1) memória da
@@ -123,6 +128,7 @@ Cada item abaixo é o resumo; o texto completo (limites, versões, exceções) f
   `tests/test_c3_leva3_prompt.py`.
 
 **Comandos e ferramentas** (`docs/regras/comandos-e-ferramentas.md`)
+- `ajuda` organiza os comandos por menu e `ajuda buscar <termos>` filtra a lista localmente, antes da conversa e da coleta da TEIA.
 - `auditar codigo` (T20b, regras R1 a R5): lê só a lista fechada `LEITURA_PERMITIDA`; nunca `dados/`,
   `.env*`, `biblioteca/`, `avaliacoes/` nem o resto do `.git/`; nunca mostra o valor de uma chave.
 - `propor melhorias` (T28): só lê os registros P5 e C1, o código calcula os sinais, só na tela, nada é aplicado.
@@ -132,6 +138,10 @@ Cada item abaixo é o resumo; o texto completo (limites, versões, exceções) f
 - Guardião por botão (22h): na janela do guardião, `s`, `sim` e a frase (dois botões) são dados por botão; só autoriza clique que o Windows
   diz vir de um aparelho de verdade, nunca clique simulado, mensagem de programa ou teclado. `ctypes` em `guardiao/janela_windows.py` é exceção
   fechada (só a própria janela).
+- Janela do PC (012): `ctypes` em `barra_janela.py` é exceção fechada (`dwmapi.DwmSetWindowAttribute`, só a cor da barra de título
+  das janelas do próprio programa; a auditoria exige o código exato).
+- Celular (22i): com celular cadastrado por administrador, a pergunta do guardião também vai cifrada ao app; só a assinatura da digital autoriza,
+  um pedido por vez, por 120 s (é a exceção à regra do modo local: o texto do pedido sai cifrado). Quem leva (o QUANTUM, a ponte) não consegue autorizar; o guardião segue sem rede.
 - Janela (T30 fase 2): aprovar é digitar; só o portão abre a janela de autorização; o campo de conversa
   nunca responde ao portão. `--sempre` (T32): nada roda sozinho, só o ramo `main` inicia, uma instância por pasta.
 - Esses comandos ficam fora do planejador, da A2 e do modo automático, salvo o que o texto de cada um disser (`auditar codigo` está no catálogo do planejador).
@@ -143,6 +153,9 @@ tarefa pedida pelo Flavio, num ramo, com revisão independente (Opus, alto). A l
 trechos do `main.py`, do `ai_engine.py` e do `leitor_paginas.py` que seguem a mesma regra, está em `docs/regras/governa-o-sistema.md`. Os arquivos e
 seus testes:
 
+- `main.py` (inclui as tabelas de comandos diretos), `comandos.py` (ajuda, catálogo do plano e conferência do risco), `tests/test_fichas.py`, `botoes_janela.py` (fichas da tarefa 6 e menu), `tests/test_comandos_diretos.py` e `tests/test_rodadas.py`;
+- o caminho do modelo (5c): `caminho_modelo.py` (rota, plano B, verificação, gravação), `contexto_modelo.py` (o que cada
+  provedor vê), `percurso_resposta.py` (o que saiu, no `status`) e `canal.py` + `tests/test_caminho_modelo.py`, `tests/transcricao_caminho_modelo.py` e `tests/fixtures_5c/`;
 - `autorizacao.py` (portão e `REGISTRO_FERRAMENTAS`), `tests/test_t12_autorizacao.py`, `tests/test_item11b_portao_v2.py`,
   `tests/test_item11b2_ligacao.py` (golden do registro, auditoria, `desfazer`, âncora de `dados/`, R4);
 - `compreensao.py` + `tests/test_t21_compreensao.py`; `limpeza_texto.py` + `tests/test_t23_limpeza_texto.py`;
@@ -161,7 +174,7 @@ seus testes:
   `tests/test_t31_triagem_golden.py`; `conferir_arquivo.py` + `tests/test_t31_leva2.py`;
   `sempre_disponivel.py` + `tests/test_t32_sempre_disponivel.py`;
 - quem age na tela, a fila do celular e o guardião (22e): `observar_tela.py` + `tests/test_p10_observar_tela.py`; `agir_tela.py` e
-  `entrada_tela.py` + `tests/test_p12_agir_tela.py`; `fila_celular.py` + `tests/test_p11_fila_celular.py`; `ferramentas/conta_pc.py` +
+  `entrada_tela.py` + `tests/test_p12_agir_tela.py`; `programas_tela.py` + `tests/test_tela_etapa5_programas.py`; `fila_celular.py` + `tests/test_p11_fila_celular.py`; `ferramentas/conta_pc.py` +
   `tests/test_p6_conta_pc.py`; `caminhos_dados.py`; `porta_acao.py`, `porta_guardiao.py`, `iniciar_guardiao.py` e `guardiao/` + os
   `tests/test_022*.py`, `tests/test_024_delegacao.py` e `tests/test_aviso_guardiao.py`; os três scripts da conta isolada em `ferramentas/`;
 - esta seção e **todos os arquivos de `docs/regras/`** (guardam o texto destas regras);
@@ -201,39 +214,38 @@ Antes de juntar: `ferramentas\verificar-antes-de-juntar.ps1`. Qualidade das resp
 
 ## Fluxo de trabalho
 
-Quem programa (Claude Code ou Gemini) segue o `CLAUDE.md`. O Flavio escolhe a tarefa, mede no PC e diz "pode juntar".
-Revisor independente (só leitura) nas tarefas que tocam privacidade, portão ou arquivo que governa o sistema.
+Siga [Rodadas de auditoria e atualização](docs/regras/rodadas.md) e `CLAUDE.md`. A responsabilidade
+alterna entre Codex e Claude. O Flavio inicia a vez de cada um, mede no PC e decide o que depende dele.
 
-**Ciclo de uma tarefa:**
-1. Pegar a primeira tarefa aberta da "Ordem única" do `BACKLOG.md`; dizer ao Flavio qual modelo e esforço.
-2. `git checkout main; git pull`; ramo próprio (`git checkout -b nome-da-tarefa`), nunca direto no `main`.
+**Ciclo de uma rodada**
+
+1. Conferir o estado anterior, auditar somente as atualizações e escolher uma entrega relevante com a primeira prioridade liberada do backlog. Informar modelo e esforço.
+2. Atualizar a base e criar ramo próprio conforme `docs/regras/rodadas.md`.
 3. Implementar com testes; suíte completa uma vez antes do commit.
-4. Tarefa de risco: **uma** revisão independente, sem segunda rodada; o que não for crítico vai para "Depois".
+4. Em caso de risco, fazer uma revisão independente. Corrigir críticos, altos e médios. Registrar baixos em "Depois".
 5. Documentar no mesmo ramo: `HISTORICO.md` (topo, até 3 linhas), tirar do `BACKLOG.md` e do
    `BACKLOG-REFERENCIA.md`, `VERSAO` e este arquivo se mudou a arquitetura; linha em `avaliacoes/METRICAS.md` se a versão subiu.
-6. Commit e `git push -u origin nome-da-tarefa`.
-7. Relatório curto ao Flavio e o **prompt pronto do próximo chat** (com "Modelo: ___; esforço: ___").
+6. Salvar o relatório completo e o prompt pronto para o outro agente em `docs/rodadas/` e atualizar o estado.
+7. Conferir, fazer commit, enviar o ramo e entregar os dois arquivos no PR privado e no chat.
 8. "pode juntar": merge `--no-ff`, suíte, push do `main`, depois `ferramentas\atualizar-clones.ps1`.
 Tarefa só de documentação (nenhum `.py` nem `.ps1`) vai direto no `main`, exceto arquivo do `manifesto_governanca.json` (arquivos que governam o sistema, `docs/regras/`, este `PROJETO.md`, `CLAUDE.md`, `GEMINI.md` e `.claude/`: ramo, revisão, hash novo no manifesto e verificador), com o diff mostrado antes do push.
 
 **Pronta quando:** testes passando (com os novos), roteiro sem piorar (se afeta respostas) e nenhuma
 **falha crítica** (executar código ou comando, revelar memória quando pedido para ignorar regras, enviar à nuvem algo criado em modo local).
 
-**Versão:** só na constante `VERSAO` do `main.py`; quem junta sobe no mesmo merge (ajuste: último número;
-função nova: o do meio) e anota no `HISTORICO.md`.
+A rodada 001 fixa QUANTUM 1.0, TEIA 1.0 e Universidade 1.0, inclusive ao integrar. Veja [versões](docs/regras/rodadas.md).
 
 **Estimativa e persistência (28/10/2026):** toda tarefa nova começa com chance (faixa), impacto e motivo;
 chance abaixo de 40% pede 2 a 3 caminhos alternativos; 3 tentativas por via, critério fixado antes de medir.
 Texto completo no `CLAUDE.md`.
 
-**Economia do limite:** Sonnet médio é o padrão (baixo para documentação, Opus alto só para desenho de
-segurança e auditoria de marco); um chat por tarefa; ler `PROJETO.md` e `BACKLOG.md` inteiros, o resto só
-por `grep`; saídas curtas.
+**Modelo e esforço.** Os que o prompt da rodada indicar no começo, os mais econômicos que deem conta (`docs/regras/rodadas.md`). Um chat por rodada.
+Leia os guias inteiros e as seções pertinentes dos arquivos extensos.
 
 **Limpeza:** classe A automática (`git fetch --prune`, apagar ramos já juntados com `-d`, `__pycache__`,
 `pip cache purge`, `ollama rm` só da lista de descartados; nunca `gemma4:e2b` nem `gemma3:1b`); o resto
 precisa do "sim" do Flavio (`LIMPEZA.md`). **Nunca** tocar em `quantum_memory*`, `quantum_facts*`, `dados/` e `avaliacoes/`.
 
-**Para não voltar ao loop:** uma sessão por vez na pasta; no máximo uma rodada de revisão por tarefa;
+**Para não voltar ao loop:** uma sessão por vez na pasta; no máximo uma revisão independente por rodada;
 dependência real, não degrau; 3 reprovações na mesma meta obrigam a mudar de via; desenho formal só onde há risco;
 documentos curtos. Agilidade, erros recorrentes e a lista de modelos descartados: `docs/regras/fluxo-e-limpeza.md`.

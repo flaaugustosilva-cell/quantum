@@ -67,6 +67,7 @@ body {background:#eaeef6;color:#192039}
 .es-details .es-ol li {padding-left:2px;font-size:15px;line-height:1.6}
 .es-input {font-size:16px}
 .es-chip,.es-btn.es-sm,.es-link,#main-content select,.es-input {min-height:44px}
+.es-btn {min-width:44px}
 .es-h3 {font-size:18px;letter-spacing:-.35px}
 .es-h2 {font-size:18px;letter-spacing:-.35px}
 .es-muted {color:#56647b}
@@ -226,3 +227,32 @@ body.up-estudos #toast{top:auto;bottom:0;width:100%;max-width:28rem;min-height:c
 .up-conta {display:flex;flex-direction:column;gap:8px;border-top:1px solid #edf0f7;margin-top:10px;padding-top:12px}
 .up-conta-codigo {font:700 17px/1.5 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;background:#f1f5f9;border-radius:12px;padding:10px 12px;word-break:break-all;user-select:all}
 [data-conta-msg="erro"] {color:#9f1239}
+
+.up-previa { border-inline-start: 4px solid #27867a; overflow-wrap: anywhere; line-height: 1.5 }
+.up-previa summary { cursor: pointer; min-height: 44px; padding: .45rem 0 }
+.up-previa summary strong { display: block; font-size: 1.12em }
+.up-previa small { font-size: .91em }
+.up-previa details { padding: .4rem .8rem; background: rgba(39,134,122,.1); border-radius: .7rem }
+.up-fonte-texto { padding: .6rem .8rem; background: rgba(39,134,122,.1); border-radius: .7rem }
+.up-fonte-velha { padding: .6rem .8rem; border: 1px dashed currentColor; border-radius: .7rem; margin-bottom: .8rem }
+.up-fonte-linha { display: flex; flex-wrap: wrap; gap: .5rem; margin: .4rem 0 }
+.up-fonte-linha input { flex: 1 1 8rem; min-width: 0 }
+.up-fonte-retorno:empty { margin: 0; min-height: 1px }
+
+.up-evidencia { border-inline-start: .28rem solid #25877a }
+.up-evidencia h2 { margin-block: .45rem }
+.up-medidas { display: flex; gap: .55rem; flex-wrap: wrap }
+.up-medidas span { flex: 1 1 6rem; border-radius: .8rem; padding: .65rem .85rem; background: rgba(39,134,122,.13) }
+.up-medidas b { display: block; font-size: 1.45rem; font-variant-numeric: tabular-nums }
+.up-evidencia details { margin-block: .9rem }
+
+/* Primeira sessão de 2027: leitura e prática na mesma Trilha. */
+.up-inicio2027 { border-inline-start: .35rem solid currentColor; padding-inline-start: 1rem; }
+.up-inicio2027 h2 { font-size: 1.35rem; margin-block: .25rem .5rem; }
+.up-inicio2027 .up-inicio-data { font-weight: 650; }
+.up-inicio2027 summary { min-block-size: 44px; align-content: center; font-weight: 650; cursor: pointer; }
+.up-inicio2027 summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.up-inicio2027 details details { border-block-start: 1px solid; }
+.up-inicio2027 details p { margin-block: .5rem .75rem; }
+.up-inicio-passos { list-style: decimal; padding-inline-start: 1.5rem; margin-block: .5rem 1rem; }
+.up-inicio-passos li + li { margin-block-start: .35rem; }

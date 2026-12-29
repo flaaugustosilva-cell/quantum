@@ -28,6 +28,8 @@ from guardiao import delegacao as D
 from guardiao import terminal as T
 
 ATRASO_BOTAO_S = 1.2       # o pedido precisa estar na tela, parado e descoberto, por este tempo
+INTERVALO_MOSTRAR_S = 1.0  # um programa que peça `mostrar` sem parar não prende a janela na tela
+ATRASO_FECHAR_AVISO_S = 1.0    # um clique no X que já vinha não fecha o último aviso sem ele ser visto
 ATRASO_PAGINA_S = 0.5      # cada parte de um texto longo só conta como vista depois deste tempo parada na tela
 REDESENHO_S = 1.0          # com pedido aberto, a tela é refeita: apaga o que outro programa desenhou por cima
 MAX_HISTORICO = 400        # linhas
@@ -151,6 +153,7 @@ class TerminalBotoes(T.Terminal):
     def __init__(self, janela, frase, ao_frear=None, ao_comando=None, relogio=None, atraso=ATRASO_BOTAO_S):
         super().__init__(ler=None, escrever=self._guardar, ao_frear=ao_frear, atraso_minimo=0, relogio=relogio,
                          ao_comando=ao_comando)
+        self.hello = None  # desligado, sem cadastro automático
         self._janela = janela
         self._frase = frase
         self._atraso_botao = atraso
@@ -159,6 +162,11 @@ class TerminalBotoes(T.Terminal):
         self._versao = 0
         self._recusas = 0
         self._delegando = False
+        self._fim = None                 # último aviso, depois que o guardião já parou de atender
+        self._alerta = False             # há um aviso importante no histórico, ainda não mostrado
+        self._chamada = None             # pergunta para a qual a janela já apareceu
+        self._no_pc = None               # pergunta que o Flavio pediu para responder no PC
+        self._mostrada_em = None         # último `mostrar` atendido
         self._passo = (None, 1)          # (pergunta, passo da confirmação)
         self._chave = None
         self._rolagem = 0
@@ -186,6 +194,8 @@ class TerminalBotoes(T.Terminal):
 
     # ------------------------------------------------------------------ o que mostrar
     def _tela(self):
+        if self._fim is not None:
+            return None, None, Tela("fim", self._fim, ((Botao("sair", "Fechar", "comum", False),),))
         with self._trava:
             pergunta = self._pergunta
         if pergunta is not None and not pergunta.pronta.is_set():
@@ -202,6 +212,15 @@ class TerminalBotoes(T.Terminal):
                 # Lugares trocados: um clique duplo no primeiro botão cai em "Recusar".
                 fileira = (Botao("autorizar", "Autorizar mesmo assim (2 de 2)", "autoriza", True), RECUSAR)
                 texto = "ATENÇÃO: esta ação não pode ser desfeita ou usa a internet.\nConfira de novo e confirme.\n" + visivel(pedido.corpo)
+            if self.hello is not None and passo == pedido.passos:
+                try:
+                    codigo = self.hello.preparar(pergunta, texto, pedido, self._relogio())
+                except Exception:
+                    codigo = None  # a via opcional nunca tira os botões manuais
+                if codigo:
+                    texto += "\nWindows Hello (digital ou PIN) · confira o código " + codigo
+                    opcao = Botao("hello", "Windows Hello (digital ou PIN)", "autoriza", True)
+                    return pergunta, pedido, Tela((pergunta, passo, codigo), texto, (fileira, (opcao,), (FREIO,)))
             return pergunta, pedido, Tela((pergunta, passo), texto, (fileira, (FREIO,)))
         if self._delegando:
             categoria = sorted(D.CATEGORIAS)[0]
@@ -228,12 +247,18 @@ class TerminalBotoes(T.Terminal):
         nova = tela.chave != self._chave
         if nova:
             aberta = pergunta is not None
-            if aberta and (not isinstance(self._chave, tuple) or self._chave[0] is not pergunta):
-                self._janela.chamar()
-            elif not aberta and isinstance(self._chave, tuple):
+            if isinstance(self._chave, tuple) and (not aberta or self._chave[0] is not pergunta):
                 self._janela.soltar()
             self._chave, self._rolagem = tela.chave, 0
             self._vistas, self._desde, self._apertado, self._inteira = 0, None, None, False
+        if pergunta is None:
+            self._chamada = self._no_pc = None
+        elif self._chamada is not pergunta and self._deve_aparecer(pergunta):
+            self._chamada = pergunta
+            self._janela.chamar()
+        if self._alerta and pergunta is None:
+            self._alerta = False
+            self._janela.chamar()
         medidas = self._janela.medidas()
         if tela.chave == "parado" and (nova or versao != self._versao_na_tela):
             self._rolagem = MAX_HISTORICO * 100                       # mostra o fim; `compor` limita
@@ -271,6 +296,23 @@ class TerminalBotoes(T.Terminal):
             elif self._rolagem <= self._vistas and agora - self._desde >= ATRASO_PAGINA_S:
                 self._vistas = max(self._vistas, min(desenho.total, self._rolagem + desenho.visiveis))
         return pergunta, pedido, tela
+
+    def _deve_aparecer(self, pergunta):
+        """Com o pedido no celular, a janela só aparece se o Flavio pedir (22l, escolha dele em 26/12/2026). Se o pedido não foi
+        ou não pode ir ao celular, aparece logo, como sempre. Aparecer não autoriza: as regras do clique são as mesmas."""
+        if self.celular is None or self._no_pc is pergunta:
+            return True
+        return pergunta.oferecida and not self.celular.levado
+
+    def mostrar(self):
+        """Vem do botão "Autorizar neste PC", pelo canal. Vale só para o pedido aberto agora."""
+        with self._trava:
+            pergunta = self._pergunta
+        agora = self._relogio()
+        if pergunta is not None and (self._mostrada_em is None or agora - self._mostrada_em >= INTERVALO_MOSTRAR_S):
+            self._mostrada_em = agora
+            self._no_pc = pergunta
+            self._chamada = None                 # se ele minimizou a janela, o segundo clique a traz de volta
 
     def _zerar_espera(self):
         """Recomeça a espera dos botões que autorizam. Recusar e parar não dependem dela."""
@@ -393,6 +435,9 @@ class TerminalBotoes(T.Terminal):
             return False
         elif acao == "recusar":
             self._entregar(pergunta, "nao")
+        elif acao == "hello":
+            if self.hello is not None and (pedido.passos == 1 or self._passo == (pergunta, 2)):
+                self.hello.solicitar(self, pergunta, pedido)
         elif acao == "autorizar":
             passo = self._passo[1] if self._passo[0] is pergunta else 1
             if passo < pedido.passos:
@@ -431,18 +476,44 @@ class TerminalBotoes(T.Terminal):
         except Exception:
             pass
 
+    def chamar_atencao(self):
+        """Aviso importante (auditoria, recibo, ação sem desfecho): a janela aparece assim que não houver pedido aberto. Só deixa
+        o sinal, porque pode vir de outro fio; quem mexe na janela é o `_atualizar`."""
+        self._alerta = True
+
     def avisar_e_sair(self, texto):
-        print(texto)
+        """Mostra o último aviso na própria janela (o guardião não tem terminal) e espera ela ser fechada. Aqui nada autoriza.
+        Devolve False se a janela falhou e o aviso pode não ter sido visto."""
+        print(texto)                             # no modo com terminal também fica lá; sem terminal, não faz nada
+        self._fim = visivel(texto)
+        try:
+            self._atualizar()                    # antes de chamar: ela pode guardar a janela do pedido que acabou
+            self._janela.chamar()
+            inicio = self._relogio()
+            while True:
+                atual = self._atualizar()        # janela que já não existe levanta aqui, antes de esperar por ela
+                tipo, x, y, origem, idade = self._janela.esperar()
+                if tipo in ("fechou", "esconder") and self._relogio() - inicio < ATRASO_FECHAR_AVISO_S:
+                    continue
+                if tipo in ("fechou", "esconder") or (tipo in ("desce", "sobe") and not self._clique(tipo, x, y, origem, atual, idade)):
+                    return True
+        except (Exception, KeyboardInterrupt):
+            return False
 
     def laco(self):
-        """Atende a janela até `Fechar o guardião` ou a janela ser fechada. Qualquer falha encerra: nada é aprovado."""
+        """Atende a janela até `Fechar o guardião` ou a janela deixar de existir. O X só a esconde (e recusa o pedido que
+        estiver nela): fechar sem querer obrigaria a digitar a senha de novo. Qualquer falha encerra: nada é aprovado."""
         try:
             while True:
                 atual = self._atualizar()
                 tipo, x, y, origem, idade = self._janela.esperar()
                 if tipo == "fechou":
                     return
-                if tipo == "roda":
+                if tipo == "esconder":
+                    if atual[0] is not None:
+                        self._entregar(atual[0], "nao")
+                    self._janela.esconder()
+                elif tipo == "roda":
                     if origem == ORIGEM_MAO:
                         self._rolar(-y)
                 elif tipo in ("desce", "sobe"):

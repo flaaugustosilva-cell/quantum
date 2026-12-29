@@ -196,7 +196,7 @@ test('Acompanhamento separado, resumo sem segredos, devolutiva; o piloto não av
     for (const x of ['SEGREDO-FICTICIO', 'FICTICIO-NOTA-ARQ', 'FICTICIO-MAT', 'FICTICIO-CONTRIB']) assert.ok(!resumo.includes(x), 'resumo vazou ' + x);
     await p.click('[data-es="pc-copiar"]');
     await p.waitForFunction(() => /Resumo copiado/.test(document.getElementById('toast-msg').textContent));
-    assert.equal(await p.evaluate(() => navigator.clipboard.readText()), resumo);
+    assert.equal((await p.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n'), resumo); // o Windows troca a quebra de linha ao copiar
 
     assert.match(resumo, /PILOTO v2/, 'o resumo diz que é piloto');
     // Devolutiva registrada no piloto; o piloto não avança a unidade ativa

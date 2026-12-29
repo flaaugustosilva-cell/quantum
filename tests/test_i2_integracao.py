@@ -385,7 +385,7 @@ class TestPlanoExecuta(BaseI2):
     def test_freio_durante_o_plano_interrompe_os_proximos_passos(self):
         nucleo, canal = self.abrir()
 
-        def acionar(*_):
+        def acionar(*_, **__):
             nucleo.portao.acionar_freio()
 
         with (

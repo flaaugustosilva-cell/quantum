@@ -39,14 +39,14 @@ try {
         throw 'Os testes falharam.'
     }
 
-    $linhaVersao = Get-Content -LiteralPath (Join-Path $raiz 'main.py') -Encoding UTF8 |
+    $linhaVersao = Get-Content -LiteralPath (Join-Path $raiz 'versao.py') -Encoding UTF8 |
         Where-Object { $_ -match '^VERSAO\s*=\s*".*"$' } |
         Select-Object -First 1
     if (-not $linhaVersao) {
-        throw 'Não foi encontrada a linha VERSAO em main.py.'
+        throw 'Não foi encontrada a linha VERSAO em versao.py.'
     }
 
-    Write-Host "Versão em main.py: $linhaVersao"
+    Write-Host "Versão em versao.py: $linhaVersao"
 }
 catch {
     Write-Host "ERRO: $($_.Exception.Message)"

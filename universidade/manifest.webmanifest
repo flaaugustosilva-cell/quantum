@@ -10,6 +10,10 @@
   "background_color": "#1a2038",
   "theme_color": "#1a2038",
   "shortcuts": [
+    { "name": "Continuar a aula", "short_name": "Continuar", "url": "./#continuar",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Revisar hoje", "short_name": "Revisar", "url": "./#revisar",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] },
     { "name": "Conversar com o QUANTUM", "short_name": "Conversar", "url": "./#quantum",
       "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] },
     { "name": "Estudar", "short_name": "Estudar", "url": "./#estudar",

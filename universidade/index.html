@@ -228,6 +228,7 @@ body {background:rgb(var(--feaeef6,234 238 246));color:rgb(var(--t192039,25 32 5
 .es-details .es-ol li {padding-left:2px;font-size:15px;line-height:1.6}
 .es-input {font-size:16px}
 .es-chip,.es-btn.es-sm,.es-link,#main-content select,.es-input {min-height:44px}
+.es-btn {min-width:44px}
 .es-h3 {font-size:18px;letter-spacing:-.35px}
 .es-h2 {font-size:18px;letter-spacing:-.35px}
 .es-muted {color:rgb(var(--t56647b,86 100 123))}
@@ -387,6 +388,35 @@ body.up-estudos #toast{top:auto;bottom:0;width:100%;max-width:28rem;min-height:c
 .up-conta {display:flex;flex-direction:column;gap:8px;border-top:1px solid rgb(var(--ledf0f7,237 240 247));margin-top:10px;padding-top:12px}
 .up-conta-codigo {font:700 17px/1.5 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;background:rgb(var(--ff1f5f9,241 245 249));border-radius:12px;padding:10px 12px;word-break:break-all;user-select:all}
 [data-conta-msg="erro"] {color:rgb(var(--t9f1239,159 18 57))}
+
+.up-previa { border-inline-start:4px solid #27867a; overflow-wrap: anywhere; line-height: 1.5 }
+.up-previa summary { cursor: pointer; min-height: 44px; padding: .45rem 0 }
+.up-previa summary strong { display: block; font-size: 1.12em }
+.up-previa small { font-size: .91em }
+.up-previa details { padding: .4rem .8rem; background:rgba(39,134,122,.1); border-radius:.7rem }
+.up-fonte-texto { padding: .6rem .8rem; background:rgba(39,134,122,.1); border-radius:.7rem }
+.up-fonte-velha { padding: .6rem .8rem; border:1px dashed currentColor; border-radius:.7rem; margin-bottom: .8rem }
+.up-fonte-linha { display: flex; flex-wrap: wrap; gap: .5rem; margin: .4rem 0 }
+.up-fonte-linha input { flex: 1 1 8rem; min-width: 0 }
+.up-fonte-retorno:empty { margin: 0; min-height: 1px }
+
+.up-evidencia { border-inline-start:.28rem solid #25877a }
+.up-evidencia h2 { margin-block: .45rem }
+.up-medidas { display: flex; gap: .55rem; flex-wrap: wrap }
+.up-medidas span { flex: 1 1 6rem; border-radius:.8rem; padding: .65rem .85rem; background:rgba(39,134,122,.13) }
+.up-medidas b { display: block; font-size: 1.45rem; font-variant-numeric: tabular-nums }
+.up-evidencia details { margin-block: .9rem }
+
+/* Primeira sessão de 2027: leitura e prática na mesma Trilha. */
+.up-inicio2027 { border-inline-start:.35rem solid currentColor; padding-inline-start: 1rem; }
+.up-inicio2027 h2 { font-size: 1.35rem; margin-block: .25rem .5rem; }
+.up-inicio2027 .up-inicio-data { font-weight: 650; }
+.up-inicio2027 summary { min-block-size: 44px; align-content: center; font-weight: 650; cursor: pointer; }
+.up-inicio2027 summary:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+.up-inicio2027 details details { border-block-start:1px solid; }
+.up-inicio2027 details p { margin-block: .5rem .75rem; }
+.up-inicio-passos { list-style: decimal; padding-inline-start: 1.5rem; margin-block: .5rem 1rem; }
+.up-inicio-passos li + li { margin-block-start: .35rem; }
     /* ---- Trilha de idiomas (visual próprio) ---- */
     .up-grid6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .up-grid6 .nav-btn span { font-size: 11px; }
@@ -611,6 +641,18 @@ html body,html #app-shell {background:var(--q-fundo);color:var(--q-ink)}
 .up-topo-bts {display:flex}
 .up-topo-bts button {display:grid;place-items:center;width:48px;height:48px;border-radius:14px;color:var(--q-ink)}
 body:not(.up-casa) #abrir-menu {display:none}
+/* O aviso do rascunho muda de tamanho ao sair do campo. Com lugar reservado, o botão Guardar não foge do toque. */
+.pc-rasc {flex:1 0 100%;min-height:3em}
+/* Situação da Conta QUANTUM: nuvem com um ponto colorido; o texto aparece quando há espaço (no celular, ao tocar) */
+.up-topo-bts #sinc {position:relative;display:flex;align-items:center;justify-content:center;gap:8px;width:auto;min-width:48px;padding:0 10px;color:var(--q-suave);font-size:13px}
+.up-topo-bts #sinc[hidden] {display:none}
+#sinc i {position:absolute;left:25px;top:26px;width:10px;height:10px;border-radius:50%;border:2px solid var(--q-fundo);background:var(--q-suave)}
+#sinc[data-nivel="ok"] i {background:var(--q-ok)}
+#sinc[data-nivel="novo"] {color:var(--q-tinta);font-weight:700}
+#sinc[data-nivel="novo"] i {background:var(--q-cor)}
+#sinc[data-nivel="atencao"] i {background:#c2410c}
+#sinc span {display:none}
+@media (min-width:560px) {#sinc span {display:inline;white-space:nowrap}}
 #lesson-row {padding-right:8px}
 
 /* Abas de cada área: só Trilha e Revisar */
@@ -680,6 +722,15 @@ body.up-licao .tl-rod {bottom:var(--barra);padding-bottom:12px;background:var(--
 body.up-licao #lang-row {display:none!important}
 /* Sem isto o conteúdo vira a própria área de rolagem e o botão Verificar não acompanha a tela. */
 body.up-licao #main-content {overflow-x:clip}
+
+.up-retomar {margin-top:18px;padding:14px 16px;border-radius:14px;background:var(--q-sup);color:var(--q-ink);line-height:1.4;font-size:1rem}
+.up-retomar strong {display:block;color:var(--q-tinta);font-size:.91rem;margin-bottom:4px}
+.up-ritmo {display:flex;gap:5px;margin-bottom:12px}
+.up-ritmo i {flex:1;height:6px;border-radius:4px;background:var(--q-linha)}
+.up-ritmo .feita {background:var(--q-ok)}
+.up-ritmo .atual {background:var(--q-tinta)}
+.up-retomar .up-aula {margin-top:10px;background:var(--q-sutil);color:var(--q-tinta);min-height:44px;max-width:100%;font-size:1rem}
+.up-hero:has(.up-retomar) svg {height:240px;mask-image:linear-gradient(#000 75%,transparent)}
   </style>
 </head>
 <body class="min-h-screen flex flex-col items-center bg-slate-100">
@@ -707,6 +758,7 @@ body.up-licao #main-content {overflow-x:clip}
           </div>
         </div>
         <div class="up-topo-bts">
+          <button type="button" id="sinc" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 10a4 4 0 0 1-1 8Z"/></svg><i aria-hidden="true"></i><span></span></button>
           <button type="button" id="tema" aria-label="Usar modo escuro"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg></button>
           <button type="button" id="abrir-menu" aria-label="Menu da conversa" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
         </div>
@@ -766,7 +818,7 @@ body.up-licao #main-content {overflow-x:clip}
   <script src="conteudo/unidades/_registro.js?v=f961a74400"></script>
   <script src="conteudo/unidades/M01.U01.js?v=4af8719c22"></script>
   <script src="conteudo/unidades/M01.U02.js?v=1fd2b5be69"></script>
-  <script src="conteudo/unidades/M01.U03.js?v=4331693a90"></script>
+  <script src="conteudo/unidades/M01.U03.js?v=bda9e006c8"></script>
   <script src="conteudo/materiais-decisoes.js?v=56d4fa92a9"></script>
   <script src="conteudo/percursos/M01.U01.js?v=f4748b8d67"></script>
   <script>
@@ -2316,12 +2368,12 @@ body.up-licao #main-content {overflow-x:clip}
   <script src="app/recomendacoes.js?v=91528e9f9a"></script>
   <script src="app/libras.js?v=f88653d7b1"></script>
   <script src="app/materiais.js?v=f2e2933022"></script>
-  <script src="app/percurso.js?v=a832dd28d0"></script>
-  <script src="app/conta.js?v=65cec31377"></script>
-  <script src="app/universidade.js?v=cd9ab80d9d"></script>
+  <script src="app/percurso.js?v=fffce8bec7"></script>
+  <script src="app/conta.js?v=7a39e8e991"></script>
+  <script src="app/universidade.js?v=f577cc4647"></script>
   <script>window.__trilingua && window.__trilingua.hydrateIcons(document.getElementById('es-nav'));</script>
   <script src="app/acesso.js?v=5af1c94e89"></script>
   <script src="app/consulta-aulas.js?v=a1a7e0095c"></script>
-  <script src="app/consulta.js?v=5eb477cf1f"></script>
+  <script src="app/consulta.js?v=313243cd61"></script>
 </body>
 </html>

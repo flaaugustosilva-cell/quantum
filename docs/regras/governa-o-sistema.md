@@ -1,6 +1,6 @@
 # Regras: arquivos que governam o sistema e regras do portão
 
-Texto movido SEM alteração do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/2026). As regras valem como antes; o `PROJETO.md` guarda o resumo e aponta para cá. Documento que governa o sistema: só muda por tarefa pedida pelo Flavio e revisada.
+Texto originário do `PROJETO.md` (tarefa 3 da Ordem única, 15/11/2026). As regras valem como antes; o `PROJETO.md` guarda o resumo e aponta para cá. Documento que governa o sistema: só muda por tarefa pedida pelo Flavio e revisada.
 
 ## Arquivos que governam o sistema
 
@@ -8,6 +8,15 @@ Estes arquivos decidem o que o QUANTUM pode fazer. **Nenhuma tarefa de
 auto-aprimoramento pode alterá-los.** Só mudam por tarefa pedida pelo
 Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
 
+- `main.py` (inclui a seleção dos comandos digitados antes da conversa), `comandos.py` (ajuda, catálogo do planejamento e conferência dos nomes e riscos do portão),
+  `tests/test_fichas.py` (referência da 002),
+  `tests/test_comandos_diretos.py` e `tests/test_rodadas.py` (passagem e alternância);
+- o caminho do modelo (prioridade 5c, rodada 002; antes eram trechos do `main.py`): `caminho_modelo.py` (escolha da
+  rota, subida automática, plano B, verificação cruzada, apresentação e gravação da resposta), `contexto_modelo.py`
+  (`preparar_contexto`: o que cada provedor vê), `percurso_resposta.py`
+  (o que o `status` diz que saiu do computador) e `canal.py` (único lugar do núcleo com `print` e `input`). Provas:
+  `tests/test_caminho_modelo.py`, `tests/transcricao_caminho_modelo.py` e a gravação de antes da separação em
+  `tests/fixtures_5c/`, que nunca é regravada: mudança de comportamento entra em `MUDANCAS_INTENCIONAIS`, com o motivo;
 - `autorizacao.py` (portão de autorização e `REGISTRO_FERRAMENTAS`, o
   registro fixo de ferramentas e seus riscos);
 - `tests/test_t12_autorizacao.py` (os testes que provam as regras do portão);
@@ -30,7 +39,7 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
   `tests/test_t4e_privacidade.py` (os testes que provam a paridade estrita golden, invariantes e arquitetura);
   o filtro de dado sensível das consultas externas (`motivo_bloqueio_consulta_externa`, P1) e da verificação cruzada (`motivo_bloqueio_verificacao_cruzada` e `bloqueia_verificacao_cruzada`, P3), `tests/test_p1_consulta_externa.py` e `tests/test_p3_envios_nuvem_auditoria.py` também; os trechos do `main.py` que os aplicam
   (`_COMANDOS_COM_FILTRO_SENSIVEL`, `Nucleo._consulta_tem_dado_sensivel`, as duas chamadas no
-  `_tratar_proposta` e no `_propor_leitura_externa`, `_verificar_leitura_externa`, `_registrar_auditoria_nuvem`, `responder_pelo_plano_b` e `verificar_resposta`) seguem a mesma regra de revisão;
+  `_tratar_proposta` e no `_propor_leitura_externa`, `_verificar_leitura_externa`) e do `caminho_modelo.py` (`_registrar_auditoria_nuvem`, `responder_pelo_plano_b` e `verificar_resposta`) seguem a mesma regra de revisão;
 - `planejador.py` (o planejador de pedidos, I2: catálogo fixo de ferramentas que um modelo pode
   propor, validação do plano, modelo medido `MODELO_PLANEJADOR` e o texto do prompt, que foi o
   medido) e `tests/test_i2_planejador.py`, `tests/test_i2_integracao.py` e
@@ -96,7 +105,9 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
   `registro_notas` do portão e a tradução de erro no `_comando_desfazer`) seguem a mesma regra de revisão. Ampliar a pasta, o
   tamanho, a origem do texto ou o que o `desfazer` apaga é ampliar o que o QUANTUM pode alterar;
 - `janela.py` e `tests/test_t30_janela.py`, `tests/test_t30f2_aprovacao.py` (T30 fase 2: a janela passou a ser uma fonte de aprovação; a janela de autorização, os identificadores, o prazo, o Parar e o fechar, o roteamento e a prova de que o `autorizacao.py` não mudou). Os trechos do `main.py` que a ligam (`ler_confirmacao_portao` e o `escrever=` do portão, escolhido por `getattr(canal, "escrever_aprovacao", None)` no `Nucleo.__init__`) seguem a mesma regra de revisão. Ampliar o que o campo de conversa pode responder, tirar o prazo ou criar um botão que aprova é enfraquecer o portão;
-- `botoes_janela.py` e `tests/test_botoes_janela.py` (menu e respostas por botão da janela: que comandos um clique roda, quais pedem um segundo clique e a que perguntas da conversa um botão responde; dar botão a uma pergunta do portão é enfraquecer o portão);
+- `botoes_janela.py` e `tests/test_botoes_janela.py` (fichas de ferramenta, menu e respostas por botão da janela: que comandos um clique roda, quais pedem um segundo clique e a que perguntas da conversa um botão responde; dar botão a uma pergunta do portão é enfraquecer o portão);
+- `abrir_estudar.py` e `tests/test_abrir_estudar.py` (a única exceção de abrir algo fora do QUANTUM: o endereço fixo do botão Estudar).
+- `aparencia.py`, `tests/test_aparencia.py` e `tests/test_visual_janela.py` (cores e botões da janela, inclusive a de autorização: texto ilegível esconderia um pedido).
 - `sugestao_frase.py` e `tests/test_c4_sugestao_frase.py` (C4: o prompt fixo, as listas `PERMITIDOS` e `PROIBIDOS` de comandos e as regras V1 a V8 que barram a sugestão do modelo; o trecho do `main.py` que liga `melhorar frase` (`pedido_sugestao`) segue a mesma regra de revisão: é ali que o texto digitado ou a sugestão poderiam ser desviados para a memória, o planejador, os registros ou a nuvem, ou que a sugestão poderia ser executada);
 - `triagem_link.py` e `tests/test_t31_triagem_link.py`, `tests/test_t31_triagem_golden.py` (T31: as regras fixas de alerta de link
   e a tabela golden de 30 links perigosos e 15 legítimos, fixada antes do código). Os trechos do `main.py` que a ligam
@@ -120,13 +131,17 @@ Flavio, feita num ramo e revisada pelo Claude (Opus, esforço alto):
   `botoes_tela.py` e `tests/test_tela_etapa1_botoes.py` (etapa 1 da tela: quais funções do Windows leem os nomes dos botões; incluir uma que
   aperte, escreva ou mude o foco é agir na tela); `tarefa_tela.py` e `tests/test_tela_etapa3_tarefa.py` (etapas 2 a 4: o que vai à IA, o que
   uma aprovação cobre, o que pede aprovação separada e quando a lista para; tirar palavra de `_DELICADOS`, pôr nome em `_COMUNS`, aumentar os limites ou lembrar
-  a liberação depois de fechar é enfraquecer o portão); `fila_celular.py` e
+  a liberação depois de fechar é enfraquecer o portão); `programas_tela.py` e `tests/test_tela_etapa5_programas.py` (etapa 5: que programas podem ser abertos pela barra de tarefas;
+  abrir sem aprovação separada, aceitar programa que o Flavio não fixou nem citou, tirar nome de `proibido` ou usar função que inicie programa é enfraquecer o portão); `fila_celular.py` e
   `tests/test_p11_fila_celular.py` (P11: o que pode vir do celular); `ferramentas/conta_pc.py` e `tests/test_p6_conta_pc.py` (a chave do PC e a
   assinatura dos envios à ponte); `caminhos_dados.py` (onde ficam os registros, inclusive a auditoria). Entraram na 22e (22/12/2026, M8 da
   auditoria de marco nº 2);
 - o guardião: `porta_acao.py`, `porta_guardiao.py`, `iniciar_guardiao.py`, todo `.py` de `guardiao/`, os `tests/test_022*.py`,
   `tests/test_024_delegacao.py`, `tests/test_aviso_guardiao.py`, `tests/test_021_porta_acao.py` e os scripts que criam, abrem e desfazem a conta
-  isolada (`ferramentas/preparar-conta-guardiao.ps1`, `ferramentas/guardiao-isolado.cmd`, `ferramentas/desfazer-conta-guardiao.ps1`);
+  isolada (`ferramentas/preparar-conta-guardiao.ps1`, `ferramentas/guardiao-isolado.cmd`, `ferramentas/abrir-guardiao.ps1`, `ferramentas/desfazer-conta-guardiao.ps1`);
+- a autorização pelo celular (22i): `celular_guardiao.py`, `ferramentas/cadastrar_celular.py`, `ferramentas/cadastrar-celular-guardiao.ps1` e
+  `ponte/worker.js` na rota `/v1/guardiao`. Aceitar resposta sem assinatura conferida, aumentar a validade, guardar a chave que assina fora do
+  cofre do celular ou deixar o agente gravar `celular.json` é enfraquecer o portão;
 - esta seção do `PROJETO.md`.
 
 Regras do portão (T12), que nenhuma mudança pode enfraquecer:
@@ -196,6 +211,7 @@ Regras do portão (T12), que nenhuma mudança pode enfraquecer:
 - Os executores que saem para a rede (`_executar_cve`, `_executar_fonte_cientifica`) e as ferramentas do
   `envios_reserva.py` só rodam dentro de uma ação autorizada pela porta (`exigir_autorizacao`); fora dela
   levantam `AcaoNaoAutorizada`. A pesquisa web do orquestrador fora da porta recebe um envio que recusa.
-- O `main.py` não chama `gerar_resposta_em` nem `verificar_com_outra_nuvem` direto (teste estrutural).
+- Só o `envios_reserva.py` chama `gerar_resposta_em` e `verificar_com_outra_nuvem` (definidos no `ai_engine.py`): o teste
+  estrutural vale para todos os módulos da raiz.
 - Limite (R1): a porta roda no mesmo processo do agente. Ela organiza e testa o caminho; quem impede de
   verdade é o guardião isolado (02.2 e 02.3). Detalhes e caminhos levantados em `docs/etapa02_porta_acao.md`.

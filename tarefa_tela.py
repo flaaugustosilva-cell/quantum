@@ -23,10 +23,13 @@ import threading
 import time
 
 import agir_tela as at
+import pedido_comum
+import programas_tela as pt
 from autorizacao import RISCO_IRREVERSIVEL, RISCO_LEITURA_EXTERNA, Ferramenta
 from botoes_tela import MAX_ELEMENTOS, MAX_LETRAS, NAVEGADORES, NOME_LER, TIPOS, ErroLeitura, classificar, em_texto
 from entrada_tela import NOME_TAREFA, TECLAS, Cancelada
 from observar_tela import ErroCaptura
+from privacidade import MOTIVO_CONSULTA_CHAVE, MOTIVO_CONSULTA_CPF, motivo_bloqueio_consulta_externa
 
 NOME_PLANEJAR = "enviar_nomes_tela"
 DESTINO = "Ponte QUANTUM (Groq, modelo de texto)"
@@ -34,6 +37,7 @@ DESTINO = "Ponte QUANTUM (Groq, modelo de texto)"
 MAX_PASSOS = 5            # por aprovação, em qualquer programa (linhas de um texto num editor: `contar_passos`)
 MAX_PASSOS_LIBERADO = 15  # por aprovação, no programa que o Flavio liberou nesta sessão (`agir liberar`)
 MAX_RODADAS = 4
+MAX_ABERTURAS = 3         # programas abertos ou trazidos por tarefa, cada um com a sua aprovação; não contam nas MAX_RODADAS
 MAX_SEGUNDOS = 120        # de uma lista aprovada, do começo ao fim
 SEGUNDOS_VOLTAR = 15      # depois de aprovar, até a janela escolhida ficar em frente
 SEGUNDOS_ALVO = 4         # espera um menu ou diálogo aparecer
@@ -42,7 +46,7 @@ PAUSA_TECLA_S = 0.4
 PAUSA_PARADO_S = 0.15    # entre as duas leituras que dizem se o alvo está parado
 LETRAS_POR_CONFERENCIA = 20  # a janela, o cursor e o Esc são conferidos a cada letra; a janela inteira é relida a cada 20
 PAUSA_VIGIA_S = 0.05     # de quanto em quanto tempo uma pausa olha o Esc e o freio
-MAX_NOMES_NO_PEDIDO = 1100
+MAX_NOMES_NO_PEDIDO = 1000
 MAX_NOME = 120
 MAX_NOMES_ENVIADOS = 120
 MAX_TEXTO_ENVIADO = 1900  # por mensagem; a ponte aceita 2000
@@ -114,20 +118,28 @@ class PaginaMudou(Cancelada):
 
 # -- o que vai para a IA ----------------------------------------------------------------------------------
 
-def nomes_para_envio(itens, programa=""):
-    """(linhas, cortados). Uma linha JSON `{"tipo": ..., "nome": ...}` por botão ou campo; fica de fora o que nenhum passo poderia usar."""
+def nomes_para_envio(itens, programa="", reserva=0):
+    """(linhas, cortados). `reserva`: letras já ocupadas pelos programas citados. Uma linha JSON `{"tipo": ..., "nome": ...}` por botão ou campo; fica de fora o que nenhum passo poderia usar."""
     linhas, total = [], 0
     usaveis = [i for i in itens if i["ativo"] and i["vezes"] == 1 and len(i["nome"]) <= MAX_NOME and _tipo_vale(i["tipo"], programa)]
     for item in usaveis:
         linha = json.dumps({"tipo": item["tipo"], "nome": item["nome"]}, ensure_ascii=False)
-        if len(linhas) >= MAX_NOMES_ENVIADOS or total + len(linha) + 1 > MAX_LISTA_ENVIADA:
+        if len(linhas) >= MAX_NOMES_ENVIADOS or total + len(linha) + 1 > MAX_LISTA_ENVIADA - reserva:
             break
         linhas.append(linha)
         total += len(linha) + 1
     return linhas, len(usaveis) - len(linhas)
 
 
-def montar_mensagens(objetivo, titulo, linhas, feitos, maximo):
+def _dos_programas(programas):
+    """O que a IA precisa saber para pedir um programa. Só os que o Flavio citou no pedido chegam aqui."""
+    nomes = "\n".join(json.dumps({"programa": p["nome"], "aberto": bool(p["janelas"])}, ensure_ascii=False) for p in programas)
+    return ("Programas citados no pedido, que você pode abrir ou trazer para a frente. O passo é {\"acao\":\"abrir\",\"nome\":N}, com N igual ao \"programa\". "
+            "Ele é sempre o ÚLTIMO da lista: depois dele eu leio a janela nova e peço o resto, com \"concluido\": false se faltar algo. "
+            "Não peça se a janela atual já é desse programa.\n" + nomes)
+
+
+def montar_mensagens(objetivo, titulo, linhas, feitos, maximo, programas=()):
     """Mensagens para a ponte (até 2000 caracteres cada). O objetivo é a última."""
     textos, atual = [INSTRUCOES.replace("{maximo}", str(maximo))], "Nomes na janela:"
     for linha in linhas:
@@ -136,6 +148,8 @@ def montar_mensagens(objetivo, titulo, linhas, feitos, maximo):
             atual = "Nomes na janela (continuação):"
         atual += "\n" + linha
     textos.append(atual)
+    if programas:
+        textos.append(_dos_programas(programas))
     fim = f"{_FIM_DOS_NOMES}Janela: «{titulo}»\nObjetivo: {objetivo}"
     if feitos:
         fim += "\nJá feito, não repita: " + "; ".join(feitos)[-900:]
@@ -265,7 +279,16 @@ def _conferir_texto_junto(passos):
         raise ListaInvalida(f"Bloqueado: o texto dos passos, junto, fala de «{palavra}» (senha, banco, pagamento ou compra). Faça você.")
 
 
-def validar_lista(resposta, itens, maximo, programa, objetivo=""):
+def validar_abertura(bruto, programas):
+    """O passo de abrir, só com um programa que o Flavio citou, ou ListaInvalida."""
+    nome = bruto.get("nome", bruto.get("programa"))
+    achado = next((p for p in programas if p["nome"] == nome), None)
+    if achado is None or not set(bruto) <= {"acao", "nome", "tipo", "programa"}:
+        raise ListaInvalida("A IA pediu um programa que você não citou no pedido, ou que não posso abrir. Veja os nomes com agir programas.")
+    return {"acao": "abrir", "tipo": "programa", "nome": nome}
+
+
+def validar_lista(resposta, itens, maximo, programa, objetivo="", programas=()):
     """Resposta da IA -> (passos, concluido, motivo), ou ListaInvalida. Um passo ruim derruba a lista inteira."""
     try:
         dado = at.extrair_proposta(resposta)
@@ -274,6 +297,13 @@ def validar_lista(resposta, itens, maximo, programa, objetivo=""):
     brutos, motivo = dado.get("passos"), " ".join(str(dado.get("motivo", "")).split())[:300]
     if not isinstance(brutos, list) or len(brutos) > MAX_PASSOS_LIBERADO:
         raise ListaInvalida(f"A IA devolveu uma lista inválida ou com mais de {MAX_PASSOS_LIBERADO} passos.")
+    abertura = next((n for n, b in enumerate(brutos) if isinstance(b, dict) and b.get("acao") == "abrir"), None)
+    abrir = []
+    if abertura is not None:
+        abrir = [validar_abertura(brutos[abertura], programas)]
+        if brutos[abertura + 1:]:  # o que viria depois é na janela nova, que ninguém leu ainda
+            dado["concluido"] = False if dado.get("concluido") is True else dado.get("concluido")
+        brutos = brutos[:abertura]
     brutos = [parte for bruto in brutos for parte in _partir_texto(bruto, programa, objetivo)]
     if dado.get("concluido") not in (True, False):
         raise ListaInvalida("A IA não disse se a tarefa termina com esta lista.")
@@ -290,7 +320,7 @@ def validar_lista(resposta, itens, maximo, programa, objetivo=""):
             raise ListaInvalida(f"Passo {numero}: «{passo['nome']}» aparece mais de uma vez na janela.")
         if item is not None and not item["ativo"]:
             raise ListaInvalida(f"Passo {numero}: «{passo['nome']}» está desativado agora. Se ele depende de um texto selecionado, selecione antes e peça de novo.")
-    return passos, dado["concluido"], motivo
+    return passos + abrir, dado["concluido"], motivo
 
 
 def validar_lote(passos, programa, maximo):
@@ -303,7 +333,7 @@ def validar_lote(passos, programa, maximo):
     if not _cabe(lista, maximo, programa):
         raise ListaInvalida(f"Lista com mais de {maximo} passos.")
     _conferir_texto_junto(lista)
-    if len(separar(lista, programa)) != 1:
+    if len(separar(lista, programa)) != 1 or (PLANO_UNICO and len(plano_revisado(lista, programa)) != 1):
         raise ListaInvalida("Há um passo que precisa de uma aprovação só dele.")
     return lista
 
@@ -326,6 +356,42 @@ def aviso_do_lote(lotes, numero, programa):
     if _troca_tudo(antes[:-1], antes[-1]):
         return "aprovação separada: troca tudo o que está escrito"
     return "aprovação separada" if delicado(antes[-1], programa) else ""
+
+
+# Rodada 009. Nenhuma preferência persistida. Reaproveita o portão por lote.
+PLANO_UNICO = False
+_REVERSIVEL = re.compile(r"(?:[0-9]|mais|menos|vezes|dividir por|igual a|zoom|ampliar|reduzir)")
+
+
+def plano_revisado(passos, programa):
+    """Congela só grupos de cliques conhecidos. O restante ganha aprovação própria."""
+    lotes, grupo = [], []
+    for numero, passo in enumerate(passos):
+        if _troca_tudo(passos[:numero], passo):
+            # A seleção e o que a troca vão no mesmo pedido: separados, o pedido não avisaria "TROCA tudo".
+            if grupo:
+                lotes.append(grupo)
+                grupo = []
+            junto = []
+            while not any(_SELECIONA_TUDO.match(at.normalizar(p["nome"])) for p in junto):
+                junto[:0] = lotes.pop()
+            lotes.append([*junto, dict(passo)])
+            continue
+        seguro = (passo["acao"] == "clicar" and passo["tipo"] == "botão"
+                  and _REVERSIVEL.fullmatch(at.normalizar(passo["nome"])) and not delicado(passo, programa))
+        if not seguro:
+            if grupo:
+                lotes.append(grupo)
+                grupo = []
+            lotes.append([dict(passo)])
+        else:
+            grupo.append(dict(passo))
+    if grupo:
+        lotes.append(grupo)
+    for lote in lotes:
+        if len(descrever_lista(lote)) > MAX_SIMULACAO:
+            raise ListaInvalida("O plano não cabe inteiro no pedido.")
+    return lotes
 
 
 def separar(passos, programa):
@@ -366,6 +432,8 @@ def argumentos_dos_passos(passos):
 
 
 def descrever_passo(passo):
+    if passo["acao"] == "abrir":
+        return f"ABRIR ou trazer para a frente o programa «{passo['nome']}»"
     alvo = f"{passo['tipo']} «{passo['nome']}»"
     if passo["acao"] == "clicar":
         return f"CLICAR em {alvo}"
@@ -383,11 +451,12 @@ def descrever_lista(passos):
 class AgenteTarefa:
     """Usa a janela, as mãos e as conferências do `AgenteTela`. Não guarda nada em disco."""
 
-    def __init__(self, agente, enviar=None, dormir=time.sleep, relogio=time.monotonic):
+    def __init__(self, agente, enviar=None, dormir=time.sleep, relogio=time.monotonic, abridor=None):
         if enviar is None:
             from observar_tela import _enviar_pela_ponte
             enviar = _enviar_pela_ponte
         self._agente = agente
+        self._abridor = abridor or pt.AbridorProgramas(agente, dormir=dormir, relogio=relogio)
         self._enviar = enviar
         self._dormir = dormir
         self._relogio = relogio
@@ -419,17 +488,20 @@ class AgenteTarefa:
         self._liberado = None
 
     # -- envio dos nomes (etapa 2) -------------------------------------------------------------------------
-    def _enviar_nomes(self, codigo, objetivo, janela, nomes, ja_feitos="0"):
+    def _enviar_nomes(self, codigo, objetivo, janela, nomes, ja_feitos="0", programas="0"):
         with self._trava:
             pendente, self._pendente = self._pendente, None
         if pendente is None or pendente[0] != codigo:
             raise ErroCaptura("Os nomes aprovados não estão mais na memória: peça de novo.")
         return {"resposta": str(self._enviar(pendente[1], None)), "codigo": codigo}
 
-    def _simular_envio(self, codigo, objetivo, janela, nomes, ja_feitos="0"):
+    def _simular_envio(self, codigo, objetivo, janela, nomes, ja_feitos="0", programas="0"):
         feitos = "" if ja_feitos == "0" else f" Vão também os {ja_feitos} passos já feitos nesta tarefa, com o texto que você aprovou digitar."
-        return (f"Enviaria {nomes} nomes de botões e campos da janela «{janela}» (a lista mostrada no QUANTUM, código {codigo[:12]}…), o título dela e o "
-                f"objetivo «{objetivo}» para {DESTINO}. Sem imagem e sem ler o conteúdo dos campos.{feitos} A IA só devolve uma lista; nada é feito com este sim. Vai: {self._previa(codigo)}")
+        if programas != "0":
+            feitos += f" Vão também os nomes de {programas} programa(s) da barra de tarefas que o seu pedido cita."
+        return (f"SÓ PERGUNTA à IA quais seriam os passos: com este sim, nada é clicado, escrito, aberto nem apagado; os passos vêm em outro pedido. "
+                f"Enviaria {nomes} nomes de botões e campos da janela «{janela}» (a lista mostrada no QUANTUM, código {codigo[:12]}…), o título dela e o "
+                f"objetivo «{objetivo}» para {DESTINO}. Sem imagem e sem ler o conteúdo dos campos.{feitos} Vai: {self._previa(codigo)}")
 
     def _previa(self, codigo):
         """O começo do que vai à IA, para o pedido no guardião. Não vai para a auditoria: ela não grava a simulação."""
@@ -714,34 +786,50 @@ class AgenteTarefa:
             self._dormir(3)
         return resultado
 
-    def _planejar(self, portao, objetivo, feitos, maximo, escrever):
-        lida = self._ler(portao)
+    def _janela_e(self, programa):
+        """A janela escolhida é a do programa pedido (pelo título)?"""
+        janela = self._agente.janela
+        return janela is not None and f" {at.normalizar(programa)} " in f" {at.normalizar(janela['titulo'])} "
+
+    def _programas_citados(self, portao, objetivo, escrever):
+        """Os programas da barra de tarefas que o pedido cita. Sem conseguir ler a barra, a tarefa segue só na janela escolhida."""
+        programas, aviso = self._abridor.listar(portao)
+        if programas is None:
+            escrever(f"Não li a barra de tarefas: não abro programas nesta tarefa. {aviso}")
+        return pt.citados(programas or [], objetivo)
+
+    def _planejar(self, portao, objetivo, feitos, maximo, escrever, programas=()):
+        if self._agente.janela is None:
+            lida = {"titulo": "nenhuma janela escolhida ainda", "lido": {"itens": []}, "pagina": ""}
+        else:
+            lida = self._ler(portao)
+        programa = self._agente.janela["programa"] if self._agente.janela else ""
         itens = lida["lido"]["itens"]
-        linhas, cortados = nomes_para_envio(itens, self._agente.janela["programa"])
-        if not linhas:
+        linhas, cortados = nomes_para_envio(itens, programa, len(_dos_programas(programas)) if programas else 0)
+        if not linhas and not programas:
             raise ListaInvalida("Não há botão nem campo com nome único nessa janela: use agir <objetivo>, um passo por vez.")
         if cortados:
             escrever(f"A janela tem nomes demais: a IA vai ver só os {len(linhas)} primeiros.")
         titulo = at.titulo_para_envio(lida["titulo"])
-        mensagens = montar_mensagens(objetivo, titulo, linhas, feitos, maximo)
+        mensagens = montar_mensagens(objetivo, titulo, linhas, feitos, maximo, programas)
         escrever("Vai à IA, se você autorizar, exatamente isto (e as minhas instruções fixas):\n" + "\n".join(m["texto"] for m in mensagens[1:]))
         codigo = hashlib.sha256(json.dumps(mensagens, ensure_ascii=False).encode("utf-8")).hexdigest()
         with self._trava:
             self._pendente = (codigo, mensagens)
         try:
             resposta = portao.propor(NOME_PLANEJAR, {"codigo": codigo, "objetivo": objetivo, "janela": titulo, "nomes": str(len(linhas)),
-                                                      "ja_feitos": str(len(feitos))},
-                                     motivo="Comando 'agir tarefa' do Flavio: pedir a lista de passos.")
+                                                      "ja_feitos": str(len(feitos)), "programas": str(len(programas))},
+                                     motivo="Só perguntar à IA quais seriam os passos. Nada é feito na tela.")
         finally:
             with self._trava:
                 self._pendente = None
         if not resposta.get("executada"):
             raise ListaInvalida(f"Nenhuma lista foi montada. ({resposta.get('erro') or 'recusada'})")
-        passos, concluido, motivo = validar_lista(resposta["resultado"]["resposta"], itens, maximo, self._agente.janela["programa"], objetivo)
+        passos, concluido, motivo = validar_lista(resposta["resultado"]["resposta"], itens, maximo, programa, objetivo, programas)
         passos, reabertos = self._reabrir_menu(passos)
         if reabertos:
             escrever(f"O menu fechou: acrescentei {reabertos} clique(s) no começo da lista para abri-lo de novo.")
-        while not _cabe(passos, maximo, self._agente.janela["programa"]):
+        while not _cabe(passos, maximo, programa):
             passos, concluido = passos[:-1], False
         self._nomes_antes = {(i["tipo"], i["nome"]) for i in itens}
         return passos, concluido, motivo, lida["pagina"]
@@ -797,40 +885,84 @@ class AgenteTarefa:
                 return f"Parei depois da parte {numero}. {resultado['aviso']}"
             if resultado["feitos"] != len(lote):
                 return f"Parei no passo {resultado['feitos'] + 1} de {len(lote)} da parte {numero}. {resultado['aviso']}"
+            if PLANO_UNICO and resultado["pagina"] != pagina and numero < len(lotes):
+                return "A página mudou. Confira a tela e peça um novo plano."
             pagina = resultado["pagina"]
         return ""
 
-    def tarefa(self, portao, objetivo, escrever=print, ensaio=False):
-        """`agir tarefa <objetivo>` (ou `agir ensaio`, que só mostra a lista)."""
-        if self._agente.janela is None:
-            return "Primeiro escolha a janela: agir janela."
+    def tarefa(self, portao, objetivo, escrever=print, ensaio=False, escolher=False):
+        """`agir tarefa <objetivo>` (ou `agir ensaio`, que só mostra a lista).
+
+        `escolher` (pedido em linguagem comum): sem janela escolhida, pede o clique na janela e segue, sem o Flavio
+        digitar `agir janela` e repetir o pedido. O clique é dele, e cada ação continua pedindo o sim."""
         objetivo = " ".join(str(objetivo or "").split())[:at.MAX_OBJETIVO]
         if not objetivo or not objetivo.isprintable():
             return "Diga a tarefa: agir tarefa <o que você quer fazer>."
         palavra = at.bloqueado(objetivo)
         if palavra:
             return f"Bloqueado: o pedido fala de «{palavra}» (senha, banco, pagamento ou compra). Faça você."
-        maximo = MAX_PASSOS_LIBERADO if self.liberado() else MAX_PASSOS
+        dado = motivo_bloqueio_consulta_externa(None, objetivo)
+        if dado in (MOTIVO_CONSULTA_CPF, MOTIVO_CONSULTA_CHAVE):  # o objetivo vai à IA e fica na auditoria
+            return f"Bloqueado: o pedido tem {dado}. Digite você mesmo no programa."
         feitos, aviso, self._primeira, self._menu, self._campo = [], "", True, [], None
+        rodadas, aberturas = 0, 0
         try:
-            for _ in range(MAX_RODADAS):
+            programas = self._programas_citados(portao, objetivo, escrever)
+            alvo = pedido_comum.programa_pedido(objetivo)
+            if alvo and not pt.citados(programas, alvo) and not self._janela_e(alvo):
+                return (f"Não achei esse programa («{alvo}») na sua barra de tarefas. Fixe-o na barra, ou abra-o você "
+                        "e use «agir janela» antes de pedir.")  # nunca segue na janela de outro programa
+            if self._agente.janela is None and not programas:
+                if not escolher:
+                    return "Primeiro escolha a janela com agir janela, ou cite no pedido um programa da sua barra de tarefas (veja os nomes com agir programas)."
+                resposta = self._agente.escolher_janela(portao, escrever)
+                if self._agente.janela is None:
+                    return resposta
+                escrever(f"Janela escolhida: «{self._agente.janela['titulo']}». Sigo com o pedido.")
+            while rodadas < MAX_RODADAS:
+                rodadas += 1
                 if portao.freio_acionado:
                     aviso = "Freio acionado."
                     break
-                passos, concluido, motivo, pagina = self._planejar(portao, objetivo, feitos, maximo, escrever)
+                if programas and aberturas:  # o que estava fechado agora está aberto
+                    programas = self._programas_citados(portao, objetivo, escrever)
+                maximo = MAX_PASSOS_LIBERADO if self.liberado() else MAX_PASSOS
+                passos, concluido, motivo, pagina = self._planejar(portao, objetivo, feitos, maximo, escrever, programas if aberturas < MAX_ABERTURAS else [])
                 if not passos:
                     if concluido and feitos:
                         return self._resumo(feitos, "", True)
                     aviso = f"A IA não propôs passos. {motivo}".strip()
                     break
-                lotes = separar(passos, self._agente.janela["programa"])
+                abrir = passos.pop() if passos[-1]["acao"] == "abrir" else None
+                programa = self._agente.janela["programa"] if self._agente.janela else ""
+                lotes = (plano_revisado if PLANO_UNICO else separar)(passos, programa)
+                if PLANO_UNICO:
+                    escrever("Plano completo. Cada parte exige aprovação própria.")
+                    for i, parte in enumerate(lotes, 1):
+                        escrever(f"Parte {i}: {descrever_lista(parte)}")
+                    if abrir:
+                        escrever(f"Parte {len(lotes) + 1}: {descrever_passo(abrir)}.")
                 if ensaio:
-                    avisos = [aviso_do_lote(lotes, n, self._agente.janela["programa"]) for n in range(len(lotes))]
+                    avisos = [aviso_do_lote(lotes, n, programa) for n in range(len(lotes))]
                     partes = [f"  Parte {n + 1}: {descrever_lista(lote)}" + (f"  ← {avisos[n]}" if avisos[n] else "") for n, lote in enumerate(lotes)]
+                    if abrir:
+                        partes.append(f"  Parte {len(lotes) + 1}: {descrever_passo(abrir)}.  ← aprovação separada")
                     return "📋 Ensaio: nada foi feito. A lista seria:\n" + "\n".join(partes) + (
                         "" if concluido else "\n  Depois disso, eu leria a janela de novo e proporia o resto.")
                 aviso = self._executar_lotes(portao, lotes, objetivo, feitos, escrever, pagina)
                 self._menu = []
+                if abrir and aviso == "":
+                    aberto, texto = self._abridor.abrir(portao, next(p for p in programas if p["nome"] == abrir["nome"]), "Só abrir ou trazer este programa. O que fazer nele vem em outro pedido.")
+                    if not aberto:
+                        aviso = texto
+                        break
+                    escrever(texto)
+                    feitos.append(descrever_passo(abrir))
+                    self._campo, passos = None, []
+                    rodadas, aberturas = rodadas - 1, aberturas + 1
+                if PLANO_UNICO and (aviso is None or (not aviso and not concluido)):
+                    aviso = "O plano terminou ou a página mudou. Confira a tela e peça um novo plano."
+                    break
                 if aviso == "":
                     self._lembrar_menu(passos)
                 if aviso or (concluido and aviso is not None):

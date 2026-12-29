@@ -29,6 +29,8 @@ EXTENSOES_BINARIAS = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico")
 # Nomes de arquivo do núcleo do QUANTUM que nunca podem aparecer no público.
 NUCLEO = frozenset({
     "main.py", "ai_engine.py", "autorizacao.py", "porta_acao.py", "envios_reserva.py", "compreensao.py",
+    "comandos.py", "botoes_janela.py", "aparencia.py", "versao.py", "SKILL.md", "planejador.py", "test_fichas.py",
+    "caminho_modelo.py", "contexto_modelo.py", "percurso_resposta.py", "canal.py", "tempo_resposta.py",
     "memory.py", "auditoria_codigo.py", "percepcao.py", "manifesto_governanca.json", "CLAUDE.md",
     "AGENTS.md", "GEMINI.md", "PROJETO.md", "ESPELHO.json", "portatil.py", ".env",
     "quantum_memory.jsonl", "quantum_facts.json", "requirements-lock.txt",

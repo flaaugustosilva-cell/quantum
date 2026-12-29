@@ -74,7 +74,9 @@
       .oferta{margin:10px auto 6px 0;border:0;background:var(--q-sutil);color:var(--q-tinta)}
       #continuar{display:flex;align-items:center;gap:14px;width:100%;padding:10px;margin:0 0 14px;text-align:left;border-radius:20px;line-height:1.3}
       #continuar svg{width:76px;height:76px;border-radius:13px;stroke:none}
-      #continuar span{display:grid;gap:3px;min-width:0}#continuar small{font-weight:500}#continuar em{font-style:normal;color:var(--q-tinta);font-size:15px}
+      #continuar span{display:grid;gap:3px;min-width:0}#continuar small{font-weight:500}#continuar em{font-style:normal;color:var(--q-tinta);font-size:15px;font-weight:600}
+      #continuar span{flex:1}#continuar i{display:flex;gap:4px;margin:4px 0}#continuar i:empty{display:none}
+      #continuar u{flex:1;height:6px;border-radius:4px;background:var(--q-linha)}#continuar .feita{background:var(--q-ok)}#continuar .atual{background:var(--q-tinta)}
       #menu{position:absolute;top:8px;right:8px;z-index:3;display:grid;min-width:230px;padding:8px;border:1px solid var(--q-linha);border-radius:20px;background:var(--q-sup);box-shadow:0 10px 30px #0a0e2033}
       #menu button{border:0;text-align:left;min-height:48px}
       #livre[aria-pressed="true"]::after{content:' ✓';color:var(--q-tinta)}
@@ -173,7 +175,7 @@
       <form><input id="campo" aria-label="Pergunta" placeholder="Pergunte sobre as aulas" maxlength="400" autocomplete="off" required>
         <div class="ferramentas"><button id="foto" class="so-icone" type="button" aria-label="Anexar imagem à próxima pergunta">${ICONE.mais}</button><input type="file" id="fotoArq" accept="image/*" hidden>
         <button id="modo" type="button">${ICONE.troca}<span></span></button>
-        <button id="falar" class="so-icone" type="button" aria-label="Falar a pergunta" aria-pressed="false" hidden>${ICONE.mic}</button><button id="paraPC" class="so-icone" type="button" aria-label="Mandar para o PC" title="Mandar para o PC" hidden>${ICONE.pc}</button><button id="parar" type="button" hidden>Parar</button><button id="buscar" class="so-icone" aria-label="Enviar">${ICONE.enviar}</button></div></form>
+        <button id="falar" class="so-icone" type="button" aria-label="Falar a pergunta" aria-pressed="false" hidden>${ICONE.mic}</button><button id="paraPC" aria-describedby="avisoPC" class="so-icone" type="button" aria-label="Mandar para o PC" title="Mandar para o PC" hidden>${ICONE.pc}</button><button id="parar" type="button" hidden>Parar</button><button id="buscar" class="so-icone" aria-label="Enviar">${ICONE.enviar}</button></div><small id="avisoPC" hidden>Para abrir programas, clicar ou ver a tela, faça o pedido no computador.</small></form>
       </div>
     </dialog>
     <section id="casa" aria-label="QUANTUM" hidden>
@@ -261,7 +263,7 @@
   // Cartão "Continuar aula" da tela inicial. Só lê onde o estudo parou (app/universidade.js); some na primeira pergunta.
   const cartao = document.createElement('button');
   cartao.type = 'button'; cartao.id = 'continuar';
-  cartao.innerHTML = '<svg viewBox="0 0 84 84" aria-hidden="true"><path fill="#4a4497" d="M0 0h84v84H0z"/><circle cx="55" cy="33" r="20" fill="#7a70c4"/><circle cx="55" cy="33" r="14" fill="#ffe3c0"/><path fill="#8d80d3" d="M0 52l28-18 20 14 14-7 22 12v31H0"/><path fill="#554fa6" d="M0 62l30-12 24 12 30-10v32H0"/><path fill="#1f2455" d="M0 76q50-2 84-16v24H0M66 40l-9 26h18z"/></svg><span><small></small><b></b><em>Continuar aula</em></span>';
+  cartao.innerHTML = '<svg viewBox="0 0 84 84" aria-hidden="true"><path fill="#4a4497" d="M0 0h84v84H0z"/><circle cx="55" cy="33" r="20" fill="#7a70c4"/><circle cx="55" cy="33" r="14" fill="#ffe3c0"/><path fill="#8d80d3" d="M0 52l28-18 20 14 14-7 22 12v31H0"/><path fill="#554fa6" d="M0 62l30-12 24 12 30-10v32H0"/><path fill="#1f2455" d="M0 76q50-2 84-16v24H0M66 40l-9 26h18z"/></svg><span><small></small><b></b><i aria-hidden="true"></i><em>Continuar aula</em></span>';
   cartao.onclick = () => { irParaArea('estudos'); window.UPContinuar.abrir(); };
   function mostrarCartao() {
     let c = null;
@@ -270,6 +272,12 @@
     if (!emCasa || !c || log.querySelector('.eu')) return;
     cartao.querySelector('small').textContent = 'Universidade, ' + c.codigo;
     cartao.querySelector('b').textContent = c.titulo;
+    // Quanto falta, sem abrir a Universidade: um traço por etapa e a próxima em palavras.
+    let e = null;
+    try { e = window.UPContinuar.etapa && window.UPContinuar.etapa(); } catch (erro) { e = null; }
+    cartao.querySelector('i').replaceChildren(...(e ? e.estados : []).map(x => {
+      const u = document.createElement('u'); u.className = x === 'concluida' ? 'feita' : x === 'disponivel' ? 'atual' : ''; return u; }));
+    cartao.querySelector('em').textContent = !e ? 'Continuar aula' : !e.titulo ? 'Percurso concluído · Ver' : `Continuar: etapa ${e.etapa} de ${e.total} · ${e.minutos} min`;
     log.append(cartao);
   }
   function mostrar(texto, classe='', oferta=null) {
@@ -720,7 +728,18 @@
     marcarBarra();
     window.scrollTo(0, 0);
   }
+  // Atalhos do ícone no celular (segurar o ícone): abrem a etapa em estudo ou a revisão com um toque.
+  function seguirAtalho() {
+    const ir = { '#continuar': 'continuar', '#revisar': 'revisar' }[location.hash], u = window.__universidade;
+    if (!ir || !u || !u.atalho) return false;
+    history.replaceState(null, '', '#estudar');
+    if (tela.open) tela.close(); // a conversa aberta por cima taparia a aula
+    if (emCasa) mostrarArea();
+    u.atalho(ir);
+    return true;
+  }
   function seguirEndereco() {
+    if (seguirAtalho()) return;
     if (location.hash === '#estudar') { if (emCasa) mostrarArea(); return; }
     const atalho = location.hash === '#quantum';
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
@@ -868,7 +887,11 @@
   // P11 (21/12/2026, aprovado pelo Flavio): deixa um pedido curto para o QUANTUM do PC. Vai cifrado com a chave da
   // conta; no PC, o comando "fila" mostra o pedido e nada é feito sem o "sim" do Flavio lá (porta única + guardião).
   const contaAtiva = () => !!(window.UPConta && window.UPConta.lerMeta().ativa && window.UPPonte.configurada());
-  atualizarParaPC = () => { get('#paraPC').hidden = !contaAtiva(); };
+  atualizarParaPC = () => {
+    const disponivel = contaAtiva();
+    get('#paraPC').hidden = !disponivel;
+    get('#avisoPC').hidden = !disponivel;
+  };
   atualizarParaPC();
   get('#paraPC').onclick = async () => {
     const texto = campo.value.trim().replace(/\s+/g, ' ');

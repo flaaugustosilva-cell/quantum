@@ -13,6 +13,7 @@ UP.registrarUnidade({
     "titulo": "Como distinguir conhecimento confiável de opinião?",
     "area": "Filosofia — Epistemologia e Filosofia da Ciência",
     "ideia": "Antes de avaliar uma afirmação, descubra que tipo de pergunta ela responde. Hipóteses precisam poder falhar diante dos fatos (Popper), as conclusões têm graus de confiança, e às vezes a ciência muda de paradigma inteiro (Kuhn).",
+    "afirmacoes": { "confirmacaoProvisoria": "Confirmação favorece uma hipótese, mas não a prova de forma definitiva." },
     "pontos": [
       "Afirmações empíricas, estéticas e metafísicas se investigam de jeitos diferentes.",
       "Hipótese é uma explicação provisória que precisa resistir à investigação.",

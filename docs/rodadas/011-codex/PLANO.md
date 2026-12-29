@@ -1,0 +1,5 @@
+# Plano da 011
+
+Base `b2a4d2e`. Ordem: A1/A2/A3/U1, auditoria do PC, Universidade 1.7 e passagem. Estimativa de 85%–95% para as correções locais e 75%–90% para o percurso no app, julgamento com um antecedente direto (009: prática e correção na Trilha). Impacto alto na habilidade de avaliar evidências e retomar o estudo. O maior risco é a diferença entre o app local e o publicado. Prova física e publicação dependem do Flavio.
+
+Critérios definidos antes do código: sair, adiar ou recusar no Android não comete instalação; tocar em Atualizar pede confirmação do sistema para o mesmo pacote. A agenda, o microfone e os acessos especiais têm finalidade e ponto de ativação documentados. CI Android roda testes JVM sem assinar APK. A afirmação da M01.U03 sobrevive à reordenação. Na Trilha existente, o início de 04/01/2027 abre em um toque a primeira sessão, inclui prática com correção do básico ao avançado e trabalho em português, inglês, mandarim e Libras. Os 12 módulos têm marcos e as unidades mantêm seus IDs. O percurso funciona sem rede e não atribui domínio. Imagens de antes e depois e provas com dados fictícios. Nenhum contrato compartilhado muda.

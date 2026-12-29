@@ -110,3 +110,38 @@ test('Lição de idiomas em modo foco: só a lição na tela, Continuar à vista
     assert.deepEqual(erros, []);
   } finally { await nav?.close(); await srv.fechar(); }
 });
+
+test('retomada mostra a próxima etapa e abre a aula sem passar pelo caderno', async () => {
+  const nav = await chromium.launch(), srv = await servidor();
+  try {
+    const p = await nav.newPage();
+    await p.route('**/*', r => r.request().url().startsWith(srv.url) ? r.continue() : r.abort());
+    await p.goto(srv.url + '#estudar');
+    await p.evaluate(() => {
+      const s = JSON.parse(localStorage.getItem('up_universidade_v1') || '{}');
+      s.percursoPiloto = { 'M01.U01@v2': { passos: { 'u01-aula': { feito: '2000-01-02' } },
+        respostas: {}, escolhas: {}, ajudas: [], devolutivas: [], transferencia: [] } };
+      UPNucleo.congelar();
+      localStorage.setItem('up_universidade_v1', JSON.stringify(s));
+    });
+    await p.reload();
+    const faixa = p.locator('.up-retomar');
+    await faixa.waitFor();
+    assert.deepEqual(await faixa.locator('.up-ritmo i').evaluateAll(es => es.map(e => e.className)),
+      ['atual', 'feita', '', '', '', '', '']);
+    assert.match(await faixa.textContent(), /Etapa 1 de 7/);
+    assert.match(await faixa.textContent(), /Diagnóstico/);
+    for (const width of [320, 390, 600, 1280]) {
+      await p.setViewportSize({ width, height: 800 });
+      for (const escala of [100, 125, 150, 200]) {
+        await p.evaluate(n => {
+          document.documentElement.style.fontSize = n + '%';
+          document.documentElement.classList.toggle('dark', n >= 150);
+        }, escala);
+        assert.ok(await faixa.evaluate(e => e.scrollWidth <= e.clientWidth));
+      }
+    }
+    await faixa.getByRole('button', { name: 'Ver aula' }).press('Enter');
+    await p.locator('[data-aula-un="M01.U01"]:visible').first().waitFor();
+  } finally { await nav.close(); await srv.fechar(); }
+});

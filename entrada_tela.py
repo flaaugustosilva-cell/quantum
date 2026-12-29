@@ -2,7 +2,8 @@
 
 Este módulo é a única parte do QUANTUM que move o mouse ou aperta teclas. Ele não decide nada:
 quem decide é o Flavio, no guardião, ação por ação (`agir_tela.py`). Cada função começa com
-`porta_acao.exigir_autorizacao("acao_tela")`: fora da execução aprovada pela porta única, recusa. As três que só leem
+`porta_acao.exigir_autorizacao("acao_tela")`: fora da execução aprovada pela porta única, recusa.
+A exceção é `usar_pixels_reais`, que só acerta a nitidez da janela: não lê, não move e não aperta nada. As três que só leem
 a janela (qual está em frente, onde está e de qual programa é) também aceitam as ferramentas de `LEITURAS_DA_JANELA`;
 a do programa aceita ainda `ler_botoes_tela` (etapa 1 da tela, `botoes_tela.py`).
 
@@ -18,7 +19,7 @@ import struct
 import time
 
 import porta_acao
-from botoes_tela import NOME_LER
+from botoes_tela import NOME_ABRIR, NOME_BARRA, NOME_LER
 
 NOME_FERRAMENTA = "acao_tela"
 NOME_TAREFA = "tarefa_tela"  # etapa 3 da tela: a lista de ações aprovada uma vez (`tarefa_tela.py`)
@@ -26,6 +27,7 @@ NOME_TAREFA = "tarefa_tela"  # etapa 3 da tela: a lista de ações aprovada uma 
 NOME_ESCOLHER = "escolher_janela_tela"
 NOME_CAPTURAR = "capturar_janela_tela"
 LEITURAS_DA_JANELA = (NOME_ESCOLHER, NOME_CAPTURAR)
+CLASSE_DA_BARRA = "Shell_TrayWnd"  # a barra de tarefas do Windows
 
 VK_ESC = 0x1B
 VK_SHIFT = 0x10
@@ -58,12 +60,20 @@ def _bibliotecas():
     return ctypes, wintypes, user32, kernel32
 
 
+def usar_pixels_reais():
+    """Rodada 004: só declara que este programa desenha em pixels reais (o pedido já feito em `_bibliotecas`).
+
+    Não lê a tela, não move o mouse e não aperta teclas; por isso não passa pela porta. A janela chama antes de
+    abrir, porque o Windows só aceita o pedido antes da primeira janela."""
+    ctypes, wintypes, user32, kernel32 = _bibliotecas()
+
+
 class EntradaWindows:
     """Implementação real (só Windows). Os testes usam uma entrada falsa com os mesmos métodos."""
 
     def janela_em_frente(self):
         """(identificador, título) da janela em primeiro plano. Só leitura."""
-        porta_acao.exigir_autorizacao(NOME_FERRAMENTA, NOME_TAREFA, *LEITURAS_DA_JANELA)
+        porta_acao.exigir_autorizacao(NOME_FERRAMENTA, NOME_TAREFA, NOME_ABRIR, *LEITURAS_DA_JANELA)
         ctypes, wintypes, user32, kernel32 = _bibliotecas()
         janela = user32.GetForegroundWindow()
         texto = ctypes.create_unicode_buffer(256)
@@ -84,7 +94,7 @@ class EntradaWindows:
         """{"programa", "processo", "classe"} do dono da janela, ou None se algo não pôde ser lido. Só leitura.
 
         Só o NOME do arquivo sai daqui: o caminho do programa pode trazer o nome da conta."""
-        porta_acao.exigir_autorizacao(NOME_FERRAMENTA, NOME_TAREFA, NOME_LER, *LEITURAS_DA_JANELA)
+        porta_acao.exigir_autorizacao(NOME_FERRAMENTA, NOME_TAREFA, NOME_ABRIR, NOME_BARRA, NOME_LER, *LEITURAS_DA_JANELA)
         ctypes, wintypes, user32, kernel32 = _bibliotecas()
         classe = ctypes.create_unicode_buffer(257)
         numero = wintypes.DWORD(0)
@@ -108,13 +118,13 @@ class EntradaWindows:
         return {"programa": programa, "processo": int(numero.value), "classe": classe.value}
 
     def esc_apertado(self):
-        porta_acao.exigir_autorizacao(NOME_FERRAMENTA, NOME_TAREFA)
+        porta_acao.exigir_autorizacao(NOME_FERRAMENTA, NOME_TAREFA, NOME_ABRIR)
         ctypes, wintypes, user32, kernel32 = _bibliotecas()
         return bool(user32.GetAsyncKeyState(VK_ESC) & 0x8001)
 
     def clicar(self, x, y, conferir=None):
         """`conferir` roda com o mouse já no ponto, logo antes de apertar: se levantar erro, não há clique."""
-        porta_acao.exigir_autorizacao(NOME_FERRAMENTA, NOME_TAREFA)
+        porta_acao.exigir_autorizacao(NOME_FERRAMENTA, NOME_TAREFA, NOME_ABRIR)
         ctypes, wintypes, user32, kernel32 = _bibliotecas()
         user32.SetCursorPos(int(x), int(y))
         time.sleep(0.05)
@@ -182,6 +192,33 @@ class EntradaWindows:
 
     def janela_no_ponto(self, x, y):
         """A janela inteira que receberia um clique nesse ponto. Só leitura."""
-        porta_acao.exigir_autorizacao(NOME_TAREFA)
+        porta_acao.exigir_autorizacao(NOME_TAREFA, NOME_ABRIR)
         ctypes, wintypes, user32, kernel32 = _bibliotecas()
         return int(user32.GetAncestor(user32.WindowFromPoint(wintypes.POINT(int(x), int(y))), _RAIZ) or 0)
+
+    # -- só para abrir programas pela barra de tarefas (etapa 5) ---------------------------------------
+    def barra_de_tarefas(self):
+        """A janela da barra de tarefas, ou 0. Só leitura."""
+        porta_acao.exigir_autorizacao(NOME_ABRIR, NOME_BARRA)
+        ctypes, wintypes, user32, kernel32 = _bibliotecas()
+        classe, atual = ctypes.create_unicode_buffer(257), user32.GetTopWindow(None)
+        for _ in range(MAX_JANELAS):
+            if not atual:
+                break
+            if user32.GetClassNameW(atual, classe, 257) and classe.value == CLASSE_DA_BARRA:
+                return int(atual)
+            atual = user32.GetWindow(atual, _PROXIMA)
+        return 0
+
+    def janelas_com_titulo(self):
+        """[(identificador, título)] das janelas visíveis que têm título: diz se a que apareceu é nova. Só leitura."""
+        porta_acao.exigir_autorizacao(NOME_ABRIR)
+        ctypes, wintypes, user32, kernel32 = _bibliotecas()
+        achadas, texto, atual = [], ctypes.create_unicode_buffer(256), user32.GetTopWindow(None)
+        for _ in range(MAX_JANELAS):
+            if not atual:
+                break
+            if user32.IsWindowVisible(atual) and user32.GetWindowTextW(atual, texto, 256) and texto.value.strip():
+                achadas.append((int(atual), texto.value))
+            atual = user32.GetWindow(atual, _PROXIMA)
+        return achadas

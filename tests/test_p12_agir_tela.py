@@ -31,7 +31,7 @@ class EntradaFalsa:
         self.feito = []
 
     def janela_em_frente(self):
-        porta_acao.exigir_autorizacao(et.NOME_FERRAMENTA, et.NOME_TAREFA, *et.LEITURAS_DA_JANELA)
+        porta_acao.exigir_autorizacao(et.NOME_FERRAMENTA, et.NOME_TAREFA, et.NOME_ABRIR, *et.LEITURAS_DA_JANELA)
         return self.janela
 
     def retangulo(self, janela):
@@ -39,11 +39,11 @@ class EntradaFalsa:
         return self.caixa
 
     def programa_da_janela(self, janela):
-        porta_acao.exigir_autorizacao(et.NOME_FERRAMENTA, et.NOME_TAREFA, et.NOME_LER, *et.LEITURAS_DA_JANELA)
+        porta_acao.exigir_autorizacao(et.NOME_FERRAMENTA, et.NOME_TAREFA, et.NOME_ABRIR, et.NOME_BARRA, et.NOME_LER, *et.LEITURAS_DA_JANELA)
         return self.dono
 
     def esc_apertado(self):
-        porta_acao.exigir_autorizacao(et.NOME_FERRAMENTA, et.NOME_TAREFA)
+        porta_acao.exigir_autorizacao(et.NOME_FERRAMENTA, et.NOME_TAREFA, et.NOME_ABRIR)
         if self.esc_depois is not None and len(self.feito) >= self.esc_depois:
             return True
         return self.esc
@@ -51,7 +51,7 @@ class EntradaFalsa:
     ao_mover = staticmethod(lambda: None)  # roda com o mouse no ponto, antes da última conferência
 
     def clicar(self, x, y, conferir=None):
-        porta_acao.exigir_autorizacao(et.NOME_FERRAMENTA, et.NOME_TAREFA)
+        porta_acao.exigir_autorizacao(et.NOME_FERRAMENTA, et.NOME_TAREFA, et.NOME_ABRIR)
         self.ao_mover()
         if conferir is not None:
             conferir()

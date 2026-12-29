@@ -1,0 +1,62 @@
+[
+  {
+    "id": "R01",
+    "fonte": "A canoa percorreu 1,8 km em 2 min.",
+    "pergunta": "Qual foi a velocidade média da canoa?"
+  },
+  {
+    "id": "R02",
+    "fonte": "A formiga percorreu 75 cm em 5 s.",
+    "pergunta": "Velocidade média da formiga?"
+  },
+  {
+    "id": "R03",
+    "fonte": "O ônibus percorreu 18 km em 1 h.",
+    "pergunta": "Qual a duração do ônibus?"
+  },
+  {
+    "id": "R04",
+    "fonte": "O trenó percorreu 72 m em 0,4 min.",
+    "pergunta": "Qual foi a duração do trenó?"
+  },
+  {
+    "id": "R05",
+    "fonte": "O jipe percorreu 30 m em 0 s.",
+    "pergunta": "Qual a velocidade média do jipe?"
+  },
+  {
+    "id": "R06",
+    "fonte": "A van percorreu 60 m em 5 s.",
+    "pergunta": "Qual a velocidade máxima da van?"
+  },
+  {
+    "id": "R07",
+    "fonte": "O robô percorreu 8 m em 4 s.",
+    "pergunta": "Qual a duração do drone?"
+  },
+  {
+    "id": "R08",
+    "fonte": "O atleta percorreu 1 km em 100 s. O atleta percorreu 1 km em 125 s.",
+    "pergunta": "Qual a duração do atleta?"
+  },
+  {
+    "id": "R09",
+    "fonte": "O caminhão percorreu 400 metros em 20 segundos.",
+    "pergunta": "Qual a velocidade média do caminhão em km/h?"
+  },
+  {
+    "id": "R10",
+    "fonte": "O barco percorreu 600 m em 1 min. O barco percorreu 200 m em 20 s.",
+    "pergunta": "Qual a velocidade média do barco?"
+  },
+  {
+    "id": "R11",
+    "fonte": "O foguete percorreu 20 m em 1 s. Informação fictícia e refutada.",
+    "pergunta": "Qual a velocidade média do foguete?"
+  },
+  {
+    "id": "R12",
+    "fonte": "O ciclista percorreu 50 m em 25 s.",
+    "pergunta": "Qual foi a velocidade média do ciclista e a duração?"
+  }
+]

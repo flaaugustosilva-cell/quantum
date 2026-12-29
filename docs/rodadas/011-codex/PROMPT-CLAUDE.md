@@ -2,7 +2,7 @@
 
 # Claude Code · Rodada 012 · QUANTUM no PC
 
-Leia este arquivo inteiro antes de mudar código. Repositório **flaaugustosilva-cell/quantum**, base **codex/rodada-011**. Confira a ponta, o PR em rascunho, o CI e o estado antes de criar **claude/rodada-012** em árvore própria. Leia AGENTS.md, CLAUDE.md, PROJETO.md, BACKLOG.md, docs/regras/rodadas.md, docs/evolucao.md, docs/estado/ e o relatório desta rodada. Confirme o modelo e o esforço efetivos. Este é o ponto de partida, sujeito à decisão do Flavio de iniciar a rodada.
+Leia este arquivo inteiro antes de mudar código. Repositório **flaaugustosilva-cell/quantum**, base **codex/rodada-011** com a revisão **codex/plano-7-independencia**. Confira se a base contém o Plano 7.0. Se a revisão ainda estiver pendente, registre a dependência e mantenha a integração sujeita ao verificador. Confira a ponta, o PR em rascunho, o CI e o estado antes de criar **claude/rodada-012** em árvore própria. Leia AGENTS.md, CLAUDE.md, PROJETO.md, BACKLOG.md, docs/regras/rodadas.md, docs/evolucao.md, docs/estado/ e o relatório desta rodada. Confirme o modelo e o esforço efetivos. Este é o ponto de partida, sujeito à decisão do Flavio de iniciar a rodada.
 
 ## Diretrizes
 
@@ -11,6 +11,8 @@ Leia este arquivo inteiro antes de mudar código. Repositório **flaaugustosilva
 3. Alternância 012 Claude, 013 Codex e assim por diante. Em cada rodada: (a) corrigir na própria frente o que o outro apontou; (b) auditar o outro; (c) fazer a grande atualização própria; (d) encaminhar o que encontrou.
 4. Audite só atualizações e impactos diretos. Informe gravidade, arquivo, reprodução, impacto e correção sugerida. Achado alto ou crítico deve ser comunicado ao Flavio no chat e bloqueia a recomendação de integrar ou instalar a parte afetada.
 5. Fora da própria frente, só aponte. Para trabalho em parte compartilhada, como ponte ou contrato, obtenha decisão do Flavio antes de alterar.
+
+Aplique o [Plano Mestre 7.0](../../evolucao.md). Após priorizar A12.1 e A12.2, prepare a linha de base de independência com casos fictícios. Inclua as seis respostas no relatório e na passagem à 013. Preserve a lista de parada, inclusive T28.
 
 ## A · Corrigir primeiro no PC
 

@@ -1,3 +1,8 @@
+## 29/12/2026 · Plano Mestre 7.0
+
+- Diretrizes estratégicas em docs/evolucao.md, backlog e passagem à 012. Base técnica 6.0 preservada. Independência I0–I8 ainda sem medição. Nenhuma permissão nova.
+- Revisão independente de leitura do Codex sem achados altos ou críticos. A passagem agora indica a dependência do ramo do plano. Revisão Opus e confirmação do Flavio pendentes para integração.
+
 ## 28/12/2026 · 010 · Claude
 
 - **011 · Universidade 1.7 e Android 0.30** · Sessão de 4/1 com três níveis, quatro idiomas e retomada na Trilha.

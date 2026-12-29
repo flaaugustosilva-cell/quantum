@@ -397,11 +397,14 @@ class NucleoFalado:
     def descricao_modo(self):
         return self.modo
 
-    def processar(self, texto, falado=False):
+    publicos = frozenset({"Que horas são?", "versao"})  # o núcleo de verdade declara a origem (A12.1)
+
+    def processar(self, texto, falado=False, de_longe=False):
         self.recebidos.append(texto)
         if falado:
             self.falados.append(texto)
-        self.canal.escrever(f"QUANTUM: Resposta de {texto}")
+        escrever = self.canal.escrever_publico if texto in self.publicos else self.canal.escrever
+        escrever(f"QUANTUM: Resposta de {texto}")
         if texto == "fonte":
             self.recebidos.append(("resposta", self.canal.perguntar("Pergunta sobre a fonte (até 300 caracteres): ")))
         elif texto == "eficacia":

@@ -176,7 +176,7 @@ from porta_acao import (
 )
 from envios_reserva import EnviosReserva
 # T30a: `print` e `input` só existem no CanalTerminal (canal.py).
-from canal import CanalColetor, CanalTerminal, _canal_ativo, escrever, perguntar, usar_canal
+from canal import CanalColetor, CanalTerminal, _canal_ativo, escrever, escrever_publico, perguntar, usar_canal
 # Prioridade 5c: o caminho do modelo mora em módulos próprios. Os nomes abaixo continuam
 # acessíveis por aqui; para trocar um deles num teste, troque-o no módulo de origem.
 from contexto_modelo import FACTS_PRIVACY_ORIGIN_KEY, SYSTEM_PROMPT, preparar_contexto
@@ -1784,17 +1784,20 @@ class Nucleo:
         atual = self.engine.provedor_atual
         return "nuvem" if atual == "ollama_nuvem" else atual
 
-    def processar(self, entrada, falado=False):
+    def processar(self, entrada, falado=False, de_longe=False):
         """Trata uma entrada. Devolve False quando o usuário saiu.
 
         `falado`: o texto veio do microfone (inteiro ou em parte); não entra na coleta de frases digitadas.
+        `de_longe`: veio do chamado "Quantum". Só o que for escrito como público pode ser lido em voz alta.
         """
         self._pedido_falado = falado
+        self._pedido_de_longe = de_longe
         try:
             with usar_canal(self.canal):
                 return self._processar(entrada)
         finally:
             self._pedido_falado = False
+            self._pedido_de_longe = False
 
     def _preparar_fontes_e_pergunta(
         self, ultima_fonte, bloqueio_fontes=None, bloqueio_pergunta=None,
@@ -4028,9 +4031,9 @@ class Nucleo:
     # Só as formas que já aceitavam acentos e pontuação. Nunca normalizar
     # por atacado um comando que muda de provedor ou uma ação que será aprovada.
     _SEM_ACENTOS = (
-        (re.compile(r"ajuda\s+buscar(?:\s+(.+))?", re.DOTALL), lambda n, p: escrever(texto_ajuda(p[1] or ""))),
-        (re.compile(r"ajuda[\s.!]*"), lambda n, p: escrever(texto_ajuda())),
-        (re.compile(r"versao[\s.!]*"), lambda n, p: escrever(f"QUANTUM v{VERSAO}")),
+        (re.compile(r"ajuda\s+buscar(?:\s+(.+))?", re.DOTALL), lambda n, p: escrever(texto_ajuda(p[1] or ""))),  # repete o que se buscou
+        (re.compile(r"ajuda[\s.!]*"), lambda n, p: escrever_publico(texto_ajuda())),
+        (re.compile(r"versao[\s.!]*"), lambda n, p: escrever_publico(f"QUANTUM v{VERSAO}")),
         (re.compile(r"analisar[\s.!]*"), lambda n, p: n._pedido_analise_local()),
         (re.compile(r"analisar\s+(nuvem|groq)[\s.!]*"), _pedido_analise_nuvem),
         (re.compile(r"fontes[\s.!]*"), lambda n, p: n._mostrar_pesquisas_sessao()),
@@ -4137,8 +4140,8 @@ class Nucleo:
 
     def _atender_comum(self, tipo, texto):
         """Pedido em linguagem comum (`pedido_comum`): responde, avisa ou vira o comando de sempre, com o mesmo portão."""
-        if tipo in ("dizer", "orientar"):
-            escrever(f"QUANTUM: {texto}")
+        if tipo in ("dizer", "orientar"):  # relógio e avisos fixos: nada do Flavio
+            escrever_publico(f"QUANTUM: {texto}")
         elif texto.startswith(("agir ", "tela")) and getattr(self, "_pedido_do_celular", False):
             escrever("Pelo celular eu não mexo na tela do PC. Peça aqui no computador.")
         elif texto == "tela" or texto.startswith("agir tarefa "):

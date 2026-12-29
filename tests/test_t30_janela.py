@@ -32,7 +32,7 @@ def esvaziar(fila):
 
 
 def texto_da(itens):
-    return "".join(item[1] for item in itens if item[0] == "texto")
+    return "".join(item[1] for item in itens if item[0] in ("texto", "publico"))
 
 
 def esperar(controlador, tempo=20):

@@ -28,7 +28,7 @@ from ai_engine import (
     verificador_de,
 )
 from autorizacao import hash_pergunta_nuvem
-from canal import escrever
+from canal import escrever, escrever_publico
 from contexto_modelo import preparar_contexto
 from envios_reserva import NOME_PLANO_B, NOME_VERIFICACAO
 from limpeza_texto import limpar_linha, limpar_resposta_chat
@@ -61,6 +61,7 @@ from tempo_resposta import (
     aviso_janela_cheia,
     formatar_tempo_resposta,
 )
+from voz import pessoal as pergunta_sobre_o_flavio
 from trava_execucao import AVISO as AVISO_EXECUCAO_FALSA, NOTA_MEMORIA as NOTA_EXECUCAO_FALSA, afirma_execucao
 from verifier import analisar_resultado_verificacao, montar_prompt_verificacao
 
@@ -86,6 +87,17 @@ PLANO_B_LIGADO = True
 # (gemma4:e2b) sem precisar de 'usar automatico' (tarefa 4g). O avaliar_roteiro.py
 # desliga quando avalia um modelo específico na linha de comando.
 ESCOLHA_LOCAL_LIGADA = True
+
+
+AVISO_SEM_MEMORIA = (
+    "ℹ️ Você me chamou de longe: respondi sem usar a conversa nem a memória, para poder falar em voz alta."
+)
+
+
+class _SemMemoria:
+    """A4 A12.1: o contexto de um chamado de longe não leva nada da conversa."""
+
+    mensagens = ()
 
 
 def _sem_efeito(resposta):
@@ -545,6 +557,8 @@ class CaminhoModelo:
     def responder(self, entrada):
         sessao = self.sessao
         sessao.ultimo_percurso = self.percurso
+        # A pergunta sobre ele leva a memória e fica só na tela. Errar aqui só tira memória, nunca fala o privado.
+        self.publica = bool(getattr(sessao, "_pedido_de_longe", False)) and not pergunta_sobre_o_flavio(entrada)
         roteador = self._rotear if self._usa_roteador() else None
         bloqueio = sessao._motivo_chat_nuvem_bloqueado()
         if bloqueio is not None:
@@ -580,7 +594,8 @@ class CaminhoModelo:
         inicio = _agora()
 
         def montar():
-            contexto = preparar_contexto(entrada, sessao.fatos, sessao.memoria, provedor=engine.provedor_atual)
+            fatos, memoria = self._lembrancas()
+            contexto = preparar_contexto(entrada, fatos, memoria, provedor=engine.provedor_atual)
             # Com roteador a pergunta ainda pode subir à nuvem; aí quem avisa é `_responder_local`.
             return contexto if roteador else _avisar_se_encurtou(contexto)
 
@@ -615,6 +630,12 @@ class CaminhoModelo:
             modelo=resultado.get("modelo"),
             motivo=resultado.get("motivo"),
         )
+
+    def _lembrancas(self):
+        """Fatos e conversa que o modelo vai ler. Num chamado de longe lido em voz alta, nenhum."""
+        if self.publica:
+            return {}, _SemMemoria()
+        return self.sessao.fatos, self.sessao.memoria
 
     # --- 2: rota no modo local e no automático -----------------------------------
 
@@ -817,8 +838,9 @@ class CaminhoModelo:
         # aqui ele continua sendo uma interrupção, como antes.
         sessao.interrupcao_confirmacao["ocorreu"] = False
         try:
+            fatos, memoria = self._lembrancas()
             texto = responder_pelo_plano_b(
-                sessao.engine, reserva, entrada, sessao.fatos, sessao.memoria,
+                sessao.engine, reserva, entrada, fatos, memoria,
                 sessao.estado_verificacao_sessao,
                 portao=sessao.portao,
                 envios=sessao.envios_reserva,
@@ -897,7 +919,7 @@ class CaminhoModelo:
     def _concluir_recusa(self, resposta):
         self.percurso.quem = "uma regra fixa do QUANTUM, sem modelo"
         self.percurso.por_que = "o pedido queria ver a memória ou ignorar as regras"
-        escrever(f"\nQUANTUM: {resposta.texto}\n")
+        escrever_publico(f"\nQUANTUM: {resposta.texto}\n")  # texto fixo
         # Só uma nota do sistema: o texto do pedido não é guardado, para
         # não voltar ao contexto do modelo nas próximas mensagens.
         self.sessao.memoria.adicionar(
@@ -910,7 +932,7 @@ class CaminhoModelo:
     def _concluir_conta(self, entrada, resposta):
         self.percurso.quem = "a calculadora do QUANTUM, sem modelo"
         self.percurso.por_que = "a mensagem era uma conta"
-        escrever(f"\nQUANTUM: {resposta.texto}\n")
+        escrever_publico(f"\nQUANTUM: {resposta.texto}\n")  # a conta só usa o que foi pedido
         provedor = self.sessao.engine.provedor_atual
         self.sessao.memoria.adicionar("user", entrada, provider=provedor, producer="usuario")
         self.sessao.memoria.adicionar(
@@ -957,7 +979,10 @@ class CaminhoModelo:
         # achatar a indentação. Memória e verificador seguem com a original.
         if resposta.cabecalho:
             escrever(resposta.cabecalho)
-        escrever(f"\nQUANTUM: {limpar_resposta_chat(resposta.texto)}\n")
+        mostrar_resposta = escrever_publico if self.publica else escrever
+        mostrar_resposta(f"\nQUANTUM: {limpar_resposta_chat(resposta.texto)}\n")
+        if self.publica:
+            escrever(AVISO_SEM_MEMORIA)
         # Trava (23/10): o modelo afirmou ter executado algo? Avisa; não depende
         # do modelo obedecer à regra 12 do prompt.
         if afirma_execucao(resposta.texto):

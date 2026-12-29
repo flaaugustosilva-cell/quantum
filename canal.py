@@ -92,6 +92,15 @@ def escrever(*args, **kwargs):
     _canal_ativo.get().escrever(*args, **kwargs)
 
 
+def escrever_publico(*args, **kwargs):
+    """Saída de origem pública conhecida: a única que um chamado de longe lê em voz alta (A12.1).
+
+    Use só para texto fixo do código ou feito sem nada do Flavio. Canal que não separa a origem só escreve.
+    """
+    canal = _canal_ativo.get()
+    getattr(canal, "escrever_publico", canal.escrever)(*args, **kwargs)
+
+
 def perguntar(prompt=""):
     """Pergunta pelo canal ativo (o terminal, se nenhum foi escolhido)."""
     return _canal_ativo.get().perguntar(prompt)

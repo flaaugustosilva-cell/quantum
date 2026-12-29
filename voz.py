@@ -89,14 +89,14 @@ _FRASES_PARAR = frozenset({
 _ESPERAM_CLIQUE = re.compile(
     r"(?:usar|verificar|agir|tela|desfazer|corrigir rota|limpar fontes)\b.*|teia\W+(?!\W*pedidos$).*|(?:planejar|pensar)\W+(?:des)?ligad.*|sair"
 )
-# Resposta com dados do Flavio: chamado de longe, o QUANTUM mostra mas não lê (quem está perto poderia pedir). Vale o comando
-# que o pedido vira; sem comando, o pedido sobre ele mesmo (fatos e memória entram no contexto do modelo).
+# Pedido sobre o Flavio. Num chamado de longe, decide se o modelo leva a memória (aí a resposta fica só na tela).
+# Quem decide o que é FALADO é a origem que o núcleo declara (`canal.escrever_publico`), nunca esta lista (A12.1).
 _PUBLICOS = frozenset({"ajuda", "versao", "status", "sistema", "provedores", "audio", "gravidade", "pesquisar", "wikipedia",
                        "artigos", "cve", "ler", "dizer", "orientar"})
 _PESSOAL = re.compile(r"\W*(?:fatos?|biblioteca|teia|buscar experiencia|registrar experiencia|casos semelhantes|auditoria|conferir|"
                       r"memoria|fontes|sintetizar|tela|agir|fila|seguranca|checar|melhorar)\b")
 _SOBRE_ELE = re.compile(r"\b(?:eu|mim|comigo|meus?|minhas?|noss[oa]s?|me\s+chamo|fatos|memoria|lembr\w+|anotei|salvei|guardei|"
-                        r"moro|nasci|tenho|sou|estou)\b")
+                        r"moro|nasci|tenho|sou|estou|guard(?:ou|ad[oa]s?)|anotou|salvou|memorizou|contei|falei|conversamos|falamos)\b")
 # Defesa local mesmo sem o núcleo: verbos de interação com a tela pedem clique (no começo da frase; o resto é com
 # `pedido_comum.acao_de_tela`, para "como se escreve exceção?" não virar pedido de tela).
 _VERBO_TELA = re.compile(r"(?:(?:por favor|quantum|pode|poderia|consegue|voce|agora|entao|depois|ai|e|ei|oi)\b[\s,]*)*"

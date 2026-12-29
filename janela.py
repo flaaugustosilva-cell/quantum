@@ -111,6 +111,10 @@ class _Falado(str):
     """Pedido que veio do microfone, inteiro ou em parte: o núcleo não o guarda como frase digitada."""
 
 
+class _DeLonge(_Falado):
+    """Falado depois do chamado "Quantum": o núcleo declara o que pode ser lido em voz alta (A12.1)."""
+
+
 def _canal_do_terminal():
     """O canal do terminal só é preciso na fase 1 ou numa falha: o núcleo não pesa na abertura da janela."""
     import main
@@ -160,6 +164,10 @@ class CanalJanela:
         if self.abrindo and (not texto.strip() or texto.lstrip().startswith(_ABERTURA_ESCONDIDA)):
             return
         self._saida.put(("texto", texto))
+
+    def escrever_publico(self, *args, sep=" ", end="\n", **_):
+        """Igual ao `escrever`, mas pode ser lido em voz alta num chamado de longe (A12.1)."""
+        self._saida.put(("publico", sep.join(str(parte) for parte in args) + end))
 
     @property
     def origem_resposta(self):
@@ -390,7 +398,7 @@ class Controlador:
         """Uma linha só, sem caractere de controle nem invisível."""
         return bool(texto.strip()) and texto.isprintable()
 
-    def enviar(self, texto, falado=False):
+    def enviar(self, texto, falado=False, de_longe=False):
         """Entrega um texto ao núcleo. Recusa (False) se ainda há trabalho
         ou se o texto não é uma linha comum. Se uma pergunta de conversa espera
         (fase 2), o texto é a RESPOSTA dela; se é uma autorização do portão, o
@@ -405,12 +413,12 @@ class Controlador:
             if self._pendentes > 0:
                 return False
             self._pendentes += 1
-        self._entrada.put(_Falado(texto) if falado else texto)
+        self._entrada.put(_DeLonge(texto) if de_longe else _Falado(texto) if falado else texto)
         return True
 
-    def enviar_pedido_novo(self, texto):
+    def enviar_pedido_novo(self, texto, de_longe=False):
         """Só para a voz: igual ao `enviar`, mas nunca responde a nada, nem a pergunta de conversa."""
-        return self.canal.pendente() is None and self.enviar(texto, falado=True)
+        return self.canal.pendente() is None and self.enviar(texto, falado=True, de_longe=de_longe)
 
     def responder(self, identificador, texto, tipo=None):
         """Resposta a uma pergunta pelo identificador dela (descartada se não for a que espera)."""
@@ -492,7 +500,9 @@ class Controlador:
                     if self._relogio.parado():
                         nucleo.voltar_ao_local()  # se falhar, a próxima mensagem tenta de novo
                     self._relogio.marcar()
-                if isinstance(texto, _Falado):
+                if isinstance(texto, _DeLonge):
+                    continua = nucleo.processar(str(texto), falado=True, de_longe=True)
+                elif isinstance(texto, _Falado):
                     continua = nucleo.processar(str(texto), falado=True)
                 else:
                     continua = nucleo.processar(texto)
@@ -615,7 +625,9 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         "vigia": None, "vigia_antigo": None, "chamado": None, "estado_vigia": "", "escondi_em": None,
         # `por_voz`: o último pedido foi falado. `resposta`: o que o núcleo escreveu desde ele. `fala`: número do que está sendo dito.
         "falante": None, "fala": None, "fala_ligada": True, "por_voz": False, "resposta": [], "resto": "", "envio_falado": False, "repeti": None,
-        "ditado": False, "falados": set(), "envio_ate": 0.0, "chamada_ate": 0.0, "pessoal": False,
+        # A12.1: num chamado de longe só se fala `publico`, o que o núcleo declarou de origem pública.
+        "publico": [], "de_longe": False, "resto_publico": False,
+        "ditado": False, "falados": set(), "envio_ate": 0.0, "chamada_ate": 0.0,
         "montando": None, "salvar_nota": False, "pedido": None,
         "pedidos": [], "volta": 0, "ultimo_pedido": "", "sugeridos": (),
     }
@@ -676,7 +688,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         estado["falados"].clear()
         estado["volta"], estado["ultimo_pedido"] = 0, ""
         silenciar()
-        estado["resposta"], estado["resto"] = [], ""  # nem pela voz o que foi escondido volta
+        estado["resposta"], estado["publico"], estado["resto"] = [], [], ""  # nem pela voz o que foi escondido volta
         campo.delete(0, "end")
         tela.config(state="normal")
         tela.delete("1.0", "end")
@@ -729,7 +741,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             return
         estado["pedido"] = pedido
         if estado["por_voz"] and controlador.ocupado:
-            estado["resposta"] = []  # o texto técnico do pedido fica na tela
+            estado["resposta"], estado["publico"] = [], []  # o texto técnico do pedido fica na tela
             if pedido is not None:
                 dizer(TEXTO_PEDIDO[pedido[0]])
         if pedido is None:
@@ -980,7 +992,8 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         ajustar_botao()
         campo.focus_set()
         if estado["por_voz"]:
-            contexto, estado["resposta"] = "".join(estado["resposta"]), []
+            contexto = "".join(estado["publico" if estado["de_longe"] else "resposta"])
+            estado["resposta"], estado["publico"] = [], []
             dizer(fala.cortar(fala.para_falar(contexto))[0] + " " + botoes_janela.pergunta_falada(prompt))
 
     def terminar_pergunta(identificador):
@@ -1126,7 +1139,8 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
     def novo_pedido(por_voz):
         silenciar()
         estado["por_voz"], estado["resposta"], estado["resto"], estado["envio_falado"] = por_voz, [], "", False
-        estado["pessoal"] = False
+        # Guardado no pedido: a escuta pode desligar (10 s) antes de a resposta chegar.
+        estado["publico"], estado["de_longe"], estado["resto_publico"] = [], estado["chamado"] == CHAMADO, False
 
     def dizer(texto):
         """Fala um texto já arrumado. O microfone fica fechado até o fim, para o QUANTUM não ouvir a si mesmo."""
@@ -1146,7 +1160,8 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         if estado["chamado"]:
             mostrar_placa("Respondendo…")
 
-    def dizer_resposta(texto):
+    def dizer_resposta(texto, publico=False):
+        estado["resto_publico"] = publico
         agora, estado["resto"] = fala.cortar(texto)
         dizer(f"{agora} {fala.MAIS}" if estado["resto"] else agora)
 
@@ -1177,17 +1192,20 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
 
     def pedido_a_janela(acao):
         """Frases que são para a janela. Devolve False se, agora, a frase não significa isso."""
-        if acao in (voz.CONTINUAR, voz.REPETIR) and estado["chamado"] and (estado["pessoal"] or not estado["por_voz"]):
-            dizer("Essa resposta eu mostro só na tela.")  # chamado de longe: nada pessoal nem digitado é lido
-            return True
+        longe = estado["chamado"] is not None
         if acao == voz.CONTINUAR:
             if not estado["resto"]:
                 return False
-            dizer_resposta(estado["resto"])
+            if longe and not estado["resto_publico"]:
+                dizer("Essa resposta eu mostro só na tela.")
+            else:
+                dizer_resposta(estado["resto"], estado["resto_publico"])
         elif acao == voz.REPETIR:
-            texto = fala.resposta_para_falar(estado["resposta"])
+            texto = fala.resposta_para_falar(estado["publico" if longe else "resposta"])
             if texto:
-                dizer_resposta(texto)
+                dizer_resposta(texto, publico=longe)
+            elif longe and estado["resposta"]:
+                dizer("Essa resposta eu mostro só na tela.")
             else:
                 dizer("Ainda não há resposta para ler.")
         elif acao in (voz.SO_NA_TELA, voz.EM_VOZ_ALTA):
@@ -1221,11 +1239,9 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
 
     def enviar_falado(texto):
         novo_pedido(por_voz=True)
-        # guardado mesmo sem chamado: um "repita" pode vir de um chamado depois
-        estado["pessoal"] = voz.pessoal(texto, comando_do_pedido(texto))
         mostrar(f"Você (voz): {texto}\n", "voce")
         controlador.conferir_guardiao()
-        controlador.enviar_pedido_novo(texto)
+        controlador.enviar_pedido_novo(texto, de_longe=estado["de_longe"])
         ajustar_botao()
 
     def responder_falando(texto):
@@ -1588,7 +1604,6 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         desistir_do_menu()
         botao_tela.config(state="disabled")  # um pedido por vez
         novo_pedido(por_voz=por_voz)
-        estado["pessoal"] = True  # a descrição da tela mostra o que é do Flavio
         mostrar(f"Você: {frase}\n", "voce")
         raiz.iconify()
 
@@ -1635,9 +1650,11 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
     def tratar(item):
         tipo = item[0]
         try:
-            if tipo == "texto":
+            if tipo in ("texto", "publico"):
                 mostrar(item[1])
                 estado["resposta"].append(item[1])
+                if tipo == "publico":
+                    estado["publico"].append(item[1])
             elif tipo == "fala":
                 ao_falar(*item[1:])
             elif tipo == "voz":
@@ -1647,10 +1664,12 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             elif tipo == "fim":
                 estado["salvar_nota"] = False
                 if item[1] and item[2] and estado["por_voz"]:
-                    if estado["pessoal"] and estado["chamado"]:
-                        dizer("Está na tela. Chamado de longe, isso eu não leio em voz alta.")
-                    else:
+                    if not estado["de_longe"]:
                         dizer_resposta(fala.resposta_para_falar(estado["resposta"]) or "Pronto.")
+                    elif fala.resposta_para_falar(estado["publico"]):
+                        dizer_resposta(fala.resposta_para_falar(estado["publico"]), publico=True)
+                    else:
+                        dizer("Está na tela. Chamado de longe, isso eu não leio em voz alta.")
                 if not item[1]:
                     if estado["sempre"] and controlador.falha_ao_iniciar:
                         # Sem terminal, o aviso de falha precisa ser visto: a janela fica.

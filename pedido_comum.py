@@ -102,6 +102,19 @@ MAX_PALAVRAS_DO_NOME = 4
 MAX_PALAVRAS_PARA_DIGITAR = 12
 
 
+# A12.2: "Clique no gráfico para interpretar os dados" é a instrução de um exercício, não um pedido. Só quando
+# a frase não se dirige ao QUANTUM (sem "pode", "quantum", "quero"...), o alvo é material de estudo e a finalidade
+# é estudar. Na dúvida fica como pedido de tela, que ainda passa pelo segundo Enter e pelo portão.
+_DIDATICA = re.compile(
+    r"(?!.*\b(?:voce|quantum|quero|abra|abre|digite|escreva|feche|depois)\b)"  # há uma ordem no meio: não é só aula
+    r"(?!.+\b(?:clique|clica|aperte|aperta|pressione|selecione)\b)"
+    r"(?:clique|clica|clicar|aperte|aperta|apertar|pressione|pressiona|pressionar|selecione|seleciona|selecionar)\s+"
+    r"(?:em|no|na|nos|nas|sobre)\s+(?:(?:o|a|cada|um|uma)\s+)?"
+    r"(?:grafico|figura|imagem|tabela|diagrama|mapa|esquema|linha\s+do\s+tempo|ilustracao|infografico)s?\b.*"
+    r"\b(?:para|pra|a\s+fim\s+de)\s+"
+    r"(?:interpretar|entender|compreender|analisar|aprender|estudar|identificar|observar|comparar|explorar|responder)\b.*")
+
+
 def acao_de_tela(texto):
     """O pedido comum mexe na tela (ou a olha)? É o que exige o clique na voz e fica de fora do celular."""
     pedido = entender(texto, None)
@@ -185,6 +198,8 @@ def entender(texto, agora):
     for padrao, aviso in _NAO_FACO:
         if padrao.fullmatch(simples):
             return "orientar", aviso
+    if not comeco.strip(" ,") and _DIDATICA.fullmatch(simples):
+        return None
     if _CLICAR.fullmatch(simples) or _FECHAR.fullmatch(simples):
         return "comando", f"agir tarefa {limpo}"
     digitar = _DIGITAR.fullmatch(simples)

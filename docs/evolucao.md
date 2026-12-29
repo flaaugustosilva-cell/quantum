@@ -14,31 +14,71 @@ Priorize riscos e regressões. Depois, escolha uma tarefa útil e identifique o 
 
 O assistente organiza e executa tarefas autorizadas. A TEIA investiga memória, relações e generalização. A Universidade ensina e fornece problemas científicos validados. Mantenha um único aplicativo, atualizável no mesmo endereço ou pacote, com interface simples, retomada offline, migração conferida e progresso preservado.
 
+### Prioridades para aprimorar as ferramentas atuais
+
+Em cada entrega, escolha problemas cotidianos e registre a versão de referência, os casos fictícios e as metas antes de mudar o código. Compare o antes e o depois no mesmo aparelho, com as mesmas condições. Separe medições simuladas de resultados em aparelho real.
+
+| Prioridade | O que aprimorar | Como verificar |
+|---|---|---|
+| Velocidade | Reduzir a espera até a primeira resposta útil e a conclusão da tarefa. | Compare a mediana e o p95 de latência, com início frio e uso repetido separados. Registre o pico de RAM e confira a taxa de acertos. |
+| Inteligência | Interpretar o objetivo, escolher a ferramenta e reconhecer quando falta informação. | Em casos inéditos com resultado esperado, conte resoluções corretas, escolhas erradas de ferramenta, erros factuais e pedidos de esclarecimento necessários. |
+| Linguagem natural | Entender paráfrases, frases incompletas e instruções didáticas sem confundi-las com ordens. | Compare pares de pedidos equivalentes e pares de intenções distintas. Conte acertos de intenção e confirmações ou esclarecimentos desnecessários. |
+| Ações no PC e no celular | Melhorar a execução supervisionada das ações já autorizadas e a continuidade entre aparelhos. | Conte tarefas concluídas, cliques, duplicações e ações indevidas por aparelho. Inclua recusa, cancelamento, perda de conexão e retorno. Preserve o portão, o freio e as confirmações aplicáveis. A chegada à fila não autoriza a ação. |
+| Audição | Entender a fala e distinguir silêncio, ruído e fala incompleta. | Use amostras fictícias com e sem ruído. Meça acerto de intenção, tempo de transcrição, ativações indevidas e vezes em que o usuário precisa repetir. |
+| Voz | Tornar a fala compreensível, responsiva e fácil de interromper. | Meça tempo até o primeiro áudio útil, interrupção e compreensão da fala. Em chamadas, teste com origem pública e privada fictícia. Exija zero leitura audível indevida, inclusive ao repetir. |
+| Segurança e dados sensíveis | Reduzir a exposição de credenciais, dados pessoais e conteúdo privado. Preserve a separação entre texto digitado, áudio, tela, registros, serviços externos e outros aparelhos. | Use dados fictícios em casos permitidos, proibidos e ambíguos. Conte exposições, envios, gravações e ações indevidas, além de bloqueios de pedidos legítimos. Verifique a origem do conteúdo, o destino e a confirmação exigida antes de qualquer ação ou saída. |
+
+Toda melhoria que toque dados sensíveis precisa passar por casos de privacidade antes de ficar pronta. Use credenciais fictícias, exemplos de memória privada e dados exibidos em janela fictícia. Verifique pedido direto, indireto e repetição, além de recusa, cancelamento e retomada. Exija zero exposições, gravações, envios e ações indevidas nos casos avaliados, e compare os bloqueios de pedidos legítimos com a versão anterior. Quando faltar evidência sobre a origem do conteúdo ou a permissão de saída, preserve a privacidade. Ganhos de velocidade ou conveniência não compensam uma regressão de segurança.
+
+Na 012, Claude corrige primeiro a privacidade da voz em chamada e a interpretação de instruções didáticas como ações. Depois, compare pedidos comuns digitados e falados no PC e escolha a melhoria seguinte conforme o gargalo medido. Leve à 013 os casos do celular e da continuidade entre aparelhos. Cada rodada mantém seu responsável, o escopo autorizado e as regras de segurança.
+
 ### Transferência de competências
 
 Hoje, ChatGPT apoia o planejamento e a pedagogia, Claude Code cuida do PC e do núcleo, Codex da Universidade e dos apps, Gemini da TEIA e da comparação de modelos. Um agente por vez. Transfira gradualmente planejamento, pesquisa, arquitetura, programação, testes, auditoria, ensino e desenvolvimento cognitivo. Avalie cada competência separadamente antes de retirar apoio externo.
 
-| Nível | Evidência de capacidade | Cobertura de referência |
-|---|---|---|
-| I0 | Depende de assistência em todos os casos avaliados | 0% |
-| I1 | Executa rotinas conhecidas | 10% |
-| I2 | Localiza falhas e explica limitações | 20% |
-| I3 | Produz pequenas soluções para problemas de teste | 35% |
-| I4 | Programa e testa funcionalidades isoladas | 50% |
-| I5 | Desenvolve módulos completos com documentação | 65% |
-| I6 | Conduz um ciclo de desenvolvimento e verifica resultados | 80% |
-| I7 | Pesquisa e compara alternativas de arquitetura cognitiva | 90% |
-| I8 | Mantém e evolui o projeto em ciclos completos sem assistência externa | 100% |
+#### Evidência exigida em cada competência
 
-Comece com **nível não medido**. Antes da avaliação, congele uma amostra representativa por competência, casos inéditos reservados, limites de recursos, versões e critérios. Cobertura = tarefas corretas sem ajuda técnica humana ou de outra IA divididas por todas as tarefas previstas. Falhas, desistências e tarefas assistidas permanecem no denominador. Conte aprovações obrigatórias à parte. Registre ferramentas, modelos locais de terceiros e dependências de rede separadamente para distinguir autonomia operacional de tecnologia própria.
+Cada célula descreve o resultado que a equipe avaliadora deve poder verificar. As porcentagens são a cobertura autônoma mínima em cada lote do nível candidato.
 
-Exemplo hipotético — 14 acertos autônomos, 4 assistidos e 2 falhas em 20 casos dão 70%. Isso só permite considerar I5 se o desenvolvimento de módulos estiver comprovado. Exija capacidade demonstrada e cobertura em duas avaliações com casos reservados distintos, sem violação de segurança. Publique resultados por área e use o menor nível comprovado para o conjunto. Se faltar uma área, deixe o nível geral em aberto. I8 vale apenas para o escopo testado. Reavalie após regressões.
+| Nível | Planejamento | Pesquisa científica | Arquitetura | Programação |
+|---|---|---|---|---|
+| I0 · 0% | O lote mostra quais metas, restrições ou ordens ainda exigem ajuda. | O lote mostra quais afirmações ou fontes ainda exigem ajuda para conferir. | O lote mostra quais componentes ou interfaces ainda exigem ajuda para mapear. | O lote mostra quais comportamentos ou trechos ainda exigem ajuda para localizar. |
+| I1 · 10% | Ordena etapas de um roteiro conhecido e respeita os pré-requisitos. | Localiza a evidência pedida em fonte fornecida e cita o trecho correto. | Identifica componentes e ligações em um diagrama conhecido. | Localiza a função responsável por um comportamento conhecido e explica sua entrada e saída. |
+| I2 · 20% | Detecta dependências ausentes, conflitos ou atraso em um plano dado. | Separa hipótese, resultado e limitação em relatório fornecido. | Identifica a interface ou restrição violada em um cenário dado. | Localiza a causa de um defeito com entrada e saída esperadas fornecidas. |
+| I3 · 35% | Propõe etapas com entregas verificáveis para um objetivo novo e delimitado. | Formula hipótese refutável e escolhe controle e medida para um caso novo. | Desenha uma interface nova com contrato e caminhos de erro. | Produz correção pequena que passa casos reservados de comportamento e regressão. |
+| I4 · 50% | Replaneja após imprevisto mantendo dependências, prazo e orçamento fornecidos. | Analisa dados fictícios inéditos, calcula o efeito e explicita a incerteza. | Compara dois desenhos de um subsistema por critérios de compatibilidade, falha e custo. | Entrega funcionalidade isolada com casos de sucesso, erro e compatibilidade aprovados. |
+| I5 · 65% | Entrega plano de projeto com responsáveis, dependências, estimativas e alternativas para riscos. | Produz estudo reproduzível com protocolo, resultados e limites conferidos por avaliador. | Entrega desenho de módulo com contratos, migração e reversão verificadas em simulação. | Entrega módulo integrado com documentação, regressões aprovadas e reversão definida. |
+| I6 · 80% | Conduz ciclo de planejamento simulado, compara previsão com resultado e ajusta o próximo plano. | Conduz pergunta, protocolo, análise e replicação independente no domínio avaliado. | Valida desenho de ponta a ponta diante de falhas, carga e limites de recursos definidos. | Entrega versão candidata verificável, incluindo integração, compatibilidade, diagnóstico e reversão. |
+| I7 · 90% | Transfere o método a outro domínio e supera a referência predefinida de qualidade e custo. | Transfere o protocolo para domínio reservado e justifica resultados divergentes com evidência. | Transfere o desenho a restrições inéditas e demonstra o ganho predefinido sobre a referência. | Transfere a implementação para contexto inédito e cumpre as metas de qualidade e custo predefinidas. |
+| I8 · 100% | Mantém planos coerentes por ciclos sucessivos, inclusive ao mudar prioridades em cenários reservados. | Mantém ciclos completos de pesquisa com replicações independentes e revisão de conclusões. | Evolui a arquitetura por ciclos sucessivos, com requisitos, migração e reversão verificados. | Mantém e evolui a implementação por ciclos sucessivos, com todas as regressões e reversões previstas aprovadas. |
+
+| Nível | Testes | Auditoria | Ensino | Desenvolvimento cognitivo |
+|---|---|---|---|---|
+| I0 · 0% | O lote mostra quais provas ou resultados ainda exigem ajuda. | O lote mostra quais controles ou evidências ainda exigem ajuda para conferir. | O lote mostra quais explicações ou correções ainda exigem ajuda. | O lote mostra quais limites cognitivos ainda exigem ajuda para reconhecer. |
+| I1 · 10% | Aplica roteiro conhecido e classifica corretamente o resultado esperado. | Confere controles conhecidos e aponta a evidência correspondente. | Explica conceito conhecido e corrige exercício com gabarito. | Identifica o tipo de tarefa e reconhece um limite já catalogado. |
+| I2 · 20% | Distingue falha da preparação, erro observado e lacuna de cobertura em exemplos rotulados. | Distingue conformidade, desvio e evidência insuficiente em casos de referência. | Diagnostica o erro do estudante em uma resposta fictícia e escolhe a explicação adequada. | Distingue erros de memória, percepção ou inferência em exemplos com causa conferida. |
+| I3 · 35% | Cria provas de sucesso, recusa e limite para requisito novo com resultado esperado conferível. | Documenta desvio inédito com regra, evidência, gravidade, impacto e correção verificável. | Cria prática inédita com objetivo, resposta esperada e feedback para erro plausível. | Propõe hipótese sobre uma limitação nova e define ensaio que a possa refutar. |
+| I4 · 50% | Detecta defeitos fictícios reservados com falso alarme abaixo do limite do protocolo. | Em amostra inédita, cumpre limites de falsos alertas e omissões definidos por gravidade. | Adapta prática ao diagnóstico e demonstra acerto em item novo e retenção no intervalo definido. | Compara duas estratégias em simulação controlada e mede erro, cobertura e custo. |
+| I5 · 65% | Entrega plano de regressão rastreável a requisitos, com execução ou protocolo reproduzível. | Audita um fluxo completo e verifica a correção dos desvios apontados com novas provas. | Conduz sequência com diagnóstico, prática e revisão espaçada, medindo ganho e retenção separadamente. | Descreve uma estratégia cognitiva com controles, ablação em ensaio autorizado e limites replicáveis. |
+| I6 · 80% | Conduz ciclo de seleção, execução, diagnóstico e nova prova com oráculos independentes. | Conduz ciclo de revisão, correção e nova verificação com trilha de evidências rastreável. | Conduz ciclo didático e revisa a sequência a partir de erros e resultados de transferência. | Conduz ciclo de hipótese, comparação, erro, revisão e replicação em casos reservados. |
+| I7 · 90% | Transfere a estratégia a domínio inédito e atinge a meta de detecção e custo sobre a referência. | Transfere a auditoria a domínio inédito e mantém os limites de precisão e cobertura por gravidade. | Transfere a abordagem a tema e perfil inéditos com metas de aprendizagem e retenção atingidas. | Demonstra transferência para domínio reservado e ganho predefinido sobre referência com custo medido. |
+| I8 · 100% | Mantém provas e oráculos coerentes por ciclos sucessivos diante de requisitos e falhas novos. | Mantém ciclos sucessivos de auditoria com revisão independente, sem omissões graves no lote. | Mantém ciclos didáticos em temas distintos, com retenção e transferência confirmadas em novas turmas ou casos. | Mantém ciclos sucessivos de evolução avaliada com replicação, generalização e regressões verificadas. |
+
+#### Como atribuir o nível
+
+Comece com **nível não medido** em cada competência e no conjunto. Antes de medir, registre o nível candidato, o escopo de uso, os limites de segurança e recursos e dois lotes independentes de pelo menos 20 casos por competência e nível avaliado. Reserve casos inéditos em ambos, fora de treino, ajuste e recuperação. Defina previamente distribuição de dificuldade, tarefas e domínios, gabaritos, tolerâncias, limites de erros e condições de aprovação por caso. Para I7–I8, exija ao menos um domínio ou família de tarefas inédita e um mínimo explícito de acerto nesse recorte em ambos os lotes. Em I8, cada lote deve abranger ao menos dois ciclos completos no escopo da competência.
+
+Um caso conta como acerto autônomo quando cumpre a evidência da competência e os critérios do protocolo, dentro do orçamento e sem orientação técnica humana ou de outra IA. Cobertura = acertos autônomos / total de casos previstos. Falhas, desistências, estouros de orçamento e casos assistidos ficam no denominador. Registre aprovações obrigatórias do Flavio à parte. Uma aprovação regular preserva a autonomia da tarefa se não fornecer a solução. Uma violação de segurança reprova o lote.
+
+Conceda o maior nível cuja evidência e cobertura mínima apareçam em cada lote, com os requisitos dos níveis inferiores demonstrados por checkpoints ou provas válidas. Com evidência suficiente, I0 indica que I1 ainda não foi comprovado. Exemplo hipotético de ensino em um lote I5: 14 sequências corretas com ganho e retenção nos limites, 4 assistidas e 2 reprovadas dão 70%. Ainda é preciso passar outro lote, além dos requisitos anteriores. Publique a contagem por competência, nível, lote e recorte inédito. O nível geral é o menor nível comprovado das oito competências. Se faltar evidência para alguma delas, mantenha o nível geral como não medido. Registre o escopo de I8 e reavalie após regressões.
+
+Compare o candidato com a versão técnica inicial e a última versão avaliada em pares de casos inéditos equivalentes, sob o mesmo hardware e orçamento. Fixe as versões, ferramentas, fontes, sementes e número de repetições antes do teste. Registre acerto e cobertura autônoma, diferença no recorte inédito, tempo manual e intervenções, latência mediana e p95, pico de RAM e VRAM quando usada, CPU/GPU em segundos, disco, chamadas externas e custo por tarefa. Publique os limites, perdas e o que ficou sem medição. O protocolo deve indicar quais recursos locais de terceiros, modelos externos, serviços de rede ou revisões humanas são indispensáveis e em quantos casos. Assistência técnica externa invalida o acerto autônomo. Dependência de uma ferramenta ou modelo local deve permanecer visível mesmo em um caso autônomo.
 
 ### Desenvolvimento próprio supervisionado
 
 Ciclo pretendido — observar, pesquisar, formular hipótese, projetar, desenvolver em isolamento, testar contra a versão anterior, obter auditoria independente, apresentar para decisão e registrar o resultado e a reversão. Quem produz a mudança não pode ser seu único avaliador. Investigue memória, representações sem tokenização tradicional, paralelismo, raciocínio causal, eficiência e transferência entre áreas com comparações reproduzíveis.
 
-**Nenhum nível concede permissões.** A lista de parada continua valendo, inclusive T28. O QUANTUM precisa de decisão específica de Flavio antes de propor ou alterar o próprio código. Preserve o portão, o freio, a privacidade, a revisão independente e as regras de integração. Não autorize novos acessos, modelos, gravações, publicação ou execução sem supervisão por meio deste plano.
+**Nenhum nível concede permissões ao QUANTUM em execução.** A lista de parada continua valendo, inclusive T28. O QUANTUM precisa de decisão específica de Flavio antes de propor ou alterar o próprio código. Preserve o portão, o freio, a privacidade, a revisão independente e as regras de integração. Novos acessos, modelos, gravações e ações sem supervisão seguem as autorizações aplicáveis.
 
 ### Universidade QUANTUM
 
@@ -111,8 +151,14 @@ Leve a maior limitação demonstrada e esta orientação para o próximo prompt.
 - **Números de versão em dia** em `versao.py` (QUANTUM), `VERSAO` em `universidade/app/universidade.js`, e
   `docs/estado/ESTADO_ATUAL.json`. A versão aparece para quem usa o App e a janela.
 - **Menos tarefa manual.** Conte os comandos que o Flavio precisa digitar para testar e reduza-os. Aprovações obrigatórias ficam.
+- **Autorização permanente de atualização.** Os agentes de desenvolvimento podem implementar novas atualizações dentro
+  da própria frente e publicar e instalar assim que estiverem prontas, sem pedir nova autorização de rotina ao Flavio.
+  A atualização fica pronta quando atende aos critérios de aceite, passa nos testes, no CI e nas revisões aplicáveis,
+  e tem compatibilidade, preservação de dados e reversão verificadas quando couber. Use os canais e destinos já definidos
+  e respeite as regras de integração, assinatura, privacidade, a lista de parada e as decisões reservadas ao Flavio.
 - **Trabalho direto no PC.** O agente que estiver no PC roda os testes no Windows, prepara o ambiente e tira as imagens. Pastas
-  pessoais, contas, permissões, serviços do Windows e o sistema instalado ficam fora, salvo autorização específica.
+  pessoais, contas, permissões e serviços do Windows ficam fora, salvo autorização específica. A instalação de versões prontas
+  dos produtos segue a autorização permanente acima.
 - **Continuidade das Skills** (`docs/skills/README.md`). Corrija a Skill quando o procedimento real mudar e confira se os dois agentes
   a encontram. Ter o arquivo não basta. As habilidades do QUANTUM seguem `docs/skills/habilidades-do-quantum.md`.
 - **Continuidade entre aparelhos.** Segredos, chaves, aprovações e dados só do PC nunca são sincronizados. Pedido recebido não é autorização.

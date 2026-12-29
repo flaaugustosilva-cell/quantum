@@ -2,7 +2,7 @@
 
 # Claude Code · Rodada 012 · QUANTUM no PC
 
-Leia este arquivo inteiro antes de mudar código. Repositório **flaaugustosilva-cell/quantum**, base **codex/rodada-011** com a revisão **codex/plano-7-independencia**. Confira se a base contém o Plano 7.0. Se a revisão ainda estiver pendente, registre a dependência e mantenha a integração sujeita ao verificador. Confira a ponta, o PR em rascunho, o CI e o estado antes de criar **claude/rodada-012** em árvore própria. Leia AGENTS.md, CLAUDE.md, PROJETO.md, BACKLOG.md, docs/regras/rodadas.md, docs/evolucao.md, docs/estado/ e o relatório desta rodada. Confirme o modelo e o esforço efetivos. Este é o ponto de partida, sujeito à decisão do Flavio de iniciar a rodada.
+Leia este arquivo inteiro antes de mudar código. Repositório **flaaugustosilva-cell/quantum**. A rodada 011 está em **codex/rodada-011**, SHA `5a907c77a5bb52034e0fa373b5880af006b26bd9`, PR #55 sobre o PR #54. O Plano 7.0 está em **codex/plano-7-independencia**, PR #56 sobre a 011, com ponta remota conferida `6968717aba116415ba5e8d78ef7d5a9bf8483764`. A retomada desta sessão parte desse conteúdo e a [seção de validação do relatório](RELATORIO.md#retomada-do-plano-mestre-70) registra seu estado. Confira a ponta, a disponibilidade do refinamento da escala, os PRs, o CI e o estado. Se alguma dependência estiver pendente, siga a regra de base explícita e preserve os ramos anteriores. Crie **claude/rodada-012** em árvore própria somente quando Flavio iniciar a rodada. Leia AGENTS.md, CLAUDE.md, PROJETO.md, BACKLOG.md, docs/regras/rodadas.md, docs/evolucao.md, os dois arquivos de docs/estado/ e o relatório. Confirme o modelo e o esforço efetivos.
 
 ## Diretrizes
 
@@ -12,7 +12,11 @@ Leia este arquivo inteiro antes de mudar código. Repositório **flaaugustosilva
 4. Audite só atualizações e impactos diretos. Informe gravidade, arquivo, reprodução, impacto e correção sugerida. Achado alto ou crítico deve ser comunicado ao Flavio no chat e bloqueia a recomendação de integrar ou instalar a parte afetada.
 5. Fora da própria frente, só aponte. Para trabalho em parte compartilhada, como ponte ou contrato, obtenha decisão do Flavio antes de alterar.
 
-Aplique o [Plano Mestre 7.0](../../evolucao.md). Após priorizar A12.1 e A12.2, prepare a linha de base de independência com casos fictícios. Inclua as seis respostas no relatório e na passagem à 013. Preserve a lista de parada, inclusive T28.
+Aplique o [Plano Mestre 7.0](../../evolucao.md). Após priorizar A12.1 e A12.2, prepare a linha de base com casos fictícios e critérios I0–I8 próprios de planejamento, pesquisa científica, arquitetura, programação, testes, auditoria, ensino e desenvolvimento cognitivo. Congele dois lotes reservados por competência e nível avaliado, compare versões e registre acertos autônomos, transferência para casos inéditos, dependências externas e custos. Mantenha os níveis como não medidos até haver evidência suficiente. Inclua as seis respostas no relatório e na passagem à 013. Preserve a lista de parada, inclusive T28.
+
+A revisão independente Codex anterior apontou o critério transversal de programação, corrigido na matriz desta retomada. A revisão de governança por Opus em esforço alto permanece pendente. Confira a validação Windows no relatório e preserve a exigência da confirmação do Flavio para o commit final. O repositório estava público na conferência. Aguarde a visibilidade privada antes de enviar a atualização ou criar novo PR.
+
+Na referência `6968717`, Python 3.14.8 em Windows fora do sandbox executou 4.260 testes com 4.249 aprovados, 10 pulados, 1 falha e 0 erros. Os erros de pipe da execução restrita não reapareceram. A falha foi o limite de três segundos na busca por arquivos fictícios. O mesmo teste passou isoladamente nos dois conjuntos e no conferidor oficial do refinamento, que aprovou 5.072 de 5.088 testes, com 16 pulados e zero falhas ou erros. Build, espelho, vazamento e R1–R5 passaram. Se a falha de tempo voltar, investigue a variação no PC e preserve o limite do teste.
 
 ## A · Corrigir primeiro no PC
 
@@ -26,7 +30,11 @@ Compare **b2a4d2e27a0126c740afaf0dd696678ccf898e0e** com **aef0edeea2f7c97fd3d48
 
 ## C · Grande atualização e decisões
 
-Depois das correções, escolha uma entrega de alto impacto do PC. Registre escopo, chance justificada e critério antes do código. Inclua melhoria visual verificável, imagens antes e depois com dados fictícios, testes, revisão de risco e avaliação das doze frentes. Rode ferramentas/conferir-tudo.ps1 e confira o CI do commit final. Registre o que mudou em HISTORICO.md, BACKLOG.md e docs/estado/. A unificação da Universidade depende de o Flavio escolher quando publicar e autorizar o botão Estudar do PC depois de verificar a migração. Compare habilidades dos assistentes com tarefas e critérios fixos. Encaminhe busca e comparação de modelos ao Gemini, com o lote, o orçamento e o critério de adicionar ou descartar, sem rodar modelos.
+Use as [prioridades para as ferramentas atuais](../../evolucao.md#prioridades-para-aprimorar-as-ferramentas-atuais). Após A12.1 e A12.2, compare a versão anterior e a candidata em pedidos comuns digitados e falados. Meça latência até a primeira resposta útil e até o fim, acerto de intenção, escolha de ferramenta, repetições de fala, interrupção e ações indevidas. Use simulações e áudio fictício no escopo autorizado. Registre o que só pode ser comprovado em aparelho real. Encaminhe à 013 os casos de celular, fila, cancelamento e retomada.
+
+Trate segurança e dados sensíveis como critério de aceite. Para A12.1, simule conteúdo de origem pública, privada e desconhecida, inclusive em repetição e em pedido indireto. Verifique o destino de cada saída e exija zero exposição audível indevida. Nos demais caminhos tocados, confira com dados fictícios se a recusa e o cancelamento conservam o portão e o freio, se não há gravações ou envios indevidos e se pedidos legítimos continuam funcionando. Encaminhe à 013 as provas equivalentes para o celular e a fila.
+
+Depois das correções, escolha uma entrega de alto impacto do PC. Registre escopo, chance justificada e critério antes do código. Inclua melhoria visual verificável, imagens antes e depois com dados fictícios, testes, revisão de risco e avaliação das doze frentes. Rode ferramentas/conferir-tudo.ps1 e confira o CI do commit final. Registre o que mudou em HISTORICO.md, BACKLOG.md e docs/estado/. A unificação da Universidade exige verificar a migração e obter a decisão do Flavio sobre o botão Estudar do PC. Compare habilidades dos assistentes com tarefas e critérios fixos. Encaminhe busca e comparação de modelos ao Gemini, com o lote, o orçamento e o critério de adicionar ou descartar, sem rodar modelos.
 
 ## D · Passagem
 
@@ -34,4 +42,4 @@ Entregue relatório e prompt de volta ao Codex 013 em docs/rodadas/012-claude/, 
 
 ## Limites
 
-Custo zero. Use dados fictícios. Sem merge, publicação, implantação da ponte, instalação, assinatura, ativação de digital, mudança de contas ou permissões, treino da TEIA, modelos e serviços reais, avaliar_*.py, microfone ou ações reais na tela. Sem dados/, biblioteca/, notas/, dados_guardiao/ e .env. Arquivos governados que mudarem precisam de hash novo, aviso e revisão. A integração exige a frase do Flavio quando aplicável. Lembre o Flavio de voltar o repositório a privado por volta de 01/01/2027.
+Custo zero. Use dados fictícios nos testes. A autorização permanente do Plano 7.0 permite implementar na própria frente e publicar e instalar versões prontas nos canais autorizados. Siga a governança de integração, incluindo a frase do Flavio quando aplicável. O bloqueio da voz em chamada permanece até corrigir e validar A12.1. Implantação da ponte, assinatura, ativação de digital e mudanças de contas ou permissões seguem as decisões específicas do Flavio. Sem treino da TEIA, modelos e serviços reais nos testes, avaliar_*.py, microfone ou ações reais na tela. Sem dados/, biblioteca/, notas/, dados_guardiao/ e .env. Arquivos governados que mudarem precisam de hash novo, aviso e revisão. Lembre o Flavio de voltar o repositório a privado por volta de 01/01/2027.

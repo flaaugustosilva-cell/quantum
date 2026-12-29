@@ -1,7 +1,7 @@
 ## 29/12/2026 · Plano Mestre 7.0
 
-- Diretrizes estratégicas em docs/evolucao.md, backlog e passagem à 012. Base técnica 6.0 preservada. Independência I0–I8 ainda sem medição. Nenhuma permissão nova.
-- Revisão independente de leitura do Codex sem achados altos ou críticos. A passagem agora indica a dependência do ramo do plano. Revisão Opus e confirmação do Flavio pendentes para integração.
+- Diretrizes estratégicas, backlog e passagem à 012. Base técnica 6.0 preservada. Critérios I0–I8 por competência escritos, com casos inéditos, referência histórica e custos. Níveis ainda sem medição.
+- A matriz trata o achado médio da revisão independente Codex. Estimativa documental de 85%–95%, com um antecedente direto. Revisão Opus e confirmação do Flavio pendentes para integração.
 
 ## 28/12/2026 · 010 · Claude
 

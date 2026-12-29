@@ -47,6 +47,18 @@
   "indice": "docs/plano/INDICE_V6.json",
   "texto": "docs/plano/plano-mestre-v6.txt"
  },
+ "plano_estrategico": {
+  "versao": "7.0",
+  "texto": "docs/evolucao.md",
+  "ramo": "codex/plano-7-independencia",
+  "base": "5a907c77a5bb52034e0fa373b5880af006b26bd9",
+  "ponta_remota_conferida": "6968717aba116415ba5e8d78ef7d5a9bf8483764",
+  "pr": 56,
+  "depende_do_pr": 55,
+  "nivel": "não medido",
+  "validacao_local": "Conferidor Windows com 5.088 testes, 5.072 aprovados, 16 pulados, zero falhas e erros. Build, espelho, vazamento e R1–R5 passaram.",
+  "estado": "Rubrica por competência refinada localmente. Revisão Opus, repositório privado, CI do refinamento e confirmação no verificador pendentes."
+ },
  "marcos": {
   "M0": "concluído, com lacunas registradas no relatório",
   "M1": "Concluído com ressalvas. Guardião, correções 22a–f e botões integrados. 22g continua uma decisão explícita. A digital não faz parte da versão histórica do PC 2.0.0. Conferir uso real no Windows.",

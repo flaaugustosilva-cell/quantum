@@ -1,6 +1,6 @@
 # QUANTUM — Backlog
 
-**[Plano Mestre 7.0](docs/evolucao.md#plano-mestre-70--evolução-e-independência)** · Avalie a independência por competência em cada rodada e leve as seis respostas à passagem. A base técnica 6.0 permanece como referência.
+**[Plano Mestre 7.0](docs/evolucao.md#plano-mestre-70--evolução-e-independência)** · Rubrica I0–I8 com provas próprias para oito competências. Prepare a linha de base e leve as seis respostas à passagem. Níveis não medidos. A base técnica 6.0 permanece como referência.
 
 **011 em revisão** · Universidade 1.7 e Android 0.30 em código. Falta a revisão do conteúdo, conferir no aparelho e validar a migração antes da publicação. No PC, corrigir primeiro o risco alto de leitura de dados por voz em chamada. [Relatório](docs/rodadas/011-codex/RELATORIO.md) · [Claude 012](docs/rodadas/011-codex/PROMPT-CLAUDE.md).
 

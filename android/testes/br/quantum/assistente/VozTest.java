@@ -256,14 +256,28 @@ public class VozTest {
 
     @Test public void bloqueadoSoRespondeOQueNaoEPessoal() throws Exception {
         Memoria.guardar(c, "meu sapato é 42");
-        for (String t : new String[] {"que horas são", "como está a bateria", "quanto é 15% de 200", "o que é um buraco negro"}) assertTrue(t, TelaVoz.aberto(c, Interprete.entender(t), t));
-        for (String t : new String[] {"como está meu dia", "ver as notificações", "ver os lembretes", "o que você sabe sobre mim", "qual é o número do meu sapato", "Quantum, qual é o número do meu sapato", "responder a Ana: oi", "ligar a lanterna",
-                "mandar mensagem dizendo oi", "me lembre de sair às 15h", "no YouTube, pesquise física", "o meu cpf é 529.982.247-25, está certo?"}) assertFalse(t, TelaVoz.aberto(c, Interprete.entender(t), t));
+        for (String t : new String[] {"que horas são", "como está a bateria", "quanto é 15% de 200"}) assertTrue(t, Aparelho.leituraPublica(Interprete.entender(t).tipo));
+        for (String t : new String[] {"como está meu dia", "ver as notificações", "ver os lembretes", "o que você sabe sobre mim", "qual é o número do meu sapato", "Quantum, qual é o número do meu sapato", "responder a Ana: oi", "ligar a lanterna", "o que é um buraco negro", "repita", "qual número você usaria para escolher meu calçado?",
+                "mandar mensagem dizendo oi", "me lembre de sair às 15h", "no YouTube, pesquise física", "o meu cpf é 529.982.247-25, está certo?"}) assertFalse(t, Aparelho.leituraPublica(Interprete.entender(t).tipo));
         VigiaVoz v = comecar();
         shadowOf(c.getSystemService(KeyguardManager.class)).setKeyguardLocked(true);
         v.chamou();
         TelaVoz t = Robolectric.buildActivity(TelaVoz.class).setup().windowFocusChanged(true).get();
         assertFalse(t.isFinishing());
+        Fala.escolher(c, Fala.TUDO);
+        c.getSystemService(AudioManager.class).setRingerMode(AudioManager.RINGER_MODE_NORMAL);
+        var fala = shadowOf(org.robolectric.shadows.ShadowTextToSpeech.getLastTextToSpeechInstance());
+        org.robolectric.shadows.ShadowTextToSpeech.addLanguageAvailability(new java.util.Locale("pt", "BR"));
+        fala.getOnInitListener().onInit(android.speech.tts.TextToSpeech.SUCCESS);
+        ShadowLooper.idleMainLooper();
+        for (String frase : new String[] {"qual número você usaria para escolher meu calçado?", "repita", "o que é um buraco negro"}) {
+            t.atender(frase);
+            String tela = tudo(t.findViewById(android.R.id.content));
+            assertTrue(tela, tela.contains("Desbloqueie"));
+            assertFalse(tela, tela.contains(frase));
+            assertFalse(tela, tela.contains("42"));
+            assertEquals("Desbloqueie o celular para eu continuar.", fala.getLastSpokenText());
+        }
         t.atender("ver as notificações");
         String s = tudo(t.findViewById(android.R.id.content));
         assertTrue(s, s.contains("Desbloqueie") && s.contains("Desbloquear"));
@@ -271,6 +285,7 @@ public class VozTest {
         t.atender("que horas são");
         s = tudo(t.findViewById(android.R.id.content));
         assertFalse(s, s.contains("Desbloquear"));
+        assertFalse("a hora é produzida localmente e muda o áudio", fala.getLastSpokenText().contains("Desbloqueie"));
         assertEquals("quem fala bloqueado pode não ser ele: não guarda", 0, Pedidos.quantos(c));
         t.atender("ligar a lanterna");
         shadowOf(c.getSystemService(KeyguardManager.class)).setKeyguardLocked(false);

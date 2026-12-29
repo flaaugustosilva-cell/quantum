@@ -1,5 +1,5 @@
-# Rodada 012 · Claude · 2026-12-29 · main 431d050
-Código avaliado 5a907c7. Base 6968717 (PR #56 → #55 → #54), ramo claude/rodada-012, só neste PC. QUANTUM 1.9 no ramo; a instalada é a 1.8. Universidade 1.7, Android 0.30 em código, TEIA 1.0.
-A12.1 e A12.2 corrigidos; revisão Opus sem crítico ou alto. Faltam decisões do Flavio: repositório privado e verificador.
-Próximo: Codex (Universidade e apps), rodada 013.
-[Relatório](../rodadas/012-claude/RELATORIO.md) · [Codex 013](../rodadas/012-claude/PROMPT-CODEX.md)
+# Rodada 013 · Codex · 2026-12-29
+Base local ed63887. Ramo codex/rodada-013 na Q013. QUANTUM 1.9 no código e 1.8 instalado conforme a 012. Universidade 1.8 e Android 0.31 em código, TEIA 1.0.
+PRs 57 → 56 → 55 → 54 em rascunho. O CI verde da 012 é de 85163b8. A 013 está só no PC.
+Próxima rodada do Claude, 014, na frente do PC. O Plano 7.0 tem os casos educacionais públicos preparados, níveis não medidos.
+[Relatório](../rodadas/013-codex/RELATORIO.md) · [Claude 014](../rodadas/013-codex/PROMPT-CLAUDE.md)

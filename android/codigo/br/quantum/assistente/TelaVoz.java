@@ -13,17 +13,13 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 /**
- * Chamado pela palavra com o celular bloqueado. Quem fala pode não ser o Flavio: só responde hora, bateria, contas e perguntas à IA
- * sem dado pessoal. O resto pede para desbloquear e segue na tela principal, com os cartões de sempre.
+ * Chamado pela palavra com o celular bloqueado. Quem fala pode não ser o Flavio: só responde hora, bateria e contas. O resto pede para desbloquear e segue na tela principal, com os cartões de sempre.
  */
 public final class TelaVoz extends Activity {
     private static final long FECHA_MS = 30_000;
 
-    private final ExecutorService fundo = Executors.newSingleThreadExecutor();
     private Ouvido ouvido;
     private Fala voz;
     private TextView titulo;
@@ -118,27 +114,8 @@ public final class TelaVoz extends Activity {
         texto.postDelayed(fechar, FECHA_MS);
     }
 
-    private void responder(String pedido, String resposta) {
-        mostrar(pedido, resposta, false);
-        dizer(resposta);
-    }
-
     /** Bloqueado e no silencioso, um chamado por engano não faz barulho. */
     private void dizer(String t) { if (!saiu && Fala.modo(this) != Fala.NADA && getSystemService(android.media.AudioManager.class).getRingerMode() != android.media.AudioManager.RINGER_MODE_SILENT) voz.dizer(t); }
-
-    /** Pode ser respondido a qualquer pessoa que esteja por perto. */
-    static boolean aberto(android.content.Context c, Pedido p, String t) {
-        if (Interprete.desligarChamada(t) || Interprete.todosOsApps(t)) return false;
-        switch (p.tipo) {
-            case HORA: case BATERIA: case CONTA:
-                return true;
-            case PERGUNTA:
-                String limpo = Interprete.semCortesia(t);
-                return !Interprete.pareceAcao(t) && Privacidade.motivoBloqueio(t) == null && Memoria.sobre(c, limpo).isEmpty() && Memoria.sobre(c, t).isEmpty();
-            default:
-                return false;
-        }
-    }
 
     void atender(String t) {
         // Um pedido por chamado: o microfone fecha aqui.
@@ -149,37 +126,22 @@ public final class TelaVoz extends Activity {
             return;
         }
         Pedido p = Interprete.entender(t);
-        if (!aberto(this, p, t)) {
+        if (!Aparelho.leituraPublica(p.tipo)) {
             ocupado = false;
             guardado = t;
             if (!bloqueado()) {
                 seguir();
                 return;
             }
-            mostrar("Desbloqueie para eu continuar", "Você disse: " + t, true);
+            mostrar("Desbloqueie para eu continuar", "", true);
             dizer("Desbloqueie o celular para eu continuar.");
             return;
         }
         // Não entra no arquivo de pedidos do Flavio: bloqueado, pode ser outra pessoa falando.
-        if (p.tipo != Pedido.Tipo.PERGUNTA) {
-            ocupado = false;
-            responder(t, new Aparelho(this).ler(p));
-            return;
-        }
-        mostrar(t, "Pensando…", false);
-        fundo.execute(() -> {
-            String r;
-            try {
-                r = new Ponte(this).perguntar(new Conversa().para(t), null);
-            } catch (Ponte.Falha e) {
-                r = e.getMessage();
-            }
-            String resposta = r;
-            runOnUiThread(() -> {
-                ocupado = false;
-                if (!isDestroyed()) responder(t, TextoRico.montar(resposta).toString());
-            });
-        });
+        ocupado = false;
+        String resposta = new Aparelho(this).ler(p);
+        mostrar("QUANTUM", resposta, false);
+        dizer(resposta);
     }
 
     private void fecharSozinha() { if (!ocupado && !ouvido.ligado() && !voz.falando()) finish(); }
@@ -236,7 +198,6 @@ public final class TelaVoz extends Activity {
     @Override
     protected void onDestroy() {
         ouvido.desligar(null);
-        fundo.shutdownNow();
         voz.desligar();
         super.onDestroy();
     }

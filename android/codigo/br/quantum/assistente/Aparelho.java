@@ -107,6 +107,11 @@ final class Aparelho {
 
     void soltarChrome() { semBarra.soltar(); }
 
+    /** Resultados de origem pública que o aparelho pode produzir durante um chamado. */
+    static boolean leituraPublica(Pedido.Tipo tipo) {
+        return tipo == Pedido.Tipo.HORA || tipo == Pedido.Tipo.BATERIA || tipo == Pedido.Tipo.CONTA;
+    }
+
     String ler(Pedido p) {
         switch (p.tipo) {
             case HORA:

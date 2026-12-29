@@ -711,6 +711,7 @@
     </section>`;
   }
   function viewInicio2027() {
+    if (today() > "2027-01-04") return "";
     return `<section class="es-card up-inicio2027" aria-labelledby="up-inicio-titulo">
       <p class="up-inicio-data"><time datetime="2027-01-04">Segunda-feira, 4 de janeiro de 2027</time> · 30 min</p>
       <h2 id="up-inicio-titulo">Raciocínio crítico na prática</h2>
@@ -742,6 +743,7 @@
   function viewTrilha() {
     return `${viewInicio2027()}
       ${viewRetomada(true)}
+      <p class="es-muted"><button type="button" class="es-link" data-es="restaurar">Recuperar progresso de uma cópia</button></p>
       <details class="es-card up-previa">
         <summary><small>M01.U04 · Prévia para revisão</small>
           <strong>Evidências e justificação</strong></summary>
@@ -1029,7 +1031,7 @@
       ${tudo ? `<p class="es-text"><b>Dia concluído.</b> ${av.length ? esc(av.join(' · ')) + '.' : ''} Amanhã o plano recomeça do zero, sem atraso acumulado.</p>` : ''}
       ${avisoCopia()}</section>`;
   }
-  const VERSAO = '1.7'; // versão do App mostrada ao estudante; muda junto com docs/estado/ESTADO_ATUAL.json
+  const VERSAO = '1.8'; // versão do App mostrada ao estudante; muda junto com docs/estado/ESTADO_ATUAL.json
   let copiaAberta = false;
   const viewBackup = () => `<details class="es-card es-details up-copia-conta" ${copiaAberta ? 'open' : ''}><summary>Cópia e Conta QUANTUM</summary><p class="es-muted">Seu progresso fica neste aparelho. Salve uma cópia antes de trocar de celular.</p>
     <div class="es-row"><button class="es-btn es-primary" data-es="backup">Salvar cópia</button><button class="es-btn es-ghost" data-es="restaurar">Recuperar de uma cópia</button></div>

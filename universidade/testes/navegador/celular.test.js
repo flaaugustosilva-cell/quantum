@@ -350,6 +350,8 @@ test('primeira sessão de 2027 tem prática acessível e funciona offline sem gr
   const srv = await servidor(), nav = await chromium.launch();
   try {
     const { p, erros } = await abrir(nav, srv, '#estudar');
+    await p.clock.setFixedTime(new Date(2027, 0, 4, 12));
+    await p.evaluate(() => window.__universidade.irPara('trilha'));
     const sessao = p.getByRole('region', { name: 'Raciocínio crítico na prática' });
     const antes = await guardado(p);
     await p.context().setOffline(true);
@@ -370,6 +372,10 @@ test('primeira sessão de 2027 tem prática acessível e funciona offline sem gr
     assert.equal(await guardado(p), antes);
     await sessao.getByRole('button', { name: /Abrir M01.U03/ }).click();
     assert.match(await p.locator('.up-evidencia').innerText(), /Confirmação favorece/);
+    await p.clock.setFixedTime(new Date(2027, 0, 5, 12));
+    await p.evaluate(() => window.__universidade.irPara('trilha'));
+    assert.equal(await sessao.count(), 0);
+    assert.equal(await p.getByRole('button', { name: 'Recuperar progresso de uma cópia' }).isVisible(), true);
     assert.deepEqual(erros, []);
   } finally { await nav.close(); await srv.fechar(); }
 });

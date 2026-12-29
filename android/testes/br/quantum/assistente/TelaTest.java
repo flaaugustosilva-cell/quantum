@@ -632,7 +632,9 @@ public class TelaTest {
         Atualizador.FILA.submit(() -> {}).get();
         assertFalse(f.exists());
         Intent toque = new Intent("confirmar.instalacao");
-        new Atualizador.Resultado().onReceive(tela, new Intent().putExtra(android.content.pm.PackageInstaller.EXTRA_STATUS, android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION)
+        Atualizador.entregou(99);
+        new Atualizador.Resultado().onReceive(tela, new Intent().putExtra("sessao", 99)
+                .putExtra(android.content.pm.PackageInstaller.EXTRA_STATUS, android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION)
                 .putExtra(Intent.EXTRA_INTENT, toque));
         assertEquals("confirmar.instalacao", saiu().getAction());
         assertNull(Atualizador.verConfirmacao());
@@ -939,7 +941,7 @@ public class TelaTest {
     @Test public void pedidosLocaisNaoVaoParaPerguntasAbertas() {
         abrir(new Intent());
         for (String t : new String[]{"desligue o modo de chamada por voz", "libere o acesso a todos os apps"}) {
-            assertFalse(TelaVoz.aberto(tela, Interprete.entender(t), t));
+            assertFalse(Aparelho.leituraPublica(Interprete.entender(t).tipo));
         }
         pedir("libere o acesso a todos os apps");
         assertTrue(ultima().contains("um app por vez"));
@@ -1376,7 +1378,8 @@ public class TelaTest {
         tela.findViewById(R.id.fazer).performClick();
         Atualizador.FILA.submit(() -> {}).get();
         tela.onStop();
-        new Atualizador.Resultado().onReceive(tela, new Intent()
+        Atualizador.entregou(99);
+        new Atualizador.Resultado().onReceive(tela, new Intent().putExtra("sessao", 99)
                 .putExtra(android.content.pm.PackageInstaller.EXTRA_STATUS, android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION)
                 .putExtra(Intent.EXTRA_INTENT, new Intent("confirmar.instalacao")));
         tela.onStart();

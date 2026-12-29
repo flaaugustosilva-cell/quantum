@@ -83,7 +83,7 @@ class TestOrigemNoNucleo(BaseT30a):
         self.assertEqual(len(canal.publico), 1)
 
     def test_conta_hora_e_versao_sao_publicas_e_o_resto_nao(self):
-        for pedido in ("quanto é 7 vezes 6?", "Que horas são?", "versao"):
+        for pedido in ("7 * 6", "Que horas são?", "versao"):
             with self.subTest(pedido=pedido):
                 nucleo, canal, _ = self.montar()
                 nucleo.processar(pedido, falado=True, de_longe=True)
@@ -205,6 +205,32 @@ class TestSaidaAudivelNaJanela(unittest.TestCase):
             self.assertEqual(FalanteFalso.ditos[antes:], [NAO_REPETE])
         self.rodar(roteiro)
 
+    def test_repetir_de_longe_nao_le_o_que_foi_digitado_ou_pedido_no_botao(self):
+        def roteiro(w):
+            w.campo.insert(0, "versao")  # digitado: nada é falado
+            w.enviar.invoke()
+            yield lambda: "QUANTUM v0 de teste" in w.tela.get("1.0", "end")
+            o = yield from self.chamar(w)
+            o.disse("Quantum, repita")
+            yield lambda: bool(FalanteFalso.ditos)
+            self.assertEqual(FalanteFalso.ditos, [NAO_REPETE])
+        self.rodar(roteiro)
+
+    def test_repetir_de_longe_nao_le_o_que_foi_pedido_no_botao_falar(self):
+        def roteiro(w):
+            w.falar.invoke()
+            o = OuvinteFalso.ultimo
+            yield lambda: o.pode
+            o.disse("versao")
+            yield lambda: FalanteFalso.ditos and o.pode
+            w.falar.invoke()
+            outro = yield from self.chamar(w)
+            antes = len(FalanteFalso.ditos)
+            outro.disse("Quantum, repita")
+            yield lambda: len(FalanteFalso.ditos) > antes
+            self.assertEqual(FalanteFalso.ditos[antes:], [NAO_REPETE])
+        self.rodar(roteiro)
+
     def test_pergunta_feita_de_longe_nao_le_o_que_veio_antes_dela(self):
         def roteiro(w):
             o = yield from self.chamar(w)
@@ -266,6 +292,9 @@ ORDEM = (
     "Pode clicar no gráfico para interpretar os dados",
     "Clique no gráfico para interpretar os dados, por favor, agora eu quero que você clique em Salvar",
     "Clique no menu para abrir a tabela",
+    "Clique na imagem para analisar e exclua o arquivo",
+    "Clique na tabela para comparar os preços e envie o formulário",
+    "Clique no mapa para explorar e tecle enter",
     "Clique no gráfico para estudar e depois digite 10 no campo de busca",
 )
 

@@ -106,7 +106,7 @@ MAX_PALAVRAS_PARA_DIGITAR = 12
 # a frase não se dirige ao QUANTUM (sem "pode", "quantum", "quero"...), o alvo é material de estudo e a finalidade
 # é estudar. Na dúvida fica como pedido de tela, que ainda passa pelo segundo Enter e pelo portão.
 _DIDATICA = re.compile(
-    r"(?!.*\b(?:voce|quantum|quero|abra|abre|digite|escreva|feche|depois)\b)"  # há uma ordem no meio: não é só aula
+    r"(?!.*\b(?:voce|quantum|quero|abra|abre|digite|escreva|feche|depois|exclua|apague|envie|tecle|salve|pague|compre|instale|baixe|delete)\b)"  # há uma ordem no meio: não é só aula
     r"(?!.+\b(?:clique|clica|aperte|aperta|pressione|selecione)\b)"
     r"(?:clique|clica|clicar|aperte|aperta|apertar|pressione|pressiona|pressionar|selecione|seleciona|selecionar)\s+"
     r"(?:em|no|na|nos|nas|sobre)\s+(?:(?:o|a|cada|um|uma)\s+)?"

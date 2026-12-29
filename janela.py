@@ -1096,7 +1096,7 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
         topo.update_idletasks()
         topo.lift()
         if estado["por_voz"]:
-            estado["resposta"] = []
+            estado["resposta"], estado["publico"] = [], []
             dizer("Preciso da sua autorização, na janela que abriu.")
 
         def conferir():
@@ -1201,7 +1201,9 @@ def abrir_janela(controlador=None, atraso_ms=100, ao_iniciar=None,
             else:
                 dizer_resposta(estado["resto"], estado["resto_publico"])
         elif acao == voz.REPETIR:
-            texto = fala.resposta_para_falar(estado["publico" if longe else "resposta"])
+            # De longe, só o que foi pedido de longe e falando: uma conta digitada ou pedida no botão é dele.
+            pode = not longe or (estado["de_longe"] and estado["por_voz"])
+            texto = fala.resposta_para_falar(estado["publico" if longe else "resposta"]) if pode else ""
             if texto:
                 dizer_resposta(texto, publico=longe)
             elif longe and estado["resposta"]:

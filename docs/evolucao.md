@@ -143,7 +143,7 @@ Inclua as doze frentes no relatório, numa tabela com situação anterior, situa
 
 Use o mesmo aparelho, versões, condições e conjunto de casos para comparar. Registre quantas repetições foram feitas. Separe testes simulados de uso real. Se uma medição depender do Flavio, deixe o procedimento para ele e marque o resultado como pendente. Não some unidades diferentes em uma nota única.
 
-Leve a maior limitação demonstrada e esta orientação para o próximo prompt. Não amplie permissões, coleta, gravação ou envio de dados. Continuam valendo a lista de parada, o custo zero, as regras de pesquisa e as liberações para medições, integração e publicação.
+Leve a maior limitação demonstrada e esta orientação para o próximo prompt. Não amplie permissões, coleta, gravação ou envio de dados. Continuam valendo a lista de parada, o custo zero, as regras de pesquisa e as liberações para medições e integração. Publicação e instalação seguem a autorização permanente abaixo, com as suas condições.
 
 ## Regras permanentes de cada rodada (pedido do Flavio de 27/12/2026)
 
@@ -156,6 +156,9 @@ Leve a maior limitação demonstrada e esta orientação para o próximo prompt.
   A atualização fica pronta quando atende aos critérios de aceite, passa nos testes, no CI e nas revisões aplicáveis,
   e tem compatibilidade, preservação de dados e reversão verificadas quando couber. Use os canais e destinos já definidos
   e respeite as regras de integração, assinatura, privacidade, a lista de parada e as decisões reservadas ao Flavio.
+  **Condições (confirmadas pelo Flavio em 29/12/2026):** não publique nem instale com achado crítico ou alto em aberto.
+  O Flavio pode revogar a qualquer momento dizendo “volte a pedir autorização”. Esta autorização vale para os agentes
+  de desenvolvimento, não para o QUANTUM em execução.
 - **Trabalho direto no PC.** O agente que estiver no PC roda os testes no Windows, prepara o ambiente e tira as imagens. Pastas
   pessoais, contas, permissões e serviços do Windows ficam fora, salvo autorização específica. A instalação de versões prontas
   dos produtos segue a autorização permanente acima.

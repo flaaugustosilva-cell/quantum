@@ -55,9 +55,10 @@ Sem crítico ou alto. Cobriu o código e o refinamento do Codex.
 
 - **M1 (corrigido):** "Quantum, repita" lia de longe o resultado de uma conta digitada ou pedida no botão.
 - **M2 (corrigido):** manifesto atrasado em dois arquivos.
-- **M3 (aberto, decisão sua):** o `docs/evolucao.md` do Codex passou a deixar os agentes **publicar e instalar** sem
-  nova autorização. Isso vai além do `CLAUDE.md` e contradiz a linha que ainda pede liberação. A única fonte é o
-  relatório do Codex. Não usei essa permissão: nada foi publicado nem instalado.
+- **M3 (resolvido em 29/12):** o `docs/evolucao.md` do Codex deixava os agentes **publicar e instalar** sem nova
+  autorização. O Flavio confirmou com condições: nada com achado crítico ou alto em aberto, revogável por “volte a pedir
+  autorização”. O texto e a linha que o contradizia foram ajustados, sem nova revisão independente. Nada foi publicado
+  nem instalado.
 - **Baixos corrigidos:** teste da conta usava frase que ia ao modelo; "clique... e exclua/envie/tecle" deixava de ser
   ordem; a lista pública não era limpa no pedido de autorização.
 - **Baixos aceitos:** perda de uso de longe (acima); `voz._PUBLICOS` ficou só para os testes; um teste
@@ -133,9 +134,7 @@ freio e auditoria não mudaram.
 
 1. **Faixa branca:** permitir uma chamada nova do Windows (`dwmapi.DwmSetWindowAttribute`, só na própria janela, só
    cor da barra), com a exceção fechada correspondente na auditoria do código. Recomendo sim.
-2. **M3:** confirmar ou desfazer a permissão de publicar e instalar. Recomendo confirmar só com "sem achado crítico ou
-   alto em aberto" e forma de revogar, ou voltar ao texto anterior.
-3. **Repositório:** está público. Volte-o a privado; só então envio o ramo e abro o PR.
+2. **Repositório:** está público. Volte-o a privado; só então envio o ramo e abro o PR.
 
 ## Como testar e voltar atrás
 

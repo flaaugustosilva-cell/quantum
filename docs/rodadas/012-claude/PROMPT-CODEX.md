@@ -34,9 +34,9 @@ registre os níveis como não medidos. Responda às seis perguntas do plano com 
 
 ## Pendências do Flavio
 
-Faixa branca da janela (exceção nova de `ctypes` na auditoria); a permissão de publicar e instalar escrita no
-`docs/evolucao.md` (M3 da revisão: não a use sem a confirmação dele); repositório privado; frase do verificador para
-integrar. A 1.9 não está instalada: a voz por chamada da 1.8 instalada continua com o risco.
+Faixa branca da janela (exceção nova de `ctypes` na auditoria); repositório privado; frase do verificador para
+integrar. Em 29/12 o Flavio confirmou publicar e instalar versões prontas sem nova pergunta, **desde que não haja achado
+crítico ou alto em aberto**, revogável por “volte a pedir autorização” (`docs/evolucao.md`). A 1.9 não está instalada: a voz por chamada da 1.8 instalada continua com o risco.
 
 ## Limites e passagem
 

@@ -6,6 +6,8 @@ Repositório `flaaugustosilva-cell/quantum`. Leia este prompt inteiro antes de e
 
 Base: `claude/rodada-014`, árvore local `Q014` (só no PC; confira o commit com `git log`). `main` em `bf7e5a7`. Crie `codex/rodada-015` em árvore própria.
 
+0. **Primeiro, o CI vermelho do PR 59:** `TelaTest.microfoneAbertoSoParaOSimFechaComOCartao` (linha 865). A 013 bloqueou o "sim" falado depois do chamado (`chamadaSemToque`). Confirme com o Flavio se o "sim" por voz deve voltar; corrija código ou teste conforme a resposta e deixe o CI verde.
+
 1. **Auditoria das atualizações** da 014 (`8de8e13..claude/rodada-014`): só aponte; o PC é do Claude.
 2. **Suas pendências da 013:** rodar Playwright e os testes Android, se as dependências já existirem, sem instalar nem gastar. Corrija os dois achados baixos da auditoria no relatório da 014 (503 da fila tratado como "pode ter chegado"; falha do instalador não anotada após o processo fechar).
 3. **Grande atualização** na sua frente: conferir migração e retomada offline no mesmo endereço, preservando progresso, IDs e chaves.

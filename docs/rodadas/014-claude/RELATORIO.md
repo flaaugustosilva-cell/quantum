@@ -41,6 +41,10 @@ Deduplicação da fila entre abas ou após recarregar depende da ponte e da fila
 
 Sem crítico. A1, M2, M5 e B1 tratavam do ajudante, retirado depois do teste no PC (a troca por uma janela própria não passou por revisão). M1 foco: aviso no texto da caixa. M3 senha na memória: filtro R8. M4 limite dos papéis: a lembrança fica de fora perto do limite. B2 a B4: corrigidos, salvo formas como "e marca"/"e marque", deixadas fora para não recusar aulas. Não houve segunda revisão.
 
+## CI do PR 59
+
+Commit `3747ea4`: "Suíte do QUANTUM" e "Universidade" passaram. **Android falhou** (86 testes, 1 falha): `TelaTest.microfoneAbertoSoParaOSimFechaComOCartao`, linha 865. Vem da 013: `chamadaSemToque` entrou na guarda do "sim" falado (`TelaAssistente`), e depois de chamar "Quantum" o microfone não reabre para confirmar o cartão. Gravidade média (perde a confirmação sem as mãos; erra para o lado seguro). Minha auditoria por leitura não pegou. É da frente do Codex; não corrigi. A junção espera o CI verde.
+
 ## Testes
 
 `python -m unittest discover -s tests -t . ` na `Q014` (venv da `QUANTUM-1.5`, Python 3.14.8, sem modelo, rede, microfone nem tela). A primeira execução completa teve 3 falhas minhas (resumo de estado, lista de módulos do `melhorias.py` e a regra R5, que acusou o ajudante por transformar texto em código; o ajudante foi reescrito, sem mudar a regra, depois da revisão Opus). Resultado final: **4.301 testes, 11 pulados, zero falhas e erros**. Testes novos em `tests/test_014_memoria_contextual.py`. O verificador com a frase não foi rodado.

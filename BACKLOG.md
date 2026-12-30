@@ -1,8 +1,12 @@
 # QUANTUM — Backlog
 
-**[Plano Mestre 7.0](docs/evolucao.md#plano-mestre-70--evolução-e-independência)** · Rubrica I0–I8 com provas próprias para oito competências. Prepare a linha de base e leve as seis respostas à passagem. Níveis não medidos. A base técnica 6.0 permanece como referência.
+**[Plano Mestre 7.0](docs/evolucao.md#plano-mestre-70--evolução-e-independência)** · Casos educacionais de referência preparados na 013. Faltam os lotes reservados. Níveis não medidos.
 
-**012 no ramo local** · QUANTUM 1.9 corrige a voz em chamada (A12.1) e a frase de aula (A12.2). Tira a faixa branca. Falta publicar o ramo e instalar. Auditoria: fechar `ctypes` por outro módulo e a linha de codificação (médios). [Relatório](docs/rodadas/012-claude/RELATORIO.md) · [Codex 013](docs/rodadas/012-claude/PROMPT-CODEX.md).
+**014 no ramo local** · QUANTUM 1.10: memória contextual e caixa da senha; faltam teste no PC e frase. [Relatório](docs/rodadas/014-claude/RELATORIO.md) · [Codex 015](docs/rodadas/014-claude/PROMPT-CODEX.md).
+
+**013 no ramo local** · Universidade 1.8, Android 0.31. Falta validar Playwright e Android, além da fila entre sessões. [Relatório](docs/rodadas/013-codex/RELATORIO.md) · [Claude 014](docs/rodadas/013-codex/PROMPT-CLAUDE.md).
+
+**012 em revisão** · QUANTUM 1.9 no PR #57. Falta integrar e instalar. A correção da auditoria está separada em 22399af.
 
 **011 em revisão** · Universidade 1.7 e Android 0.30 em código. Falta a revisão do conteúdo, conferir no aparelho e validar a migração antes da publicação. [Relatório](docs/rodadas/011-codex/RELATORIO.md) · [Claude 012](docs/rodadas/011-codex/PROMPT-CLAUDE.md).
 

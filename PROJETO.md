@@ -167,7 +167,7 @@ seus testes:
 - `auditoria_codigo.py` + `tests/test_t20b_auditoria_codigo.py`, `tests/test_teia_repositorio_unico.py` (inclui `GRAVACAO_PERMITIDA`);
 - `registro_casos.py` + `tests/test_registro_casos.py`; `registro_rotas.py` + `tests/test_registro_rotas.py`;
   `registro_medidas.py` + `tests/test_registro_medidas.py`; `registro_pedidos.py` + `tests/test_registro_pedidos.py`;
-  `papeis_conversa.py` + `tests/test_item16_papeis.py`;
+  `papeis_conversa.py` + `tests/test_item16_papeis.py`; `memoria_contextual.py` + `tests/test_014_memoria_contextual.py`;
 - `biblioteca.py` + `tests/test_item10_biblioteca.py`, `tests/test_item18_busca.py`; `melhorias.py` + `tests/test_t28_melhorias.py`;
   `notas.py` + `tests/test_t29_notas.py`; `janela.py` + `tests/test_t30_janela.py`, `tests/test_t30f2_aprovacao.py`;
   `sugestao_frase.py` + `tests/test_c4_sugestao_frase.py`; `triagem_link.py` + `tests/test_t31_triagem_link.py`,

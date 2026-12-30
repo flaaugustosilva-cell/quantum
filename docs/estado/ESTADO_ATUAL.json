@@ -2,15 +2,15 @@
  "schema": 2,
  "projeto": "QUANTUM (repositório único: QUANTUM, TEIA e App)",
  "atualizado_em": "2026-12-29",
- "substitui": "011 preservada em 5a907c7, PR 55 e ramo codex/rodada-011.",
- "tarefa": "rodada-012",
+ "substitui": "012 local em ed63887. PR 57 com CI verde na ponta remota 85163b8.",
+ "tarefa": "rodada-014",
  "codigo_avaliado": {
-  "ramo": "codex/rodada-011",
-  "commit": "5a907c77a5bb52034e0fa373b5880af006b26bd9"
+  "ramo": "codex/rodada-013",
+  "commit": "8de8e13bd72edfe511f36357dda268b77b87181b"
  },
  "main": {
-  "commit": "431d050fecb0a47a756185f2d3661cecf08f1923",
-  "ci": "PR 35 integrado com [skip ci]. Não presumir CI verde."
+  "commit": "bf7e5a723cf3872bb649bfda434b1364e9afeb6a",
+  "ci": "CI 515 da main passou (conferido na passagem da 013)."
  },
  "unificacao": {
   "estado": "QUANTUM, TEIA e Universidade estão na main. A base contém d4aca58 e c779124.",
@@ -19,7 +19,7 @@
  "componentes": {
   "quantum": {
    "pasta": ".",
-   "versao": "1.9"
+   "versao": "1.10"
   },
   "teia": {
    "pasta": "teia/",
@@ -32,13 +32,13 @@
   "app": {
    "pasta": "universidade/",
    "publico_main": "baaf598763a68f2ceb9a9f3c2d8b4e3f7a70791f",
-   "nota": "73 pendências privadas no espelho. Sessão de 04/01/2027 em código, aguardando revisão e publicação autorizada.",
-   "versao": "1.7"
+   "nota": "73 pendências no espelho. Trilha com recuperação direta e sessão de janeiro até 04/01/2027.",
+   "versao": "1.8"
   },
   "android": {
-   "versao": "0.30",
-   "versionCode": 30,
-   "estado": "fonte, sem APK. Atualização do mesmo pacote com confirmação."
+   "versao": "0.31",
+   "versionCode": 31,
+   "estado": "Fonte, sem APK. Mesmo pacote, com confirmação Android. Voz por chamada fala leituras públicas locais."
   }
  },
  "plano": {
@@ -55,7 +55,7 @@
   "ponta_remota_conferida": "6968717aba116415ba5e8d78ef7d5a9bf8483764",
   "pr": 56,
   "depende_do_pr": 55,
-  "nivel": "não medido",
+  "nivel": "não medido em todas as competências; nenhum lote reservado executado",
   "validacao_local": "Conferidor Windows com 5.088 testes, 5.072 aprovados, 16 pulados, zero falhas e erros. Build, espelho, vazamento e R1–R5 passaram.",
   "estado": "Rubrica por competência refinada localmente. Revisão Opus, repositório privado, CI do refinamento e confirmação no verificador pendentes."
  },
@@ -84,7 +84,8 @@
    "rodada_008": "4.064 testes, 10 pulados; no PC uma falha de tempo sob carga, CI verde em d2845f9.",
    "rodada_009": "Windows, 4183 testes, 10 pulados, sem falhas.",
    "rodada_010": "Windows, 4260 testes, 10 pulados, sem falhas (conferidor completo).",
-   "rodada_012": "Windows: 4280 testes, 10 pulados. Resultado final no relatório da 012."
+   "rodada_012": "Windows: 4280 testes, 10 pulados. Resultado final no relatório da 012.",
+   "rodada_013": "Testes dirigidos da fila. Suíte geral não repetida nesta rodada."
   },
   "teia": {
    "commit": "431d050fecb0a47a756185f2d3661cecf08f1923",
@@ -112,7 +113,8 @@
    "rodada_007": "82 passaram em execução isolada, sem serviços reais.",
    "rodada_008": "82 passaram.",
    "rodada_009": "Windows, 82 testes, 0 pulados, sem falhas.",
-   "rodada_010": "Windows, 82 testes, sem falhas."
+   "rodada_010": "Windows, 82 testes, sem falhas.",
+   "rodada_013": "82 descobertos, 81 passaram, 1 pulado. Serviços simulados."
   },
   "app": {
    "commit": "431d050fecb0a47a756185f2d3661cecf08f1923",
@@ -126,7 +128,8 @@
    "rodada_007": "237 passaram em Chrome temporário. Build, espelho e barreira de vazamento passaram.",
    "rodada_008": "238 passaram no Node e Chromium.",
    "rodada_009": "Windows, 239 testes, 0 pulados, sem falhas.",
-   "rodada_010": "Windows, 239 testes, sem falhas."
+   "rodada_010": "Windows, 239 testes, sem falhas.",
+   "rodada_013": "101 unitários Node. Playwright pendente. Build reproduzível e espelho sem problemas."
   },
   "piloto_ondas": {
    "commit": "5476be7ac4084f8f24dd54ee06cef5367dc27099",
@@ -141,12 +144,12 @@
   ]
  },
  "em_andamento": {
-  "ramo": "claude/rodada-012",
-  "estado": "QUANTUM 1.9 só no ramo local. Sem envio, PR, publicação ou instalação.",
+  "ramo": "codex/rodada-013",
+  "estado": "Universidade 1.8 e Android 0.31 só locais. Integração pendente.",
   "frentes": [
-   "Privacidade da voz em chamada (A12.1)",
-   "Frase de aula não vira comando de tela (A12.2)",
-   "Auditoria da 011"
+   "Atualização no mesmo app e recuperação do progresso",
+   "Privacidade da voz Android em chamado",
+   "Cancelamento e recibo perdido na fila"
   ],
   "instalacao": {
    "pc": "1.8 instalada após a rodada 010, conforme relato da 010. Guardião instalado da 008.",
@@ -173,12 +176,12 @@
   "Nenhuma ferramenta nova que altere o sistema antes de corrigir M1 a M8 e decidir o A1 da auditoria de marco nº 2",
   "Desde 28/12/2026: um agente por vez; Claude só o QUANTUM no PC, Codex só Universidade e apps, Gemini a TEIA."
  ],
- "proxima_acao": "013 do Codex. Do Flavio: frase do verificador para integrar e instalação da 1.9.",
+ "proxima_acao": "Codex 015. Do Flavio: testar a 1.9 e digitar a frase para juntar (a caixa da senha passou no teste).",
  "rodada": {
-  "numero": 12,
+  "numero": 14,
   "autor": "Claude",
   "proximo": "Codex",
-  "relatorio": "docs/rodadas/012-claude/RELATORIO.md",
-  "prompt": "docs/rodadas/012-claude/PROMPT-CODEX.md"
+  "relatorio": "docs/rodadas/014-claude/RELATORIO.md",
+  "prompt": "docs/rodadas/014-claude/PROMPT-CODEX.md"
  }
 }

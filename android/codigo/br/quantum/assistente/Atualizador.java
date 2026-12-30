@@ -10,6 +10,7 @@ import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
 import android.content.pm.Signature;
 import android.os.Build;
+import android.os.SystemClock;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -71,6 +72,12 @@ final class Atualizador {
     // Tela de confirmação do Android, depois que o estudante pede a atualização.
     private static Intent confirmacao;
     private static final String VERSAO = "versao";
+    private static final String SESSAO = "sessao";
+    private static final String ENTREGOU_EM = "entregouEm";
+    static final long ESPERA_ANDROID_MS = 120_000;
+    private static int sessao = -1;
+    private static boolean tentouNesteProcesso;
+    private static long entregouEm = -1;
 
     private final Context contexto;
 
@@ -80,7 +87,52 @@ final class Atualizador {
     static java.util.function.Consumer<Boolean> aoResponder;
 
     /** Entre entregar a versão nova e a resposta do Android, o app pode fechar a qualquer momento. */
-    static volatile boolean instalando;
+    private static boolean instalando;
+
+    static synchronized boolean emInstalacao() {
+        if (instalando && entregouEm >= 0 && SystemClock.elapsedRealtime() - entregouEm >= ESPERA_ANDROID_MS) {
+            terminar();
+        }
+        return instalando;
+    }
+
+    static synchronized boolean iniciar() {
+        if (emInstalacao()) return false;
+        terminar();
+        tentouNesteProcesso = true;
+        instalando = true;
+        return true;
+    }
+
+    static synchronized void terminar() {
+        instalando = false;
+        sessao = -1;
+        entregouEm = -1;
+    }
+
+    static synchronized void entregou(int id) {
+        sessao = id;
+        entregouEm = SystemClock.elapsedRealtime();
+    }
+
+    private static synchronized boolean recebeu(Context c, int id, long desde, boolean pedeToque) {
+        emInstalacao();
+        if (id < 0) return false;
+        if (!tentouNesteProcesso && pedeToque) {
+            // Depois de o processo fechar, só o Android pode comprovar que a sessão continua viva.
+            long espera = SystemClock.elapsedRealtime() - desde;
+            if (desde < 0 || espera < 0 || espera >= ESPERA_ANDROID_MS) return false;
+            PackageInstaller.SessionInfo info = c.getPackageManager().getPackageInstaller().getSessionInfo(id);
+            return info != null && c.getPackageName().equals(info.getAppPackageName())
+                    && c.getPackageName().equals(info.getInstallerPackageName());
+        }
+        if (sessao != id) return false;
+        if (pedeToque) {
+            if (!instalando) return false;
+            instalando = false;
+        } else terminar();
+        return true;
+    }
 
     static synchronized void pedirToque(Intent i) { confirmacao = i; }
 
@@ -183,9 +235,11 @@ final class Atualizador {
             }
             // O Android escreve o resultado neste pedido; por isso ele é mutável, e aponta só para o nosso receptor interno.
             int tipo = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
-            s.commit(PendingIntent.getBroadcast(contexto, 0, new Intent(contexto, Resultado.class).putExtra(VERSAO, versao), tipo).getIntentSender());
+            entregou(id);
+            Intent retorno = new Intent(contexto, Resultado.class).putExtra(VERSAO, versao)
+                    .putExtra(SESSAO, id).putExtra(ENTREGOU_EM, SystemClock.elapsedRealtime());
+            s.commit(PendingIntent.getBroadcast(contexto, id, retorno, tipo).getIntentSender());
         } catch (IOException | RuntimeException e) {
-            instalando = false;
             try {
                 pi.abandonSession(id);
             } catch (RuntimeException x) {
@@ -206,8 +260,8 @@ final class Atualizador {
         @Override
         @SuppressWarnings("deprecation")
         public void onReceive(Context c, Intent i) {
-            instalando = false;
             int estado = i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
+            if (!recebeu(c, i.getIntExtra(SESSAO, -1), i.getLongExtra(ENTREGOU_EM, -1), estado == PackageInstaller.STATUS_PENDING_USER_ACTION)) return;
             if (estado == PackageInstaller.STATUS_PENDING_USER_ACTION) pedirToque(i.getParcelableExtra(Intent.EXTRA_INTENT));
             // "Abortada" é ele mesmo recusando ou nós desistindo da sessão: não é defeito.
             else if (estado != PackageInstaller.STATUS_SUCCESS && estado != PackageInstaller.STATUS_FAILURE_ABORTED) anotarFalha(c, i.getLongExtra(VERSAO, 0));

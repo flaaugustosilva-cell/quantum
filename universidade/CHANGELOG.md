@@ -1,5 +1,11 @@
 # Histórico de mudanças
 
+## 1.8 · 29/12/2026
+
+A Trilha deixa de destacar a sessão de janeiro a partir do dia 5 e tem um atalho
+direto para recuperar o progresso. Enviar um pedido ao PC pede confirmação.
+Quando a confirmação da ponte se perde, confira a fila antes de tentar de novo.
+
 ## 1.7 · 29/12/2026
 
 Primeira sessão de 2027 na Trilha, com prática de raciocínio crítico em três níveis,

@@ -44,6 +44,24 @@ public class AtualizadorTest {
         }
     }
 
+    @Test public void resultadoAusenteLiberaBuscaEMensagemAtrasadaNaoMudaOutraSessao() {
+        Atualizador.terminar();
+        try {
+            assertTrue(Atualizador.iniciar());
+            Atualizador.entregou(15);
+            assertFalse(Atualizador.iniciar());
+            org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMillis(Atualizador.ESPERA_ANDROID_MS));
+            assertFalse(Atualizador.emInstalacao());
+            assertTrue(Atualizador.iniciar());
+            Atualizador.entregou(16);
+            new Atualizador.Resultado().onReceive(org.robolectric.RuntimeEnvironment.getApplication(),
+                    new android.content.Intent().putExtra("sessao", 15));
+            assertTrue(Atualizador.emInstalacao());
+        } finally {
+            Atualizador.terminar();
+        }
+    }
+
     @Test public void soAceitaMesmoAppMesmaChaveEMaisNovo() {
         PackageInfo atual = pacote("br.quantum.assistente", 3, "aa");
         assertTrue(Atualizador.aceito(pacote("br.quantum.assistente", 4, "aa"), atual, 4));

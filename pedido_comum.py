@@ -108,6 +108,7 @@ MAX_PALAVRAS_PARA_DIGITAR = 12
 _DIDATICA = re.compile(
     r"(?!.*\b(?:voce|quantum|quero|abra|abre|digite|escreva|feche|depois|exclua|apague|envie|tecle|salve|pague|compre|instale|baixe|delete)\b)"  # há uma ordem no meio: não é só aula
     r"(?!.+\b(?:clique|clica|aperte|aperta|pressione|selecione)\b)"
+    r"(?!.*(?:\be\b|\bentao\b|[,;.])\s*(?:(?:em\s+seguida|tambem|ja)\s+)?(?:toque|toca|tocar|confirme|confirma|confirmar|arraste|arrasta|envia|enviar|mande|manda|apaga|fecha|salva|compra|paga|exclui)\b)"  # ordem somada depois da aula
     r"(?:clique|clica|clicar|aperte|aperta|apertar|pressione|pressiona|pressionar|selecione|seleciona|selecionar)\s+"
     r"(?:em|no|na|nos|nas|sobre)\s+(?:(?:o|a|cada|um|uma)\s+)?"
     r"(?:grafico|figura|imagem|tabela|diagrama|mapa|esquema|linha\s+do\s+tempo|ilustracao|infografico)s?\b.*"

@@ -11,10 +11,38 @@ $nova = $false
 $trava = New-Object Threading.Mutex($true, 'Local\quantum-senha-guardiao', [ref]$nova)
 if (-not $nova) { exit 1 }
 
-$pedido = 'Senha do guardião do QUANTUM. Ela não fica guardada.'
+
+# O Windows PowerShell prende a caixa da senha à janela principal deste programa. Como ele nasce sem nenhuma, a procura sobe
+# até a do Explorer, que fica encoberta, e a caixa nascia encoberta junto: visível só no Alt+Tab. Uma janela nossa, visível,
+# passa a ser a dona da caixa. Ela não pede nem recebe nada. Se falhar, a caixa abre como antes.
+function New-JanelaDona {
+    try {
+        Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+        $janela = New-Object Windows.Forms.Form
+        $janela.Text = 'QUANTUM - senha do guardião'
+        $janela.StartPosition = 'CenterScreen'
+        $janela.ClientSize = New-Object Drawing.Size(420, 80)
+        $janela.FormBorderStyle = 'FixedSingle'
+        $janela.ControlBox = $false
+        $janela.TopMost = $true
+        $texto = New-Object Windows.Forms.Label
+        $texto.Text = 'Digite a senha na caixa do Windows.'
+        $texto.Dock = 'Fill'
+        $texto.TextAlign = 'MiddleCenter'
+        $janela.Controls.Add($texto)
+        $janela.Show()
+        $janela.Activate()
+        [Windows.Forms.Application]::DoEvents()
+        return $janela
+    } catch { return $null }
+}
+
+$pedido = 'Senha do guardião do QUANTUM. Antes de digitar, confira se o cursor está nesta caixa. Ela não fica guardada.'
 for ($vez = 1; $vez -le 3; $vez++) {
     $c = $null
+    $janela = New-JanelaDona
     try { $c = Get-Credential -UserName 'quantum-exec' -Message $pedido } catch { $c = $null }
+    if ($janela) { try { $janela.Close() } catch { } }
     if ($null -eq $c) {
         Show-Aviso 'O guardião não foi aberto. Sem ele, nada pode ser autorizado. Para tentar de novo, clique no ícone do QUANTUM.'
         exit 1

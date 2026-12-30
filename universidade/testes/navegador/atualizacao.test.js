@@ -9,7 +9,7 @@ const path = require('node:path');
 const http = require('node:http');
 const crypto = require('node:crypto');
 const { chromium } = require('playwright');
-const { RAIZ } = require('./apoio');
+const { RAIZ, FICTICIOS, MARCAS } = require('./apoio');
 
 const sha = x => crypto.createHash('sha256').update(x).digest('hex');
 const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png' };
@@ -63,16 +63,24 @@ async function pediu(p, site, antes, inicio) {
 
 test('versão nova: abre na antiga inteira e se troca sozinha pela nova inteira, também sem internet depois', () => com(async ({ p, site }) => {
   assert.deepEqual(await versao(p), [1, 1]);
-  await p.evaluate(() => { localStorage.setItem('ficticio', 'fica'); return Promise.all([caches.open('outro-site'), caches.open('universidade-antiga')]); });
+  await p.evaluate(estado => {
+    for (const [chave, valor] of Object.entries(estado)) localStorage.setItem(chave, JSON.stringify(valor));
+    return Promise.all([caches.open('outro-site'), caches.open('universidade-antiga')]);
+  }, FICTICIOS);
   site.arq = publicacao(2);
   await p.reload();
   await chegou(p, 2);
   const nomes = await p.evaluate(() => caches.keys());
   assert.equal(nomes.filter(n => n.startsWith('universidade-')).length, 1); assert.ok(nomes.includes('outro-site'));
-  assert.equal(await p.evaluate(() => localStorage.getItem('ficticio')), 'fica');
+  const conferir = async () => {
+    const reg = await p.evaluate(chaves => Object.fromEntries(chaves.map(chave => [chave, JSON.parse(localStorage.getItem(chave))])), Object.keys(FICTICIOS));
+    Object.entries(MARCAS).forEach(([chave, marca]) => assert.ok(marca(reg[chave]), chave));
+  };
+  await conferir();
   site.fora = true;
   await p.reload();
   assert.deepEqual(await versao(p), [2, 2]);
+  await conferir();
   assert.equal(await p.locator('#areas').isVisible(), true);
 }));
 

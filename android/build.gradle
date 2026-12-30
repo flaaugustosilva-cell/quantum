@@ -10,8 +10,8 @@ android {
         applicationId 'br.quantum.assistente'
         minSdk 29
         targetSdk 35
-        versionCode 30
-        versionName '0.30'
+        versionCode 31
+        versionName '0.31'
         // Celular do Flavio: 64 bits. As outras versões do motor só fariam o instalador crescer.
         ndk { abiFilters 'arm64-v8a' }
     }

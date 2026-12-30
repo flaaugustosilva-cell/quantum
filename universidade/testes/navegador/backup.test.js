@@ -32,7 +32,6 @@ const armazenado = p => p.evaluate(() => Object.fromEntries(Object.keys(localSto
 const arquivo = (nome, conteudo) => { const f = path.join(TMP, nome); fs.writeFileSync(f, conteudo); return f; };
 const abrirCopia = p => p.evaluate(() => { const d = document.querySelector('.up-copia-conta'); if (d && !d.open) d.open = true; });
 async function escolher(p, seletor, caminho) {
-  await abrirCopia(p);
   const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click(seletor)]);
   await fc.setFiles(caminho);
 }
@@ -57,7 +56,7 @@ test('ciclo completo pela tela: salvar backup, restaurar num aparelho vazio, tod
   await a.ctx.close();
 
   const v = await abrir({});
-  await escolher(v.p, '[data-es="restaurar"]', caminho);
+  await escolher(v.p, 'button:text-is("Recuperar progresso de uma cópia")', caminho);
   await v.p.waitForSelector('[data-upb="previa"] .upb-area', { state: 'attached' });
   assert.equal(await v.p.locator('.upb-area').count(), CHAVES.length); // o app recém-aberto já grava padrões em algumas áreas
   await confirmarERecarregar(v.p);

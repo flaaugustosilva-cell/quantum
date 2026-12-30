@@ -671,7 +671,9 @@
       if (b.dataset.upb === 'cancelar') fechar();
       else if (b.dataset.upb === 'baixar-atual') exportar();
       else if (b.dataset.upb === 'confirmar') {
-        const r = aplicar(planejar(analise, modo)); // recalculado agora, sobre o estado atual do aparelho
+        const plano = planejar(analise, modo); // recalculado sobre o estado atual do aparelho
+        if (!plano.mudancas) { desenhar(); return; }
+        const r = aplicar(plano);
         if (r.ok) {
           // As áreas abertas têm os dados antigos na memória: nada mais é gravado nesta sessão e o app recarrega.
           if (N && N.congelar) N.congelar();
@@ -704,6 +706,7 @@
   function escolherArquivo() {
     const d = g.document, inp = d.createElement('input');
     inp.type = 'file'; inp.accept = 'application/json,.json'; inp.style.display = 'none';
+    inp.oncancel = () => inp.remove();
     inp.onchange = () => { const f = inp.files && inp.files[0]; inp.remove(); if (f) f.text().then(restaurarTexto, () => mostrarErros(['Não foi possível ler o arquivo.'])); };
     d.body.appendChild(inp); inp.click();
   }

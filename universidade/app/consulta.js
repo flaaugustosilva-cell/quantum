@@ -893,20 +893,37 @@
     get('#avisoPC').hidden = !disponivel;
   };
   atualizarParaPC();
+  // Sem recibo, a ponte pode já ter enfileirado o pedido. Nesta página, o mesmo texto não é reenviado.
+  const semReciboPC = new Set();
+  const conferirNoPC = () => mostrar('Não recebi a confirmação. O pedido pode ter chegado. No PC, confira com "fila" antes de tentar de novo.', 'aviso');
   get('#paraPC').onclick = async () => {
     const texto = campo.value.trim().replace(/\s+/g, ' ');
-    if (!texto) return mostrar('Escreva o pedido para o PC no campo (ex.: criar nota resumo_u03) e toque no botão do computador.', 'aviso');
+    if (!texto) return mostrar('Escreva o pedido para o PC no campo e toque no botão do computador.', 'aviso');
     if (texto.length > 400) return mostrar('O pedido para o PC aceita até 400 letras. Encurte e toque no botão do computador de novo.', 'aviso');
     if (!contaAtiva()) return mostrar('Para mandar pedidos ao PC, entre na Conta QUANTUM (fim da Trilha) neste aparelho.', 'aviso');
+    if (semReciboPC.has(texto)) return conferirNoPC();
+    if (navigator.onLine === false) return mostrar('Sem conexão. Quando voltar, toque de novo para enviar.', 'aviso');
+    if (!window.confirm('Deixar este pedido na fila do PC? Você ainda precisa confirmá-lo no PC.')) return mostrar('Cancelado. Nada foi enviado.');
     get('#paraPC').disabled = true;
     try {
-      const bloco = await window.UPConta.pedidoCifrado(texto.slice(0, 400));
+      const bloco = await window.UPConta.pedidoCifrado(texto);
       if (!bloco) return mostrar('A chave da conta sumiu deste aparelho. Entre na conta de novo.', 'aviso');
+      semReciboPC.add(texto);
       const r = await window.UPPonte.fila(bloco);
-      if (r.status === 200) { campo.value = ''; mostrar('Enviado ao PC: “' + texto.slice(0, 400) + '”. No QUANTUM do PC, digite "fila": nada é feito sem o seu sim lá.'); }
-      else mostrar((r.dados && typeof r.dados.mensagem === 'string' ? r.dados.mensagem.slice(0, 200) : 'A ponte não aceitou o pedido.') + ' Se a ponte for antiga, faça o Deploy do worker novo.', 'aviso');
-    } catch (e) { mostrar('Não consegui falar com a ponte. Tente de novo.', 'aviso'); }
-    finally { get('#paraPC').disabled = false; }
+      if (r.status === 200 && typeof r.dados?.id === 'string') {
+        semReciboPC.delete(texto);
+        if (campo.value.trim().replace(/\s+/g, ' ') === texto) campo.value = '';
+        mostrar('Enviado ao PC. No QUANTUM do PC, digite "fila" para ler e decidir.');
+      } else if ([400, 401, 403, 404, 413, 429].includes(r.status) && typeof r.dados?.erro === 'string') {
+        semReciboPC.delete(texto);
+        mostrar(typeof r.dados.mensagem === 'string' ? r.dados.mensagem.slice(0, 200) : 'A ponte recusou o pedido.', 'aviso');
+      } else conferirNoPC();
+    } catch (e) {
+      if (semReciboPC.has(texto)) conferirNoPC();
+      else mostrar('Não consegui preparar o pedido. Tente de novo.', 'aviso');
+    } finally {
+      get('#paraPC').disabled = false;
+    }
   };
   // P8b (20/12/2026, decisão do Flavio): falar a pergunta. Aviso no primeiro uso; o texto só vai ao campo,
   // nunca é enviado sozinho. Sem reconhecimento de fala no navegador, o botão não aparece.

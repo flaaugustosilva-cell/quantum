@@ -7,6 +7,7 @@ nada. Afrouxar um filtro daqui é ampliar o que sai do computador.
 
 import json
 
+import memoria_contextual
 from ai_engine import PROVEDOR_LOCAL, eh_provedor_nuvem
 from memory import (
     eh_conhecimento_verificado,
@@ -53,9 +54,12 @@ def _formatar_mensagem_contexto(papel, conteudo):
 
 
 class ContextoEncurtado(str):
-    """Contexto em que `mensagens` antigas foram cortadas. Só o texto enviado muda, nunca a memória guardada."""
+    """Contexto com algo a avisar: `mensagens` antigas cortadas ou `lembradas` frases antigas incluídas.
+
+    Só o texto enviado muda, nunca a memória guardada."""
 
     mensagens = 0
+    lembradas = 0  # memória contextual (rodada 014), só no modo local
     pergunta_longa = False  # mesmo depois do corte passa do que o modelo local costuma ler
 
 
@@ -136,6 +140,23 @@ def preparar_contexto(texto_usuario, fatos, memoria, provedor=None):
 
     partes = [(_papel_no_contexto(msg), msg["content"]) for msg in mensagens_recentes]
     antigas = "".join(_formatar_mensagem_contexto(*parte) for parte in partes)
+    # Memória contextual: frases antigas do próprio usuário, só no modo local. Entram como registro da
+    # conversa (dado), nunca como regra: ver `papeis_conversa`.
+    lembradas = []
+    if provedor == PROVEDOR_LOCAL:
+        lembradas = memoria_contextual.selecionar(texto_usuario, historico)
+    if lembradas:
+        aviso = "\n".join(
+            ["Frases que o usuário disse antes (não é fato conferido; use só se ajudar; se houver conflito, "
+             "vale a mais recente):"] + [json.dumps(frase, ensure_ascii=False) for frase in lembradas]
+        )
+        bloco = _formatar_mensagem_contexto("Sistema", aviso)
+        # Se a lembrança faz a conversa passar do limite dos papéis (ou do corte), fica de fora.
+        if len(contexto) + len(antigas) + len(bloco) + len(final) > LIMITE_CARACTERES:
+            lembradas = []
+        else:
+            partes.insert(0, ("Sistema", aviso))
+            antigas = "".join(_formatar_mensagem_contexto(*parte) for parte in partes)
     antigas = antigas or "- Nenhuma mensagem anterior.\n"
     if provedor == PROVEDOR_LOCAL and len(contexto) + len(antigas) + len(final) > INICIO_DO_CORTE:
         quantas = 0
@@ -147,4 +168,8 @@ def preparar_contexto(texto_usuario, fatos, memoria, provedor=None):
         encurtado.pergunta_longa = len(encurtado) > INICIO_DO_CORTE
         return encurtado
 
+    if lembradas:
+        com_memoria = ContextoEncurtado(contexto + antigas + final)
+        com_memoria.lembradas = len(lembradas)
+        return com_memoria
     return contexto + antigas + final

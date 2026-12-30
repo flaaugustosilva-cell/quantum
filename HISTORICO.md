@@ -1,4 +1,10 @@
+## 29/12/2026 · 014 · Claude
+
+- **QUANTUM 1.10 (só no ramo)** · Memória contextual no modo local, caixa da senha do guardião à frente (falta testar no PC) e frase de aula com ordem somada recusada. Previsto 60–80% e 50–75%.
+
 ## 29/12/2026 · 012 · Claude
+
+- **29/12/2026 · Rodada 013, Codex — Universidade 1.8 e Android 0.31.** Recuperação na Trilha, aviso de atualização e áudio por origem. Previsão 75–90% para atualização e progresso, código e build entregues, aparelho pendente. [Relatório](docs/rodadas/013-codex/RELATORIO.md).
 
 - **QUANTUM 1.9 (só no ramo)** · Chamado "Quantum" só fala o que o núcleo declara público (A12.1); frase de aula não vira comando de tela (A12.2); "Pronto" só com a escuta aberta; aviso "Só na tela". Previsto 80–90%: feito, com um vazamento menor achado pela revisão Opus e corrigido. Com o sim do Flavio: barra de título na cor do tema (exceção fechada de `ctypes`) e condições para publicar e instalar. [Relatório](docs/rodadas/012-claude/RELATORIO.md).
 

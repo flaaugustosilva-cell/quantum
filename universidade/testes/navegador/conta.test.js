@@ -14,12 +14,12 @@ const WORKER = path.join(__dirname, '..', '..', '..', 'ponte', 'worker.js');
 const PONTE = 'https://ponte-q.exemplo.invalid';
 const CHAVES = Object.keys(FICTICIOS);
 
-async function aparelho(nav, srv, env, w, inicial) {
+async function aparelho(nav, srv, env, w, inicial, dialogo = d => d.dismiss()) {
   const ctx = await nav.newContext({ viewport: { width: 390, height: 900 } });
   const p = await ctx.newPage();
   const erros = [], externos = [];
   p.on('pageerror', e => erros.push(e.message));
-  p.on('dialog', d => d.dismiss());
+  p.on('dialog', dialogo);
   await p.addInitScript(ini => {
     if (sessionStorage.getItem('iniciado')) return;
     sessionStorage.setItem('iniciado', '1'); localStorage.clear();
@@ -125,7 +125,14 @@ test('P11: com a conta, o 💻 deixa um pedido cifrado na fila do PC; sem conta,
   const env = { PONTE_LIGADA: 'sim', ORIGENS: srv.url.replace(/\/$/, ''), TOKENS_SHA256: '', LIMITE_POR_MINUTO: '100',
     COFRE: { get: async k => kv.get(k) ?? null, put: async (k, v) => { kv.set(k, v); } } };
   try {
-    const cel = await aparelho(nav, srv, env, w, FICTICIOS);
+    let confirmar = false;
+    let perderRecibo = false;
+    const ponte = { async atender(req, ambiente) {
+      const resultado = await w.atender(req, ambiente);
+      if (perderRecibo && req.method === 'POST' && new URL(req.url).pathname === '/v1/fila') throw Error('recibo perdido');
+      return resultado;
+    } };
+    const cel = await aparelho(nav, srv, env, ponte, FICTICIOS, d => confirmar ? d.accept() : d.dismiss());
     env.TOKENS_SHA256 = cel.impressao;
     const q = cel.p.locator('#up-q');
     // Sem conta: o botão fica escondido.
@@ -145,12 +152,26 @@ test('P11: com a conta, o 💻 deixa um pedido cifrado na fila do PC; sem conta,
     assert.match(await q.locator('#log').innerText(), /Escreva o pedido para o PC/);
     await q.locator('#campo').fill('criar nota resumo_u03');
     await q.locator('#paraPC').click();
+    await q.locator('#log >> text=Cancelado').waitFor();
+    assert.equal(kv.has('fila/v1'), false);
+    confirmar = true;
+    await q.locator('#paraPC').click();
     await q.locator('#log >> text=Enviado ao PC').waitFor();
     const fila = JSON.parse(kv.get('fila/v1'));
     assert.equal(fila.length, 1);
     assert.ok(!kv.get('fila/v1').includes('resumo_u03'), 'a ponte não vê o pedido em claro');
     const claro = await cel.p.evaluate(async ([b, c]) => window.UPConta.decifrar(b, await window.UPConta.derivarChave(c)), [fila[0].dados, codigo]);
     assert.equal(JSON.parse(claro).pedido, 'criar nota resumo_u03');
+    await q.locator('#campo').fill('Clique no gráfico para interpretar os dados');
+    perderRecibo = true;
+    await q.locator('#paraPC').click();
+    await q.locator('#log >> text=Não recebi a confirmação').waitFor();
+    assert.equal(JSON.parse(kv.get('fila/v1')).length, 2);
+    perderRecibo = false;
+    await cel.p.evaluate(() => window.dispatchEvent(new Event('online')));
+    await q.locator('#paraPC').click();
+    assert.equal(await q.locator('#campo').inputValue(), 'Clique no gráfico para interpretar os dados');
+    assert.equal(JSON.parse(kv.get('fila/v1')).length, 2);
     assert.deepEqual(cel.erros, []); assert.deepEqual(cel.externos, []);
     await cel.ctx.close();
   } finally { await nav.close(); await srv.fechar(); }

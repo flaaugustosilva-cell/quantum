@@ -127,7 +127,7 @@ public final class Mao extends AccessibilityService {
     /** Com umaVez, ele autorizou o pedido inteiro no cartão que mostrou todos os passos. */
     static boolean comecar(String pacote, String nome, List<Mexer.Passo> passos, boolean umaVez) {
         Mao m = ligada;
-        if (m == null || Atualizador.instalando || passos.isEmpty() || !Mexer.liberado(m, pacote) || Mexer.motivoDoApp(m, pacote, nome) != null || Mexer.motivoDosPassos(passos) != null) return false;
+        if (m == null || Atualizador.emInstalacao() || passos.isEmpty() || !Mexer.liberado(m, pacote) || Mexer.motivoDoApp(m, pacote, nome) != null || Mexer.motivoDosPassos(passos) != null) return false;
         m.largar();
         recado = null;
         m.pacote = pacote;

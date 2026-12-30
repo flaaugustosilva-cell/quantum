@@ -7,7 +7,7 @@ QUANTUM **1.10**, ramo `claude/rodada-014`, árvore `Q014`, sobre `8de8e13` (`co
 ## O que mudou
 
 - **Memória contextual** (`memoria_contextual.py`, governado). No modo local, o contexto ganha até 2 preferências sobre o jeito de responder e até 2 frases do mesmo assunto, ditas pelo próprio Flavio antes das 8 mensagens recentes. Sem evidência, nada entra. Ficam fora dado pessoal, senha, ordem, pergunta, prazo ("amanhã") e texto longo. Entra como registro da conversa, nunca como regra. Nuvem, voz em chamado e gravações não mudam. A tela avisa "↪ Lembrei …". Não cria nem apaga fato ou preferência (tarefa 13 segue parada).
-- **Caixa da senha do guardião** (`ferramentas/abrir-guardiao.ps1`). Só aparecia no Alt+Tab. Causa medida no PC com a caixa do Flavio aberta: o Windows PowerShell 5.1 a prendeu à janela principal do Explorer (o script não tem janela própria), que está encoberta; a caixa nasce encoberta junto. Reproduzido com janela de teste fora da tela. O script agora mostra uma janela própria antes de pedir a senha. **Falta o teste dele com a caixa real.** A primeira tentativa (trazer a caixa para cima por `user32`) não resolveria e foi retirada.
+- **Caixa da senha do guardião** (`ferramentas/abrir-guardiao.ps1`). Só aparecia no Alt+Tab. Causa medida no PC com a caixa do Flavio aberta: o Windows PowerShell 5.1 a prendeu à janela principal do Explorer (o script não tem janela própria), que está encoberta; a caixa nasce encoberta junto. Reproduzido com janela de teste fora da tela. O script agora mostra uma janela própria antes de pedir a senha. **O Flavio testou a caixa real pelo script da `Q014` em 29/12 e ela apareceu na tela.** O atalho só muda depois de juntar e atualizar o guardião. A primeira tentativa (trazer a caixa para cima por `user32`) não resolveria e foi retirada.
 - **Frase mista** (`pedido_comum.py`): "Clique no gráfico para interpretar os dados e toque em Enviar" deixa de passar como aula.
 
 ## Comparação com dados fictícios
@@ -54,7 +54,7 @@ Sem crítico. A1, M2, M5 e B1 tratavam do ajudante, retirado depois do teste no 
 
 ## Pendências
 
-Teste da caixa; frase do verificador (arquivos governados e manifesto); PR 58; teste da 1.9; medir a qualidade com a memória contextual; 015 auditar os apps. Ramo só no PC, sem push, PR, instalação ou publicação.
+Frase do verificador (arquivos governados e manifesto); PR 58; teste da 1.9; medir a qualidade com a memória contextual; 015 auditar os apps. Ramo só no PC, sem push, PR, instalação ou publicação.
 
 ## Plano 7.0
 

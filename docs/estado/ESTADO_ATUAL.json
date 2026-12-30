@@ -176,7 +176,7 @@
   "Nenhuma ferramenta nova que altere o sistema antes de corrigir M1 a M8 e decidir o A1 da auditoria de marco nº 2",
   "Desde 28/12/2026: um agente por vez; Claude só o QUANTUM no PC, Codex só Universidade e apps, Gemini a TEIA."
  ],
- "proxima_acao": "Codex 015. Do Flavio: testar a caixa da senha e a 1.9, e digitar a frase para juntar.",
+ "proxima_acao": "Codex 015. Do Flavio: testar a 1.9 e digitar a frase para juntar (a caixa da senha passou no teste).",
  "rodada": {
   "numero": 14,
   "autor": "Claude",

@@ -7,7 +7,7 @@ QUANTUM **1.10**, ramo `claude/rodada-014`, árvore `Q014`, sobre `8de8e13` (`co
 ## O que mudou
 
 - **Memória contextual** (`memoria_contextual.py`, governado). No modo local, o contexto ganha até 2 preferências sobre o jeito de responder e até 2 frases do mesmo assunto, ditas pelo próprio Flavio antes das 8 mensagens recentes. Sem evidência, nada entra. Ficam fora dado pessoal, senha, ordem, pergunta, prazo ("amanhã") e texto longo. Entra como registro da conversa, nunca como regra. Nuvem, voz em chamado e gravações não mudam. A tela avisa "↪ Lembrei …". Não cria nem apaga fato ou preferência (tarefa 13 segue parada).
-- **Caixa da senha do guardião** (`ferramentas/abrir-guardiao.ps1`). Relato do Flavio: só aparecia no Alt+Tab. Causa provável: o atalho abre minimizado e o Windows não deixa a caixa passar à frente. Um ajudante põe por cima só a caixa recém-aberta. **Não testado com a caixa real.**
+- **Caixa da senha do guardião** (`ferramentas/abrir-guardiao.ps1`). Só aparecia no Alt+Tab. Causa medida no PC com a caixa do Flavio aberta: o Windows PowerShell 5.1 a prendeu à janela principal do Explorer (o script não tem janela própria), que está encoberta; a caixa nasce encoberta junto. Reproduzido com janela de teste fora da tela. O script agora mostra uma janela própria antes de pedir a senha. **Falta o teste dele com a caixa real.** A primeira tentativa (trazer a caixa para cima por `user32`) não resolveria e foi retirada.
 - **Frase mista** (`pedido_comum.py`): "Clique no gráfico para interpretar os dados e toque em Enviar" deixa de passar como aula.
 
 ## Comparação com dados fictícios
@@ -39,7 +39,7 @@ Deduplicação da fila entre abas ou após recarregar depende da ponte e da fila
 
 ## Revisão independente (Opus)
 
-Sem crítico. A1 (alto se confirmado, o ajudante procurar a classe errada): agora procura a caixa nova e a clássica; **segue aberto até o teste no PC**. M1 foco: aviso no texto da caixa. M2 outra janela: ignora as já abertas. M3 senha na memória: filtro R8. M4 limite dos papéis: a lembrança fica de fora perto do limite. M5: teste do ajudante. B1 a B4: corrigidos, salvo formas como "e marca"/"e marque", deixadas fora para não recusar aulas. Não houve segunda revisão.
+Sem crítico. A1, M2, M5 e B1 tratavam do ajudante, retirado depois do teste no PC (a troca por uma janela própria não passou por revisão). M1 foco: aviso no texto da caixa. M3 senha na memória: filtro R8. M4 limite dos papéis: a lembrança fica de fora perto do limite. B2 a B4: corrigidos, salvo formas como "e marca"/"e marque", deixadas fora para não recusar aulas. Não houve segunda revisão.
 
 ## Testes
 
@@ -47,7 +47,7 @@ Sem crítico. A1 (alto se confirmado, o ajudante procurar a classe errada): agor
 
 ## Como testar e voltar
 
-1. Caixa da senha (sem administrador): feche o guardião e rode, numa janela minimizada, o script da `Q014`. A caixa deve aparecer na frente. O guardião que abre é o instalado.
+1. Caixa da senha (sem administrador): feche qualquer caixa de senha e o guardião, e rode o script da `Q014` sem janela. A caixa deve aparecer sobre a janela "QUANTUM - senha do guardião". O guardião que abre é o instalado.
 2. Para valer no atalho: rodar `ferramentas\preparar-conta-guardiao.ps1` como administrador, depois de juntar.
 3. 1.9 instalada: teste da janela e da voz continua **pendente**.
 4. Voltar: usar `8de8e13`; a memória gravada não muda de formato.

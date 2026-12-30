@@ -124,14 +124,13 @@ class TestLimite(unittest.TestCase):
 
 
 class TestCaixaDaSenha(unittest.TestCase):
-    def test_o_ajudante_so_muda_a_caixa_de_lugar(self):
+    """A caixa da senha precisa de uma janela nossa como dona; sem isso ela herda a janela encoberta do Explorer."""
+
+    def test_a_janela_dona_abre_antes_da_caixa_e_nao_recebe_senha(self):
         fonte = (Path(__file__).resolve().parents[1] / "ferramentas" / "abrir-guardiao.ps1").read_text(encoding="utf-8-sig")
-        chamada = fonte.index("$ajudante = Start-CaixaNaFrente")
-        self.assertLess(chamada, fonte.index("Get-Credential -UserName"))
-        self.assertEqual(sorted(re.findall(r"static extern \S+ (\w+)\(", fonte)),
-                         ["FindWindowExW", "GetWindowThreadProcessId", "IsWindowVisible", "SetForegroundWindow",
-                          "SetWindowPos"])
-        for proibido in ("SendMessage", "PostMessage", "SendInput", "SendKeys", "keybd_event", "GetWindowText"):
+        self.assertLess(fonte.index("$janela = New-JanelaDona"), fonte.index("Get-Credential -UserName"))
+        self.assertIn("$janela.Show()", fonte)
+        for proibido in ("TextBox", "PasswordChar", "DllImport", "SendKeys"):
             self.assertNotIn(proibido, fonte)
 
 

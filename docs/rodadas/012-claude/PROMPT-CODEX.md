@@ -5,8 +5,7 @@ privacidade e migração do progresso. Revisão independente só de leitura no q
 
 Leia este arquivo inteiro antes de editar. Repositório **flaaugustosilva-cell/quantum**. A rodada 012 está no ramo
 **claude/rodada-012** (árvore `Q012fim` no PC), sobre `codex/plano-7-independencia` (`6968717`), PR #56 → #55 → #54.
-Confira se o ramo já foi enviado: o repositório estava público e nada foi publicado. Se não houver PR, leia o ramo
-local. Comece conferindo o estado, a ponta do ramo, a visibilidade, os PRs e o CI. Leia AGENTS.md, CLAUDE.md,
+O repositório segue público por decisão do Flavio (29/12), e o ramo foi enviado. Comece conferindo o estado, a ponta do ramo, a visibilidade, os PRs e o CI. Leia AGENTS.md, CLAUDE.md,
 PROJETO.md, BACKLOG.md, docs/regras/rodadas.md, docs/evolucao.md, docs/estado/ e
 [o relatório da 012](RELATORIO.md). Crie `codex/rodada-013` em árvore própria a partir da ponta conferida.
 
@@ -34,8 +33,7 @@ registre os níveis como não medidos. Responda às seis perguntas do plano com 
 
 ## Pendências do Flavio
 
-Repositório privado; frase do verificador para
-integrar. Em 29/12 o Flavio confirmou publicar e instalar versões prontas sem nova pergunta, **desde que não haja achado
+Frase do verificador para integrar. Em 29/12 o Flavio confirmou publicar e instalar versões prontas sem nova pergunta, **desde que não haja achado
 crítico ou alto em aberto**, revogável por “volte a pedir autorização” (`docs/evolucao.md`). A 1.9 não está instalada: a voz por chamada da 1.8 instalada continua com o risco.
 
 ## Limites e passagem

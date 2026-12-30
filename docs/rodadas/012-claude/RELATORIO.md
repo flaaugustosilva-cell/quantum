@@ -4,7 +4,7 @@
 esforço efetivo não pôde ser conferido no chat. Revisão independente: Claude Opus, esforço alto, só leitura.
 **Versão:** QUANTUM 1.9 (era 1.8). Universidade 1.7, Android 0.30 e TEIA 1.0 sem mudança.
 **Base:** `codex/plano-7-independencia` em `6968717`, mais o refinamento que o Codex deixou sem commit no Q011,
-copiado sem alteração no commit `6c27781`. **Ramo:** `claude/rodada-012`, só neste PC.
+copiado sem alteração no commit `6c27781`. **Ramo:** `claude/rodada-012`.
 **Depende de:** PR #56 → #55 → #54.
 
 ## Resultado
@@ -142,9 +142,11 @@ mais forte. **Abertos (médios, anteriores a esta mudança, valem para toda a au
 outro módulo, como `barra_janela.ctypes`; (M2) uma linha de codificação no topo do arquivo engana a comparação
 exata. Os dois pedem tarefa própria. Não conferido no PC: piscada ao abrir com `--sempre`.
 
-## Decisão sua
+## Repositório público
 
-**Repositório:** está público. Volte-o a privado; só então envio o ramo e abro o PR.
+Em 29/12 o Flavio decidiu manter o repositório público e seguir o desenvolvimento. O ramo foi conferido antes do
+envio: sem chaves, e-mail pessoal ou dados reais; imagens só com dados fictícios. A 1.8 instalada ainda tem o risco
+da voz em chamada, e este relatório o descreve publicamente.
 
 ## Como testar e voltar atrás
 
@@ -157,6 +159,5 @@ Conferidor no Windows, commit `2da02a6`, Python 3.14.8, em cópia própria do ra
 TEIA 506 (6 pulados) e ponte 82 (1 pulado), sem falhas. Build, espelho, vazamento (sem `-Publico`) e auditoria R1–R5
 passaram. Depois dele, só este relatório mudou.
 
-**Não rodou:** os testes do App (exigem baixar dependências, e `universidade/` não mudou). **Sem CI:** o ramo não foi
-enviado. Em uma execução anterior, `test_na_menor_janela_nada_importante_some` falhou uma vez, com outra sessão usando
+**Não rodou:** os testes do App (exigem baixar dependências, e `universidade/` não mudou). O CI roda depois do envio e é conferido no PR. Em uma execução anterior, `test_na_menor_janela_nada_importante_some` falhou uma vez, com outra sessão usando
 o PC; passou 3 de 3 isolado, antes e depois da barra.

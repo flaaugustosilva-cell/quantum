@@ -25,7 +25,15 @@ Não foi medido se a resposta do modelo melhora: exige modelo real.
 
 ## Auditoria das atualizações (013)
 
-`ed63887..5051954`. O relatório da 013 declara pendentes Playwright e os testes Android; não os rodei. Na frente PC, o achado médio da frase mista foi reproduzido e corrigido. Para os apps, sem achado novo: não li o código Android/Universidade linha a linha, então isso **não** vale como auditoria deles. Fica para a 015. Deduplicação da fila entre abas ou após recarregar depende da ponte e da fila compartilhadas: decisão do Flavio.
+`ed63887..5051954`. O relatório da 013 declara pendentes Playwright e os testes Android; não os rodei. Na frente PC, o achado médio da frase mista foi reproduzido e corrigido. Li o diff do código Android (`android/codigo`) e do app (`universidade/app`); não revisei os testes novos linha a linha. Unitários Node: 101/101. Android e Playwright não executados. Nenhum crítico ou alto.
+
+| Gravidade | Achado | Como reproduzir, impacto e correção |
+|---|---|---|
+| Baixa | `universidade/app/consulta.js`: respostas 503 (ponte desligada, cofre sem configuração, fila não respondeu) e 405 são dadas pela ponte antes de gravar, mas caem em "pode ter chegado" (`ponte/worker.js`, rota `fila`). | Com a ponte desligada, tocar no botão do computador e tocar de novo: o mesmo texto fica bloqueado até recarregar, com aviso enganoso. Tratar esses códigos de `erro` como recusa. |
+| Baixa (já citada na 013) | `Atualizador.recebeu`: depois de o processo fechar, uma falha do instalador não é anotada. | A mesma versão pode ser oferecida de novo. Anotar a falha da sessão do próprio pacote. |
+| Observação | `TelaAssistente`: o modo "chamado" só termina com toque em Falar, botão ou texto digitado; um atalho aberto depois segue mudo. | Erra para o lado da privacidade. Conferir no aparelho. |
+
+Deduplicação da fila entre abas ou após recarregar depende da ponte e da fila compartilhadas: decisão do Flavio.
 
 **PR 58:** ponta `680ea84`, rascunho, CI verde nos dois trabalhos, base ainda `claude/rodada-012`. Falta o verificador com a frase do Flavio. Não mexi.
 

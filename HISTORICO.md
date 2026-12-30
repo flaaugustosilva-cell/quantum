@@ -1,3 +1,7 @@
+## 29/12/2026 · 014 · Claude
+
+- **QUANTUM 1.10 (só no ramo)** · Memória contextual no modo local, caixa da senha do guardião à frente (falta testar no PC) e frase de aula com ordem somada recusada. Previsto 60–80% e 50–75%.
+
 ## 29/12/2026 · 012 · Claude
 
 - **29/12/2026 · Rodada 013, Codex — Universidade 1.8 e Android 0.31.** Recuperação na Trilha, aviso de atualização e áudio por origem. Previsão 75–90% para atualização e progresso, código e build entregues, aparelho pendente. [Relatório](docs/rodadas/013-codex/RELATORIO.md).

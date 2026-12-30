@@ -3,14 +3,14 @@
  "projeto": "QUANTUM (repositório único: QUANTUM, TEIA e App)",
  "atualizado_em": "2026-12-29",
  "substitui": "012 local em ed63887. PR 57 com CI verde na ponta remota 85163b8.",
- "tarefa": "rodada-013",
+ "tarefa": "rodada-014",
  "codigo_avaliado": {
-  "ramo": "claude/rodada-012",
-  "commit": "ed63887f232351a24870f30cccb542dc2585d946"
+  "ramo": "codex/rodada-013",
+  "commit": "8de8e13bd72edfe511f36357dda268b77b87181b"
  },
  "main": {
-  "commit": "431d050fecb0a47a756185f2d3661cecf08f1923",
-  "ci": "PR 35 integrado com [skip ci]. Não presumir CI verde."
+  "commit": "bf7e5a723cf3872bb649bfda434b1364e9afeb6a",
+  "ci": "CI 515 da main passou (conferido na passagem da 013)."
  },
  "unificacao": {
   "estado": "QUANTUM, TEIA e Universidade estão na main. A base contém d4aca58 e c779124.",
@@ -19,7 +19,7 @@
  "componentes": {
   "quantum": {
    "pasta": ".",
-   "versao": "1.9"
+   "versao": "1.10"
   },
   "teia": {
    "pasta": "teia/",
@@ -176,12 +176,12 @@
   "Nenhuma ferramenta nova que altere o sistema antes de corrigir M1 a M8 e decidir o A1 da auditoria de marco nº 2",
   "Desde 28/12/2026: um agente por vez; Claude só o QUANTUM no PC, Codex só Universidade e apps, Gemini a TEIA."
  ],
- "proxima_acao": "Claude 014, memória contextual e preferências. Do Flavio: repositório privado, verificador e avaliação da instalação.",
+ "proxima_acao": "Codex 015. Do Flavio: testar a caixa da senha e a 1.9, e digitar a frase para juntar.",
  "rodada": {
-  "numero": 13,
-  "autor": "Codex",
-  "proximo": "Claude",
-  "relatorio": "docs/rodadas/013-codex/RELATORIO.md",
-  "prompt": "docs/rodadas/013-codex/PROMPT-CLAUDE.md"
+  "numero": 14,
+  "autor": "Claude",
+  "proximo": "Codex",
+  "relatorio": "docs/rodadas/014-claude/RELATORIO.md",
+  "prompt": "docs/rodadas/014-claude/PROMPT-CODEX.md"
  }
 }

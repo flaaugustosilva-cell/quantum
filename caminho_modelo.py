@@ -494,6 +494,10 @@ def _avisar_se_encurtou(contexto):
             f"ℹ️ Conversa longa: encurtei {quais} só no que o modelo local lê agora. "
             "Não cortei a sua pergunta, e a memória não mudou.\n"
         )
+    lembradas = getattr(contexto, "lembradas", 0)
+    if lembradas:
+        quais = "1 frase sua" if lembradas == 1 else f"{lembradas} frases suas"
+        escrever(f"↪ Lembrei {quais} de antes (só no modelo local; nada foi gravado).\n")
     if getattr(contexto, "pergunta_longa", False):
         escrever("ℹ️ Sua pergunta é muito longa: o modelo local pode não ler tudo. Se puder, divida em partes.\n")
     return contexto

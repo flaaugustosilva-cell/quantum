@@ -2,6 +2,8 @@
 
 **[Plano Mestre 7.0](docs/evolucao.md#plano-mestre-70--evolução-e-independência)** · Casos educacionais de referência preparados na 013. Faltam os lotes reservados. Níveis não medidos.
 
+**014 no ramo local** · QUANTUM 1.10: memória contextual e caixa da senha; faltam teste no PC e frase. [Relatório](docs/rodadas/014-claude/RELATORIO.md) · [Codex 015](docs/rodadas/014-claude/PROMPT-CODEX.md).
+
 **013 no ramo local** · Universidade 1.8, Android 0.31. Falta validar Playwright e Android, além da fila entre sessões. [Relatório](docs/rodadas/013-codex/RELATORIO.md) · [Claude 014](docs/rodadas/013-codex/PROMPT-CLAUDE.md).
 
 **012 em revisão** · QUANTUM 1.9 no PR #57. Falta integrar e instalar. A correção da auditoria está separada em 22399af.

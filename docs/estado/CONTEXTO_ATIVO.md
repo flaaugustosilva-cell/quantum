@@ -1,5 +1,5 @@
-# Rodada 013 · Codex · 2026-12-29
-Base local ed63887. Ramo codex/rodada-013 na Q013. QUANTUM 1.9 no código e 1.8 instalado conforme a 012. Universidade 1.8 e Android 0.31 em código, TEIA 1.0.
-PRs 57 → 56 → 55 → 54 em rascunho. O CI verde da 012 é de 85163b8. A 013 está só no PC.
-Próxima rodada do Claude, 014, na frente do PC. O Plano 7.0 tem os casos educacionais públicos preparados, níveis não medidos.
-[Relatório](../rodadas/013-codex/RELATORIO.md) · [Claude 014](../rodadas/013-codex/PROMPT-CLAUDE.md)
+# Rodada 014 · Claude · 2026-12-29
+Ramo claude/rodada-014 na Q014, só no PC, sobre 8de8e13. main em bf7e5a7. QUANTUM 1.10 no código e 1.9 instalado (teste pendente). Universidade 1.8, Android 0.31, TEIA 1.0.
+Faltam o teste da caixa da senha no PC e a frase do Flavio. PR 58 aguarda nova frase.
+Próxima rodada do Codex, 015.
+[Relatório](../rodadas/014-claude/RELATORIO.md) · [Codex 015](../rodadas/014-claude/PROMPT-CODEX.md)
